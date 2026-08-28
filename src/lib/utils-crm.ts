@@ -16,6 +16,24 @@ export function toPersianDigits(num: number | string): string {
   return str.replace(/[0-9]/g, (d) => PERSIAN_DIGITS[parseInt(d)]);
 }
 
+// ==================== ACTIVE FILTER COUNTER ====================
+/**
+ * Count how many filters are currently active in a flat filter object.
+ * - `true` (switches) counts, `false` / '' / null / undefined do not.
+ * - Keys ending in 'Custom' are UI-only helper keys (e.g. floorTypeCustom,
+ *   reqFloorTypeCustom) that are never sent to the API — excluded from the count.
+ * Used to show an active-filter badge on the toolbar filter buttons.
+ */
+export function countActiveFilters(filters: Record<string, any> | undefined | null): number {
+  if (!filters) return 0;
+  return Object.entries(filters).filter(([key, v]) => {
+    if (key.endsWith('Custom')) return false;
+    if (v === true) return true;
+    if (typeof v === 'string' && v.trim() !== '') return true;
+    return false;
+  }).length;
+}
+
 // ==================== MONEY FORMATTING ====================
 export function formatMoney(amount: number | string | bigint | null | undefined): string {
   if (!amount && amount !== 0) return '—';

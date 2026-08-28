@@ -13,11 +13,12 @@ import { useShallow } from 'zustand/react/shallow';
 import { GroupActions } from './group-actions';
 import { RentalPropertyForm } from './forms/rental-property-form';
 import { PropertyDetail } from './property-detail';
-import { formatMoney, formatMoneyShort, formatDate, PROPERTY_TYPE_MAP, DIRECTION_MAP, RENTAL_STATUS_MAP, FEATURE_LABELS, formatPhone, toPersianDigits, getRentalBadge, canCreate, canEdit, canDelete, canExport, isViewerOnly } from '@/lib/utils-crm';
+import { formatMoney, formatMoneyShort, formatDate, PROPERTY_TYPE_MAP, DIRECTION_MAP, RENTAL_STATUS_MAP, FEATURE_LABELS, formatPhone, toPersianDigits, getRentalBadge, canCreate, canEdit, canDelete, canExport, isViewerOnly, countActiveFilters } from '@/lib/utils-crm';
 import { Plus, Search, Filter, LayoutGrid, List, ChevronLeft, ChevronRight, Loader2, X, Home, Printer, Download, Pencil, Trash2, ArrowUpDown } from 'lucide-react';
 import { useIsMobile } from '@/hooks/use-mobile';
 import { SortableHeader } from './sortable-header';
 import { PropertyAttributeFilters } from './filters/property-attribute-filters';
+import { BedroomsFilter } from './filters/bedrooms-filter';
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle, AlertDialogTrigger } from '@/components/ui/alert-dialog';
 import { StaggerContainer, StaggerItem, ScrollReveal } from './animations-stagger';
 import type { Neighborhood, Property, PropertyFilters, Region, User } from '@/types/crm-core';
@@ -49,6 +50,9 @@ export function RentalProperties() {
   const [neighborhoods, setNeighborhoods] = useState<Neighborhood[]>([]);
   const [users, setUsers] = useState<User[]>([]);
   const { selectedItems, toggleSelected, clearSelected, activeDialog, setActiveDialog, searchFilters, currentUser } = useCRMStore(useShallow((s) => ({ selectedItems: s.selectedItems, toggleSelected: s.toggleSelected, clearSelected: s.clearSelected, activeDialog: s.activeDialog, setActiveDialog: s.setActiveDialog, searchFilters: s.searchFilters, currentUser: s.currentUser })));
+
+  // UX: live count of active filters — shown as a badge on the toolbar button + panel header
+  const activeFilterCount = countActiveFilters(filters as Record<string, any>);
 
   useEffect(() => {
     apiGet('/api/regions').then(r => handleApiResponse(r)).then((d) => { const regionArr = Array.isArray(d) ? d : d.data || []; setRegions((regionArr as Region[])); }).catch(() => { crmToast.error(crmMessages.fetchFailed); });
@@ -367,7 +371,7 @@ export function RentalProperties() {
           )}
         </div>
 
-        {/* Filter toggle */}
+        {/* Filter toggle — badge shows how many filters are active even when the panel is closed */}
         <motion.button
           whileHover={{ scale: 1.02 }}
           whileTap={{ scale: 0.98 }}
@@ -376,6 +380,11 @@ export function RentalProperties() {
         >
           <Filter className="w-4 h-4" />
           فیلتر
+          {activeFilterCount > 0 && (
+            <span className={`inline-flex items-center justify-center min-w-5 h-5 px-1.5 rounded-full text-[11px] font-bold tabular-nums ${showFilters ? 'bg-white/25 text-white' : 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-400'}`}>
+              {toPersianDigits(activeFilterCount)}
+            </span>
+          )}
         </motion.button>
 
         {/* View mode toggle */}
@@ -428,11 +437,16 @@ export function RentalProperties() {
                     <Filter className="w-4 h-4 text-emerald-600" />
                   </div>
                   <h3 className="text-foreground font-bold text-sm tracking-wide">فیلتر پیشرفته</h3>
+                  {activeFilterCount > 0 && (
+                    <span className="inline-flex items-center rounded-full bg-emerald-500/10 border border-emerald-500/25 px-2.5 py-0.5 text-[11px] font-bold text-emerald-600 dark:text-emerald-400">
+                      {toPersianDigits(activeFilterCount)} فیلتر فعال
+                    </span>
+                  )}
                 </div>
                 <motion.button
                   whileHover={{ scale: 1.02 }}
                   whileTap={{ scale: 0.98 }}
-                  onClick={() => { setFilters({}); setPage(1); setShowFilters(false); }}
+                  onClick={() => { setFilters({}); setPage(1); }}
                   className="flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-medium bg-red-500/10 border border-red-500/20 text-red-500 hover:bg-red-500/20 transition-all"
                 >
                   <X className="w-3 h-3" />
@@ -472,18 +486,11 @@ export function RentalProperties() {
                   </SelectContent>
                 </Select>
 
-                {/* Bedrooms */}
-                <Select value={filters.bedrooms} onValueChange={v => { setFilters({...filters, bedrooms: v}); setPage(1); }}>
-                  <SelectTrigger className="crm-select-trigger rounded-xl px-4 py-2.5 border-crm-border bg-crm-bg/50">
-                    <SelectValue placeholder="تعداد خواب" />
-                  </SelectTrigger>
-                  <SelectContent className="bg-crm-surface border border-crm-border">
-                    <SelectItem value="1">۱ خواب</SelectItem>
-                    <SelectItem value="2">۲ خواب</SelectItem>
-                    <SelectItem value="3">۳ خواب</SelectItem>
-                    <SelectItem value="4">۴ خواب</SelectItem>
-                  </SelectContent>
-                </Select>
+                {/* Bedrooms — quick select ۱-۴ + typed custom number for ۵+ */}
+                <BedroomsFilter
+                  value={filters.bedrooms || ''}
+                  onChange={v => { setFilters({ ...filters, bedrooms: v }); setPage(1); }}
+                />
 
                 {/* Status */}
                 <Select value={filters.status} onValueChange={v => { setFilters({...filters, status: v}); setPage(1); }}>

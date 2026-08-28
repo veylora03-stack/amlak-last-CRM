@@ -188,6 +188,12 @@ export async function GET(request: NextRequest) {
       where.maxBedrooms = { gte: bedrooms };
     }
 
+    // Bedroom range (خواب از/تا) — overlap semantics vs the requirement's own min/max
+    const minBedrooms = safeParseInt(params.get('minBedrooms'));
+    if (minBedrooms !== undefined) where.maxBedrooms = { gte: minBedrooms };
+    const maxBedrooms = safeParseInt(params.get('maxBedrooms'));
+    if (maxBedrooms !== undefined) where.minBedrooms = { lte: maxBedrooms };
+
     // ── Advanced attribute filters (floor / units / storage / terrace / service / flooring / renovation / passage / year) ──
     const buildRange = (minVal: number | undefined, maxVal: number | undefined): Record<string, unknown> | undefined => {
       if (minVal === undefined && maxVal === undefined) return undefined;
@@ -221,10 +227,15 @@ export async function GET(request: NextRequest) {
       Object.assign(where, unitsCond);
     }
 
-    // Storage (انباری): required switch + min count + area range
+    // Storage (انباری): required switch + count range + area range
     if (getBooleanFilter(params, 'storageRequired') === true) where.storageRequired = true;
+    // Both bounds merge into ONE condition on minStorageCount (gte from «از», lte from «تا»)
+    const storageCountCond: Record<string, unknown> = {};
     const minStorageCount = safeParseInt(params.get('minStorageCount'));
-    if (minStorageCount !== undefined) where.minStorageCount = { gte: minStorageCount };
+    if (minStorageCount !== undefined) storageCountCond.gte = minStorageCount;
+    const maxStorageCount = safeParseInt(params.get('maxStorageCount'));
+    if (maxStorageCount !== undefined) storageCountCond.lte = maxStorageCount;
+    if (Object.keys(storageCountCond).length > 0) where.minStorageCount = storageCountCond;
     const minStorageArea = safeParseInt(params.get('minStorageArea'));
     if (minStorageArea !== undefined) where.maxStorageArea = { gte: minStorageArea };
     const maxStorageArea = safeParseInt(params.get('maxStorageArea'));

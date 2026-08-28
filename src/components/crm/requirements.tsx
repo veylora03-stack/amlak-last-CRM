@@ -21,7 +21,7 @@ import { RequirementForm } from './forms/requirement-form';
 import { PropertyAttributeFilters } from './filters/property-attribute-filters';
 import { Label } from '@/components/ui/label';
 import { Separator } from '@/components/ui/separator';
-import { formatMoneyShort, formatDate, formatRemainingTime, getRemainingDays, REQUIREMENT_TYPE_MAP, REQUIREMENT_STATUS_MAP, PROPERTY_TYPE_MAP, DIRECTION_MAP, getUrgencyLabel, getUrgencyColor, toPersianDigits, getRequirementBadge, getUrgencyBadge, getMatchBadge, getRemainingColor, canCreate, canEdit, canDelete, canExport, isViewerOnly } from '@/lib/utils-crm';
+import { formatMoneyShort, formatDate, formatRemainingTime, getRemainingDays, REQUIREMENT_TYPE_MAP, REQUIREMENT_STATUS_MAP, PROPERTY_TYPE_MAP, DIRECTION_MAP, getUrgencyLabel, getUrgencyColor, toPersianDigits, getRequirementBadge, getUrgencyBadge, getMatchBadge, getRemainingColor, canCreate, canEdit, canDelete, canExport, isViewerOnly, countActiveFilters } from '@/lib/utils-crm';
 import { Plus, Search, Filter, ClipboardList, ChevronLeft, ChevronRight, AlertTriangle, Printer, Download, Pencil, Trash2, LayoutGrid, List, Receipt } from 'lucide-react';
 import { useIsMobile } from '@/hooks/use-mobile';
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from '@/components/ui/alert-dialog';
@@ -46,6 +46,9 @@ export function Requirements() {
   const [neighborhoods, setNeighborhoods] = useState<Neighborhood[]>([]);
   const [searchBy, setSearchBy] = useState<'code' | 'customer' | 'description'>('code');
   const { selectedItems, toggleSelected, clearSelected, activeDialog, setActiveDialog, currentUser, searchFilters } = useCRMStore(useShallow((s) => ({ selectedItems: s.selectedItems, toggleSelected: s.toggleSelected, clearSelected: s.clearSelected, activeDialog: s.activeDialog, setActiveDialog: s.setActiveDialog, currentUser: s.currentUser, searchFilters: s.searchFilters })));
+
+  // UX: live count of active filters — badge on the toolbar button + panel header
+  const activeFilterCount = countActiveFilters(filters as Record<string, any>);
 
   // ─── Print Requirements Table (list) — professional popup with RTL HTML, Vazirmatn font, header ───
   const handlePrint = () => {
@@ -250,6 +253,8 @@ export function Requirements() {
       if (filters.maxArea) params.set('maxArea', filters.maxArea);
       if (filters.minBudget) params.set('minBudget', filters.minBudget);
       if (filters.maxBudget) params.set('maxBudget', filters.maxBudget);
+      if (filters.minBedrooms) params.set('minBedrooms', filters.minBedrooms);
+      if (filters.maxBedrooms) params.set('maxBedrooms', filters.maxBedrooms);
       if (filters.direction) params.set('direction', filters.direction);
       // ── Advanced attribute filters (existing `if (filters.x)` style drops empty strings automatically) ──
       if (filters.minYearBuilt) params.set('minYearBuilt', filters.minYearBuilt);
@@ -260,6 +265,7 @@ export function Requirements() {
       if (filters.maxUnitsPerFloor) params.set('maxUnitsPerFloor', filters.maxUnitsPerFloor);
       if (filters.storageRequired) params.set('storageRequired', 'true');
       if (filters.minStorageCount) params.set('minStorageCount', filters.minStorageCount);
+      if (filters.maxStorageCount) params.set('maxStorageCount', filters.maxStorageCount);
       if (filters.minStorageArea) params.set('minStorageArea', filters.minStorageArea);
       if (filters.maxStorageArea) params.set('maxStorageArea', filters.maxStorageArea);
       if (filters.balconyRequired) params.set('balconyRequired', 'true');
@@ -340,6 +346,11 @@ export function Requirements() {
           className={`border-crm-border bg-crm-surface text-crm-primary hover:bg-crm-primary/10 hover:border-crm-primary/30 transition-all duration-300 ${showFilters ? 'bg-crm-primary/10 border-crm-primary/30' : ''}`}
         >
           <Filter className="w-4 h-4 ms-2" />فیلتر
+          {activeFilterCount > 0 && (
+            <span className="inline-flex items-center justify-center min-w-5 h-5 px-1.5 ms-1 rounded-full text-[11px] font-bold tabular-nums bg-crm-primary/10 text-crm-primary border border-crm-primary/25">
+              {toPersianDigits(activeFilterCount)}
+            </span>
+          )}
         </Button>
         {canExport(currentUser?.role) && <Button variant="outline" size="sm" onClick={handlePrint} className="hidden sm:flex border-crm-border bg-crm-surface text-muted-foreground hover:text-crm-primary hover:border-crm-primary/30 hover:bg-crm-primary/5 px-4 py-2.5 transition-all duration-300 rounded-xl">
           <Printer className="w-4 h-4 ms-2" />چاپ لیست
@@ -356,7 +367,14 @@ export function Requirements() {
       {showFilters && (
         <div className="crm-card crm-card-accent p-5">
           <div className="flex items-center justify-between mb-4">
-            <h3 className="crm-text-primary font-bold text-sm">⟨ فیلتر ⟩</h3>
+            <div className="flex items-center gap-2">
+              <h3 className="crm-text-primary font-bold text-sm">⟨ فیلتر ⟩</h3>
+              {activeFilterCount > 0 && (
+                <span className="inline-flex items-center rounded-full bg-crm-primary/10 border border-crm-primary/25 px-2.5 py-0.5 text-[11px] font-bold text-crm-primary">
+                  {toPersianDigits(activeFilterCount)} فیلتر فعال
+                </span>
+              )}
+            </div>
             <Button
               variant="ghost"
               size="sm"
@@ -436,6 +454,14 @@ export function Requirements() {
             <div>
               <Label className="text-xs text-crm-primary/80 mb-1 block">حداکثر بودجه (تومان)</Label>
               <Input type="number" value={filters.maxBudget || ''} onChange={e => setFilters({...filters, maxBudget: e.target.value})} placeholder="تومان" className="crm-input" />
+            </div>
+            <div>
+              <Label className="text-xs text-crm-primary/80 mb-1 block">حداقل تعداد خواب</Label>
+              <Input type="number" min={0} value={filters.minBedrooms || ''} onChange={e => setFilters({...filters, minBedrooms: e.target.value})} placeholder="مثلاً ۲" className="crm-input" />
+            </div>
+            <div>
+              <Label className="text-xs text-crm-primary/80 mb-1 block">حداکثر تعداد خواب</Label>
+              <Input type="number" min={0} value={filters.maxBedrooms || ''} onChange={e => setFilters({...filters, maxBedrooms: e.target.value})} placeholder="مثلاً ۵" className="crm-input" />
             </div>
           </div>
           {/* Advanced requirement attribute filters */}

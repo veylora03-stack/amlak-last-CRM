@@ -12,12 +12,13 @@ import { useShallow } from 'zustand/react/shallow';
 import { GroupActions } from './group-actions';
 import { SalePropertyForm } from './forms/sale-property-form';
 import { PropertyDetail } from './property-detail';
-import { formatMoneyShort, formatDate, PROPERTY_TYPE_MAP, SALE_STATUS_MAP, toPersianDigits, getSaleBadge, canCreate, canEdit, canDelete, canExport, isViewerOnly } from '@/lib/utils-crm';
+import { formatMoneyShort, formatDate, PROPERTY_TYPE_MAP, SALE_STATUS_MAP, toPersianDigits, getSaleBadge, canCreate, canEdit, canDelete, canExport, isViewerOnly, countActiveFilters } from '@/lib/utils-crm';
 import { Button } from '@/components/ui/button';
 import { Plus, Search, Filter, LayoutGrid, List, ChevronLeft, ChevronRight, Loader2, X, Building2, Printer, Download, Pencil, Trash2 } from 'lucide-react';
 import { useIsMobile } from '@/hooks/use-mobile';
 import { SortableHeader } from './sortable-header';
 import { PropertyAttributeFilters } from './filters/property-attribute-filters';
+import { BedroomsFilter } from './filters/bedrooms-filter';
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from '@/components/ui/alert-dialog';
 import { StaggerContainer, StaggerItem } from './animations-stagger';
 import type { Neighborhood, Property, PropertyFilters, Region, User } from '@/types/crm-core';
@@ -50,6 +51,9 @@ export function SaleProperties() {
   const [neighborhoods, setNeighborhoods] = useState<Neighborhood[]>([]);
   const [users, setUsers] = useState<User[]>([]);
   const { selectedItems, toggleSelected, clearSelected, activeDialog, setActiveDialog, searchFilters, currentUser } = useCRMStore(useShallow((s) => ({ selectedItems: s.selectedItems, toggleSelected: s.toggleSelected, clearSelected: s.clearSelected, activeDialog: s.activeDialog, setActiveDialog: s.setActiveDialog, searchFilters: s.searchFilters, currentUser: s.currentUser })));
+
+  // UX: live count of active filters — shown as a badge on the toolbar button + panel header
+  const activeFilterCount = countActiveFilters(filters as Record<string, any>);
 
   useEffect(() => {
     apiGet('/api/regions').then(r => handleApiResponse(r)).then((d) => { const regionArr = Array.isArray(d) ? d : d.data || []; setRegions((regionArr as Region[])); }).catch(() => { crmToast.error(crmMessages.fetchFailed); });
@@ -356,7 +360,7 @@ export function SaleProperties() {
           )}
         </div>
 
-        {/* Filter toggle */}
+        {/* Filter toggle — badge shows how many filters are active even when the panel is closed */}
         <motion.button
           whileHover={{ scale: 1.02 }}
           whileTap={{ scale: 0.98 }}
@@ -365,6 +369,11 @@ export function SaleProperties() {
         >
           <Filter className="w-4 h-4" />
           فیلتر
+          {activeFilterCount > 0 && (
+            <span className="inline-flex items-center justify-center min-w-5 h-5 px-1.5 rounded-full text-[11px] font-bold tabular-nums bg-emerald-500/15 text-emerald-600 dark:text-emerald-400">
+              {toPersianDigits(activeFilterCount)}
+            </span>
+          )}
         </motion.button>
 
         {/* View mode toggle */}
@@ -397,11 +406,16 @@ export function SaleProperties() {
                   <Filter className="w-4 h-4 text-emerald-600" />
                 </div>
                 <h3 className="text-foreground font-bold text-sm tracking-wide">فیلتر پیشرفته</h3>
+                {activeFilterCount > 0 && (
+                  <span className="inline-flex items-center rounded-full bg-emerald-500/10 border border-emerald-500/25 px-2.5 py-0.5 text-[11px] font-bold text-emerald-600 dark:text-emerald-400">
+                    {toPersianDigits(activeFilterCount)} فیلتر فعال
+                  </span>
+                )}
               </div>
               <motion.button
                 whileHover={{ scale: 1.02 }}
                 whileTap={{ scale: 0.98 }}
-                onClick={() => { setFilters({}); setPage(1); setShowFilters(false); }}
+                onClick={() => { setFilters({}); setPage(1); }}
                 className="flex items-center gap-2 px-4 py-2 rounded-lg text-sm bg-crm-danger/10 border border-crm-danger/20 text-crm-danger hover:bg-crm-danger/15 transition-all duration-300"
               >
                 <X className="w-3.5 h-3.5" />
@@ -441,18 +455,11 @@ export function SaleProperties() {
                 </SelectContent>
               </Select>
 
-              {/* Bedrooms */}
-              <Select value={filters.bedrooms} onValueChange={v => { setFilters({...filters, bedrooms: v}); setPage(1); }}>
-                <SelectTrigger className="crm-select-trigger rounded-lg px-4 py-2.5">
-                  <SelectValue placeholder="تعداد خواب" />
-                </SelectTrigger>
-                <SelectContent className="bg-crm-surface border border-crm-border">
-                  <SelectItem value="1">۱ خواب</SelectItem>
-                  <SelectItem value="2">۲ خواب</SelectItem>
-                  <SelectItem value="3">۳ خواب</SelectItem>
-                  <SelectItem value="4">۴ خواب</SelectItem>
-                </SelectContent>
-              </Select>
+              {/* Bedrooms — quick select ۱-۴ + typed custom number for ۵+ */}
+              <BedroomsFilter
+                value={filters.bedrooms || ''}
+                onChange={v => { setFilters({ ...filters, bedrooms: v }); setPage(1); }}
+              />
 
               {/* Status */}
               <Select value={filters.status} onValueChange={v => { setFilters({...filters, status: v}); setPage(1); }}>
@@ -461,19 +468,6 @@ export function SaleProperties() {
                 </SelectTrigger>
                 <SelectContent className="bg-crm-surface border border-crm-border">
                   {Object.entries(SALE_STATUS_MAP).map(([k,v]) => <SelectItem key={k} value={k}>{v}</SelectItem>)}
-                </SelectContent>
-              </Select>
-
-              {/* Direction */}
-              <Select value={filters.direction} onValueChange={v => { setFilters({...filters, direction: v}); setPage(1); }}>
-                <SelectTrigger className="crm-select-trigger rounded-lg px-4 py-2.5">
-                  <SelectValue placeholder="جهت" />
-                </SelectTrigger>
-                <SelectContent className="bg-crm-surface border border-crm-border">
-                  <SelectItem value="NORTH">شمالی</SelectItem>
-                  <SelectItem value="SOUTH">جنوبی</SelectItem>
-                  <SelectItem value="EAST">شرقی</SelectItem>
-                  <SelectItem value="WEST">غربی</SelectItem>
                 </SelectContent>
               </Select>
 
@@ -518,20 +512,6 @@ export function SaleProperties() {
                 value={filters.maxTotalPrice || ''}
                 onChange={e => { setFilters({...filters, maxTotalPrice: e.target.value}); setPage(1); }}
                 placeholder="حداکثر قیمت (تومان)"
-                className="crm-input rounded-lg"
-              />
-              <input
-                type="number"
-                value={filters.minYearBuilt || ''}
-                onChange={e => { setFilters({...filters, minYearBuilt: e.target.value}); setPage(1); }}
-                placeholder="حداقل سال ساخت"
-                className="crm-input rounded-lg"
-              />
-              <input
-                type="number"
-                value={filters.floor || ''}
-                onChange={e => { setFilters({...filters, floor: e.target.value}); setPage(1); }}
-                placeholder="طبقه"
                 className="crm-input rounded-lg"
               />
 

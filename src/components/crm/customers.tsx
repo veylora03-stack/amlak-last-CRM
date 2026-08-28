@@ -18,7 +18,7 @@ import { SortableHeader } from './sortable-header';
 import { CustomerForm } from './forms/customer-form';
 import { PropertyAttributeFilters } from './filters/property-attribute-filters';
 import { CustomerProfile } from './customer-profile';
-import { formatPhone, formatDate, CUSTOMER_SOURCE_MAP, CUSTOMER_ROLE_MAP, getImportanceLabel, toPersianDigits, getImportanceColor, canCreate, canDelete, canExport, isViewerOnly } from '@/lib/utils-crm';
+import { formatPhone, formatDate, CUSTOMER_SOURCE_MAP, CUSTOMER_ROLE_MAP, getImportanceLabel, toPersianDigits, getImportanceColor, canCreate, canDelete, canExport, isViewerOnly, countActiveFilters } from '@/lib/utils-crm';
 import { Search, Filter, ChevronLeft, ChevronRight, Users, Printer, Download, LayoutGrid, List, UserPlus, FileText } from 'lucide-react';
 import { useIsMobile } from '@/hooks/use-mobile';
 
@@ -42,6 +42,8 @@ export function Customers({ defaultSource }: CustomersProps) {
   const [sortOrder, setSortOrder] = useState('desc');
   const [searchBy, setSearchBy] = useState<'code' | 'name' | 'phone'>('code');
   const [advFilters, setAdvFilters] = useState<CustomerFilters>({});
+  // UX: live count of active advanced filters — badge on the toolbar button + panel header
+  const advFilterCount = countActiveFilters(advFilters as Record<string, any>);
   const isMobile = useIsMobile();
   const [viewMode, setViewMode] = useState<'table' | 'card'>(isMobile ? 'card' : 'table');
   const selectedItems = useCRMStore((s) => s.selectedItems);
@@ -305,6 +307,11 @@ export function Customers({ defaultSource }: CustomersProps) {
         >
           <Filter className="w-4 h-4 ms-2" />
           فیلتر پیشرفته
+          {advFilterCount > 0 && (
+            <span className="inline-flex items-center justify-center min-w-5 h-5 px-1.5 ms-1 rounded-full text-[11px] font-bold tabular-nums bg-crm-primary/10 text-crm-primary border border-crm-primary/25">
+              {toPersianDigits(advFilterCount)}
+            </span>
+          )}
         </Button>
         {canExport(currentUser?.role) && <Button variant="outline" size="sm" onClick={handlePrint} className="hidden sm:flex border-crm-border bg-crm-surface text-muted-foreground hover:text-crm-primary hover:border-crm-primary/30 hover:bg-crm-primary/5 px-4 py-2.5 transition-all duration-300">
           <Printer className="w-4 h-4 ms-2" />چاپ
@@ -341,7 +348,14 @@ export function Customers({ defaultSource }: CustomersProps) {
             className="crm-card crm-card-accent p-5 space-y-4"
           >
             <div className="flex items-center justify-between">
-              <h3 className="crm-text-primary text-sm font-bold">فیلتر پیشرفته</h3>
+              <div className="flex items-center gap-2">
+                <h3 className="crm-text-primary text-sm font-bold">فیلتر پیشرفته</h3>
+                {advFilterCount > 0 && (
+                  <span className="inline-flex items-center rounded-full bg-crm-primary/10 border border-crm-primary/25 px-2.5 py-0.5 text-[11px] font-bold text-crm-primary">
+                    {toPersianDigits(advFilterCount)} فیلتر فعال
+                  </span>
+                )}
+              </div>
               <Button
                 variant="ghost"
                 size="sm"
