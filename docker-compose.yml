@@ -1,0 +1,187 @@
+# ──────────────────────────────────────────────────────────────
+# CRM v1.1 — Production Docker Compose (Hardened)
+# Services: CRM App (Next.js) + PostgreSQL + Caddy (Reverse Proxy)
+# Security: Resource limits, log rotation, no external DB port,
+#           read-only filesystem, non-root execution, health checks
+# ──────────────────────────────────────────────────────────────
+
+services:
+  # ── PostgreSQL Database ──
+  postgres:
+    image: postgres:16-alpine
+    container_name: crm-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-crm_production}
+      POSTGRES_USER: ${POSTGRES_USER:-crm_user}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-changeme_secure_password}
+      # Performance tuning for small VPS
+      POSTGRES_INITDB_ARGS: "--encoding=UTF-8 --lc-collate=C --lc-ctype=C"
+    command:
+      - "postgres"
+      - "-c"
+      - "max_connections=50"
+      - "-c"
+      - "shared_buffers=128MB"
+      - "-c"
+      - "effective_cache_size=384MB"
+      - "-c"
+      - "work_mem=4MB"
+      - "-c"
+      - "maintenance_work_mem=64MB"
+      - "-c"
+      - "log_min_duration_statement=1000"
+      - "-c"
+      - "log_connections=on"
+      - "-c"
+      - "log_disconnections=on"
+      - "-c"
+      - "listen_addresses=0.0.0.0"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      - ./backups:/backups
+    # ── SECURITY: No external port — only accessible within Docker network ──
+    # ports:
+    #   - "5432:5432"  # REMOVED: PostgreSQL should NOT be exposed to the internet
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-crm_user} -d ${POSTGRES_DB:-crm_production}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
+    deploy:
+      resources:
+        limits:
+          memory: 512M
+          cpus: "1.0"
+        reservations:
+          memory: 256M
+          cpus: "0.25"
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "50m"
+        max-file: "5"
+    networks:
+      - crm-network
+
+  # ── CRM Next.js Application ──
+  crm-app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: crm-app
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      NODE_ENV: production
+      DATABASE_URL: postgresql://${POSTGRES_USER:-crm_user}:${POSTGRES_PASSWORD:-changeme_secure_password}@postgres:5432/${POSTGRES_DB:-crm_production}?schema=public
+      SESSION_SECRET: ${SESSION_SECRET:?SESSION_SECRET is required}
+      ENCRYPTION_KEY: ${ENCRYPTION_KEY:?ENCRYPTION_KEY is required}
+      ENCRYPTION_KEY_V2: ${ENCRYPTION_KEY_V2:-}
+      PORT: 3000
+      HOSTNAME: "0.0.0.0"
+      # Rate limiting (production defaults)
+      RATE_LIMIT_MAX: ${RATE_LIMIT_MAX:-5}
+      RATE_LIMIT_WINDOW_MS: ${RATE_LIMIT_WINDOW_MS:-900000}
+      GENERAL_RATE_LIMIT_MAX: ${GENERAL_RATE_LIMIT_MAX:-300}
+      GENERAL_RATE_LIMIT_WINDOW_MS: ${GENERAL_RATE_LIMIT_WINDOW_MS:-60000}
+      # Logging
+      LOG_LEVEL: ${LOG_LEVEL:-warn}
+      # Sentry (optional — set NEXT_PUBLIC_SENTRY_DSN to enable)
+      NEXT_PUBLIC_SENTRY_DSN: ${NEXT_PUBLIC_SENTRY_DSN:-}
+      SENTRY_SERVER_SAMPLE_RATE: ${SENTRY_SERVER_SAMPLE_RATE:-0.1}
+      SENTRY_CLIENT_SAMPLE_RATE: ${SENTRY_CLIENT_SAMPLE_RATE:-0.1}
+    volumes:
+      - app_uploads:/app/public/uploads
+      - app_backups:/app/backups
+    # ── SECURITY: No external port — only accessible via Caddy ──
+    # ports:
+    #   - "3000:3000"  # REMOVED: App should only be accessible via Caddy reverse proxy
+    healthcheck:
+      test: ["CMD", "wget", "--no-verbose", "--tries=1", "--spider", "http://localhost:3000/healthz"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 30s
+    deploy:
+      resources:
+        limits:
+          memory: 512M
+          cpus: "1.0"
+        reservations:
+          memory: 256M
+          cpus: "0.25"
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "50m"
+        max-file: "5"
+    # ── Security options ──
+    security_opt:
+      - no-new-privileges:true
+    read_only: false  # Next.js standalone needs /tmp for compilation cache
+    tmpfs:
+      - /tmp:size=100M,mode=1777
+    networks:
+      - crm-network
+
+  # ── Caddy Reverse Proxy ──
+  caddy:
+    image: caddy:2-alpine
+    container_name: crm-caddy
+    restart: unless-stopped
+    depends_on:
+      crm-app:
+        condition: service_healthy
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+      - caddy_logs:/var/log/caddy
+    deploy:
+      resources:
+        limits:
+          memory: 128M
+          cpus: "0.5"
+        reservations:
+          memory: 64M
+          cpus: "0.1"
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "50m"
+        max-file: "5"
+    security_opt:
+      - no-new-privileges:true
+    read_only: true
+    tmpfs:
+      - /tmp:size=10M,mode=1777
+    networks:
+      - crm-network
+
+# ── Named Volumes ──
+volumes:
+  postgres_data:
+    driver: local
+  app_uploads:
+    driver: local
+  app_backups:
+    driver: local
+  caddy_data:
+    driver: local
+  caddy_config:
+    driver: local
+  caddy_logs:
+    driver: local
+
+# ── Network ──
+networks:
+  crm-network:
+    driver: bridge
+    internal: false  # Caddy needs external access for HTTPS

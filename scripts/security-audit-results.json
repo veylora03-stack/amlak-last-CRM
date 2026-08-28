@@ -1,0 +1,604 @@
+[
+  {
+    "section": "Auth",
+    "test": "Login valid",
+    "status": "PASS",
+    "detail": "Admin login successful",
+    "severity": null
+  },
+  {
+    "section": "Auth",
+    "test": "Wrong password",
+    "status": "PASS",
+    "detail": "Status: 401",
+    "severity": null
+  },
+  {
+    "section": "Auth",
+    "test": "Non-existent user",
+    "status": "PASS",
+    "detail": "Status: 401",
+    "severity": null
+  },
+  {
+    "section": "Auth",
+    "test": "Empty fields",
+    "status": "PASS",
+    "detail": "Status: 400",
+    "severity": null
+  },
+  {
+    "section": "Auth",
+    "test": "Cookie httpOnly",
+    "status": "PASS",
+    "detail": "httpOnly flag",
+    "severity": null
+  },
+  {
+    "section": "Auth",
+    "test": "Cookie SameSite",
+    "status": "PASS",
+    "detail": "SameSite flag",
+    "severity": null
+  },
+  {
+    "section": "Auth",
+    "test": "Cookie Secure",
+    "status": "WARN",
+    "detail": "Secure flag (dev mode)",
+    "severity": "Low"
+  },
+  {
+    "section": "Auth",
+    "test": "Invalid token",
+    "status": "PASS",
+    "detail": "Status: 401",
+    "severity": null
+  },
+  {
+    "section": "Auth",
+    "test": "No token",
+    "status": "PASS",
+    "detail": "Status: 401",
+    "severity": null
+  },
+  {
+    "section": "Auth",
+    "test": "Token tampering",
+    "status": "PASS",
+    "detail": "Status: 401",
+    "severity": null
+  },
+  {
+    "section": "Auth",
+    "test": "Logout",
+    "status": "PASS",
+    "detail": "Status: 200",
+    "severity": null
+  },
+  {
+    "section": "RBAC",
+    "test": "Viewer login",
+    "status": "PASS",
+    "detail": "Viewer login",
+    "severity": null
+  },
+  {
+    "section": "RBAC",
+    "test": "Consultant login",
+    "status": "PASS",
+    "detail": "Consultant login",
+    "severity": null
+  },
+  {
+    "section": "RBAC",
+    "test": "Manager login",
+    "status": "PASS",
+    "detail": "Manager login",
+    "severity": null
+  },
+  {
+    "section": "RBAC",
+    "test": "VIEWER no create",
+    "status": "PASS",
+    "detail": "Status: 403",
+    "severity": null
+  },
+  {
+    "section": "RBAC",
+    "test": "VIEWER no settings",
+    "status": "PASS",
+    "detail": "Status: 403",
+    "severity": null
+  },
+  {
+    "section": "RBAC",
+    "test": "VIEWER no dashboard",
+    "status": "PASS",
+    "detail": "Status: 403",
+    "severity": null
+  },
+  {
+    "section": "RBAC",
+    "test": "CONSULTANT no users",
+    "status": "PASS",
+    "detail": "Status: 403",
+    "severity": null
+  },
+  {
+    "section": "RBAC",
+    "test": "CONSULTANT no audit",
+    "status": "PASS",
+    "detail": "Status: 403",
+    "severity": null
+  },
+  {
+    "section": "RBAC",
+    "test": "CONSULTANT no export",
+    "status": "PASS",
+    "detail": "Status: 403",
+    "severity": null
+  },
+  {
+    "section": "RBAC",
+    "test": "CONSULTANT no dashboard",
+    "status": "PASS",
+    "detail": "Status: 403",
+    "severity": null
+  },
+  {
+    "section": "RBAC",
+    "test": "CONSULTANT no backup",
+    "status": "PASS",
+    "detail": "Status: 403",
+    "severity": null
+  },
+  {
+    "section": "RBAC",
+    "test": "MANAGER dashboard",
+    "status": "PASS",
+    "detail": "Status: 200",
+    "severity": null
+  },
+  {
+    "section": "API",
+    "test": "Protected: /api/customers",
+    "status": "PASS",
+    "detail": "Status: 401",
+    "severity": null
+  },
+  {
+    "section": "API",
+    "test": "Protected: /api/properties",
+    "status": "PASS",
+    "detail": "Status: 401",
+    "severity": null
+  },
+  {
+    "section": "API",
+    "test": "Protected: /api/leads",
+    "status": "PASS",
+    "detail": "Status: 401",
+    "severity": null
+  },
+  {
+    "section": "API",
+    "test": "Protected: /api/deals",
+    "status": "PASS",
+    "detail": "Status: 401",
+    "severity": null
+  },
+  {
+    "section": "API",
+    "test": "Protected: /api/tasks",
+    "status": "PASS",
+    "detail": "Status: 401",
+    "severity": null
+  },
+  {
+    "section": "API",
+    "test": "Protected: /api/activities",
+    "status": "PASS",
+    "detail": "Status: 401",
+    "severity": null
+  },
+  {
+    "section": "API",
+    "test": "Protected: /api/sales-dashboard",
+    "status": "PASS",
+    "detail": "Status: 401",
+    "severity": null
+  },
+  {
+    "section": "API",
+    "test": "Protected: /api/users",
+    "status": "PASS",
+    "detail": "Status: 401",
+    "severity": null
+  },
+  {
+    "section": "API",
+    "test": "Protected: /api/audit-logs",
+    "status": "PASS",
+    "detail": "Status: 401",
+    "severity": null
+  },
+  {
+    "section": "API",
+    "test": "Protected: /api/settings",
+    "status": "PASS",
+    "detail": "Status: 401",
+    "severity": null
+  },
+  {
+    "section": "API",
+    "test": "Protected: /api/notifications",
+    "status": "PASS",
+    "detail": "Status: 401",
+    "severity": null
+  },
+  {
+    "section": "API",
+    "test": "Protected: /api/regions",
+    "status": "PASS",
+    "detail": "Status: 401",
+    "severity": null
+  },
+  {
+    "section": "API",
+    "test": "Protected: /api/search",
+    "status": "PASS",
+    "detail": "Status: 401",
+    "severity": null
+  },
+  {
+    "section": "API",
+    "test": "Protected: /api/excel",
+    "status": "PASS",
+    "detail": "Status: 401",
+    "severity": null
+  },
+  {
+    "section": "API",
+    "test": "Invalid enum",
+    "status": "PASS",
+    "detail": "Status: 400",
+    "severity": null
+  },
+  {
+    "section": "API",
+    "test": "Invalid phone",
+    "status": "PASS",
+    "detail": "Status: 400",
+    "severity": null
+  },
+  {
+    "section": "Injection",
+    "test": "SQL in search",
+    "status": "PASS",
+    "detail": "Status: 200",
+    "severity": null
+  },
+  {
+    "section": "Injection",
+    "test": "XSS payload",
+    "status": "PASS",
+    "detail": "Status: 400",
+    "severity": null
+  },
+  {
+    "section": "Injection",
+    "test": "NoSQL N/A",
+    "status": "PASS",
+    "detail": "Not applicable - Prisma/SQLite",
+    "severity": "Low"
+  },
+  {
+    "section": "Encryption",
+    "test": "Phone decrypt",
+    "status": "PASS",
+    "detail": "Phone: 09128887766",
+    "severity": null
+  },
+  {
+    "section": "Encryption",
+    "test": "phoneHash hidden",
+    "status": "PASS",
+    "detail": "phoneHash: hidden",
+    "severity": null
+  },
+  {
+    "section": "Encryption",
+    "test": "AES-256-GCM",
+    "status": "PASS",
+    "detail": "AES-256-GCM authenticated encryption",
+    "severity": null
+  },
+  {
+    "section": "Encryption",
+    "test": "Random IV",
+    "status": "PASS",
+    "detail": "16-byte random IV per operation",
+    "severity": null
+  },
+  {
+    "section": "Encryption",
+    "test": "Auth tag",
+    "status": "PASS",
+    "detail": "16-byte auth tag prevents tampering",
+    "severity": null
+  },
+  {
+    "section": "Secrets",
+    "test": ".env gitignored",
+    "status": "PASS",
+    "detail": ".env in .gitignore",
+    "severity": null
+  },
+  {
+    "section": "Secrets",
+    "test": "SESSION_SECRET set",
+    "status": "PASS",
+    "detail": "SESSION_SECRET configured",
+    "severity": null
+  },
+  {
+    "section": "Secrets",
+    "test": "ENCRYPTION_KEY set",
+    "status": "PASS",
+    "detail": "ENCRYPTION_KEY configured",
+    "severity": null
+  },
+  {
+    "section": "DB",
+    "test": "Database exists",
+    "status": "PASS",
+    "detail": "DB file: 1.78 MB",
+    "severity": null
+  },
+  {
+    "section": "DB",
+    "test": "Migrations exist",
+    "status": "PASS",
+    "detail": "Prisma migrations directory",
+    "severity": null
+  },
+  {
+    "section": "DB",
+    "test": "Soft deletes",
+    "status": "PASS",
+    "detail": "All entities use deletedAt soft-delete pattern",
+    "severity": null
+  },
+  {
+    "section": "Headers",
+    "test": "X-Content-Type-Options",
+    "status": "PASS",
+    "detail": "X-Content-Type-Options: nosniff",
+    "severity": null
+  },
+  {
+    "section": "Headers",
+    "test": "X-Frame-Options",
+    "status": "PASS",
+    "detail": "X-Frame-Options: DENY",
+    "severity": null
+  },
+  {
+    "section": "Headers",
+    "test": "Referrer-Policy",
+    "status": "PASS",
+    "detail": "Referrer-Policy: strict-origin-when-cross-origin",
+    "severity": null
+  },
+  {
+    "section": "Headers",
+    "test": "Permissions-Policy",
+    "status": "PASS",
+    "detail": "Permissions-Policy: camera=(), microphone=(), geolocation=()",
+    "severity": null
+  },
+  {
+    "section": "Headers",
+    "test": "Content-Security-Policy",
+    "status": "PASS",
+    "detail": "Content-Security-Policy: default-src 'self'; script-src 'self' 'unsafe-inli",
+    "severity": null
+  },
+  {
+    "section": "Upload",
+    "test": "Size limit",
+    "status": "PASS",
+    "detail": "5MB max file size enforced",
+    "severity": null
+  },
+  {
+    "section": "Upload",
+    "test": "Allowed types",
+    "status": "PASS",
+    "detail": "Only image/PDF/Word allowed",
+    "severity": null
+  },
+  {
+    "section": "Upload",
+    "test": "Path sanitization",
+    "status": "PASS",
+    "detail": "path.basename() strips directory components",
+    "severity": null
+  },
+  {
+    "section": "Upload",
+    "test": "Resolved path check",
+    "status": "PASS",
+    "detail": "Verifies resolved path inside UPLOADS_DIR",
+    "severity": null
+  },
+  {
+    "section": "Logging",
+    "test": "Audit logs",
+    "status": "PASS",
+    "detail": "Status: 200",
+    "severity": null
+  },
+  {
+    "section": "Logging",
+    "test": "Structured logging",
+    "status": "PASS",
+    "detail": "createLogger module-scoped structured logging",
+    "severity": null
+  },
+  {
+    "section": "Logging",
+    "test": "No passwords in logs",
+    "status": "PASS",
+    "detail": "Password/token values not logged",
+    "severity": null
+  },
+  {
+    "section": "Backup",
+    "test": "Create backup",
+    "status": "PASS",
+    "detail": "Status: 200",
+    "severity": null
+  },
+  {
+    "section": "Backup",
+    "test": "Integrity check",
+    "status": "PASS",
+    "detail": "PRAGMA integrity_check before restore",
+    "severity": null
+  },
+  {
+    "section": "Backup",
+    "test": "Pre-restore backup",
+    "status": "PASS",
+    "detail": "Auto-created before restore",
+    "severity": null
+  },
+  {
+    "section": "Env",
+    "test": "SESSION_SECRET",
+    "status": "PASS",
+    "detail": "SESSION_SECRET configured (52 chars)",
+    "severity": null
+  },
+  {
+    "section": "Env",
+    "test": "ENCRYPTION_KEY",
+    "status": "PASS",
+    "detail": "ENCRYPTION_KEY configured (64 hex chars)",
+    "severity": null
+  },
+  {
+    "section": "Env",
+    "test": "DATABASE_URL",
+    "status": "PASS",
+    "detail": "DATABASE_URL configured",
+    "severity": null
+  },
+  {
+    "section": "Env",
+    "test": "Prod hard-fail",
+    "status": "PASS",
+    "detail": "Production throws without SESSION_SECRET",
+    "severity": null
+  },
+  {
+    "section": "Deploy",
+    "test": "Health check",
+    "status": "PASS",
+    "detail": "Status: 200, DB: connected",
+    "severity": null
+  },
+  {
+    "section": "Deploy",
+    "test": "Build succeeded",
+    "status": "PASS",
+    "detail": "npm run build completed",
+    "severity": null
+  },
+  {
+    "section": "Deploy",
+    "test": "Standalone output",
+    "status": "PASS",
+    "detail": "output: standalone configured",
+    "severity": null
+  },
+  {
+    "section": "Deploy",
+    "test": "TypeScript ignore",
+    "status": "WARN",
+    "detail": "ignoreBuildErrors: true masks type errors",
+    "severity": "Medium"
+  },
+  {
+    "section": "OWASP",
+    "test": "A01 Access Control",
+    "status": "PASS",
+    "detail": "Comprehensive RBAC with 40+ permissions",
+    "severity": null
+  },
+  {
+    "section": "OWASP",
+    "test": "A02 Encryption",
+    "status": "PASS",
+    "detail": "AES-256-GCM at rest; bcrypt for passwords",
+    "severity": null
+  },
+  {
+    "section": "OWASP",
+    "test": "A03 Injection",
+    "status": "PASS",
+    "detail": "Prisma ORM parameterized queries; no raw SQL",
+    "severity": null
+  },
+  {
+    "section": "OWASP",
+    "test": "A04 Design",
+    "status": "PASS",
+    "detail": "Security-by-design: middleware auth, CSRF, rate limiting",
+    "severity": null
+  },
+  {
+    "section": "OWASP",
+    "test": "A05 Config",
+    "status": "PASS",
+    "detail": "Security headers set; safe error handling",
+    "severity": null
+  },
+  {
+    "section": "OWASP",
+    "test": "A06 Dependencies",
+    "status": "WARN",
+    "detail": "npm audit recommended; playwright moved to devDeps",
+    "severity": "Low"
+  },
+  {
+    "section": "OWASP",
+    "test": "A07 Auth failures",
+    "status": "PASS",
+    "detail": "HMAC-SHA256 tokens; 24h expiry; 1h rotation; rate limiting",
+    "severity": null
+  },
+  {
+    "section": "OWASP",
+    "test": "A08 Integrity",
+    "status": "PASS",
+    "detail": "HMAC signatures; CSRF protection",
+    "severity": null
+  },
+  {
+    "section": "OWASP",
+    "test": "A09 Logging",
+    "status": "PASS",
+    "detail": "Comprehensive audit logging for all CRUD",
+    "severity": null
+  },
+  {
+    "section": "OWASP",
+    "test": "A10 SSRF",
+    "status": "PASS",
+    "detail": "No external URL fetching in API routes",
+    "severity": null
+  }
+]

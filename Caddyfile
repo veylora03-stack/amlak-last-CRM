@@ -1,0 +1,91 @@
+# ──────────────────────────────────────────────────────────────
+# CRM v1.1 — Caddy Reverse Proxy Configuration (Hardened)
+# Features: HTTPS (auto), HTTP→HTTPS redirect, Security Headers,
+#           Reverse proxy to Next.js, WebSocket support,
+#           Log rotation, Rate limiting hints
+# ──────────────────────────────────────────────────────────────
+
+# Replace {$CRM_DOMAIN} with your actual domain (e.g., crm.example.com)
+# Caddy will automatically provision TLS certificates via Let's Encrypt
+{$CRM_DOMAIN:localhost} {
+    # ── Reverse Proxy to Next.js ──
+    reverse_proxy crm-app:3000
+
+    # ── Security Headers ──
+    header {
+        # HTTPS enforcement
+        Strict-Transport-Security "max-age=31536000; includeSubDomains; preload"
+
+        # Content Security
+        X-Content-Type-Options "nosniff"
+        X-Frame-Options "DENY"
+        X-XSS-Protection "0"
+        Referrer-Policy "strict-origin-when-cross-origin"
+        Permissions-Policy "camera=(), microphone=(), geolocation=()"
+
+        # Content Security Policy
+        Content-Security-Policy "default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self'; frame-ancestors 'none'; base-uri 'self'; form-action 'self'"
+
+        # Remove server identity
+        -Server
+    }
+
+    # ── Compression ──
+    encode gzip zstd
+
+    # ── Logging (with rotation via logrotate) ──
+    log {
+        output file /var/log/caddy/crm-access.log {
+            # Caddy built-in rotation
+            roll_size 50mb
+            roll_keep 5
+            roll_keep_for 720h  # 30 days
+        }
+        format json
+    }
+
+    # ── Health check bypass (no auth needed) ──
+    handle /healthz {
+        reverse_proxy crm-app:3000
+    }
+
+    # ── Static assets caching ──
+    handle /_next/static/* {
+        reverse_proxy crm-app:3000
+        header Cache-Control "public, max-age=31536000, immutable"
+    }
+
+    # ── Uploads ──
+    handle /uploads/* {
+        reverse_proxy crm-app:3000
+        header Cache-Control "public, max-age=86400"
+    }
+
+    # ── TLS configuration ──
+    # Caddy auto-manages TLS via Let's Encrypt
+    # These settings are for fine-tuning:
+    # tls {
+    #     protocols tls1.2 tls1.3
+    #     ciphers TLS_ECDHE_ECDSA_WITH_AES_256_GCM_SHA384 TLS_ECDHE_RSA_WITH_AES_256_GCM_SHA384
+    #     curve X25519 P256
+    # }
+}
+
+# ── HTTP → HTTPS Redirect ──
+http://{$CRM_DOMAIN:localhost} {
+    redir https://{host}{uri} permanent
+}
+
+# ── Development / Local-only (no TLS) ──
+# Uncomment this block for local development without a domain
+# :80 {
+#     reverse_proxy crm-app:3000
+#     header {
+#         X-Content-Type-Options "nosniff"
+#         X-Frame-Options "DENY"
+#         Referrer-Policy "strict-origin-when-cross-origin"
+#         Permissions-Policy "camera=(), microphone=(), geolocation=()"
+#         -Server
+#     }
+#     encode gzip zstd
+# }

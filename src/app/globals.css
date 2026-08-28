@@ -1,0 +1,2838 @@
+/* ===== Vazirmatn Persian Font ===== */
+@import url('https://fonts.googleapis.com/css2?family=Vazirmatn:wght@100;200;300;400;500;600;700;800;900&display=swap');
+
+@import "tailwindcss";
+@import "tw-animate-css";
+
+@custom-variant dark (&:is(.dark *));
+@custom-variant light (&:is(.light *));
+
+/* ===== Tailwind v4 CSS-first theme tokens ===== */
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --font-sans: 'Vazirmatn', system-ui, -apple-system, sans-serif;
+  --font-mono: 'Sarasa Mono SC', 'Fira Code', monospace;
+  --color-sidebar-ring: var(--sidebar-ring);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+  --color-sidebar-primary: var(--sidebar-primary);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar: var(--sidebar);
+  --color-chart-5: var(--chart-5);
+  --color-chart-4: var(--chart-4);
+  --color-chart-3: var(--chart-3);
+  --color-chart-2: var(--chart-2);
+  --color-chart-1: var(--chart-1);
+  --color-ring: var(--ring);
+  --color-input: var(--input);
+  --color-border: var(--border);
+  --color-destructive: var(--destructive);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-accent: var(--accent);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-muted: var(--muted);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-secondary: var(--secondary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-primary: var(--primary);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-popover: var(--popover);
+  --color-card-foreground: var(--card-foreground);
+  --color-card: var(--card);
+
+  /* CRM semantic color tokens — used by text-crm-primary, bg-crm-primary, etc. */
+  --color-crm-primary: var(--crm-primary);
+  --color-crm-accent: var(--crm-accent);
+  --color-crm-success: var(--crm-success);
+  --color-crm-danger: var(--crm-danger);
+  --color-crm-warning: var(--crm-warning);
+  --color-crm-brand: var(--crm-brand);
+
+  /* CRM surface tokens — used by bg-crm-surface, bg-crm-bg, etc. */
+  --color-crm-bg: var(--crm-bg);
+  --color-crm-surface: var(--crm-surface);
+  --color-crm-surface2: var(--crm-surface2);
+  --color-crm-border: var(--crm-border);
+
+  /* CRM text tokens — theme-adaptive, replaces hardcoded text-gray-* */
+  --color-crm-text: var(--crm-text);
+  --color-crm-text-secondary: var(--crm-text-secondary);
+  --color-crm-text-muted: var(--crm-text-muted);
+
+  --radius-sm: 4px;
+  --radius-md: 6px;
+  --radius-lg: 8px;
+  --radius-xl: 12px;
+}
+
+/* ========================================================================
+   DARK MODE (:root) — Slate/Zinc palette with clean blue accent
+   ======================================================================== */
+:root {
+  --radius: 8px;
+
+  /* CRM semantic tokens — dark mode */
+  --crm-primary: #3b82f6;
+  --crm-success: #22c55e;
+  --crm-warning: #f59e0b;
+  --crm-danger: #ef4444;
+  --crm-brand: #a855f7;
+  --crm-accent: #6366f1;
+  --crm-surface: #1e293b;
+  --crm-surface2: #334155;
+  --crm-bg: #0f172a;
+  --crm-border: #475569;
+
+  /* CRM text tokens — dark mode */
+  --crm-text: #e2e8f0;           /* primary text — light slate */
+  --crm-text-secondary: #cbd5e1; /* secondary text — medium slate */
+  --crm-text-muted: #94a3b8;     /* muted text — dim slate */
+
+  /* CRM shadow tokens — dark mode */
+  --crm-shadow-primary: rgba(59, 130, 246, 0.15);  /* primary glow */
+  --crm-shadow-danger: rgba(239, 68, 68, 0.15);    /* danger glow */
+  --crm-shadow-success: rgba(34, 197, 94, 0.15);   /* success glow */
+  --crm-shadow-warning: rgba(245, 158, 11, 0.15);  /* warning glow */
+
+  /* Base palette */
+  --background: oklch(0.13 0.005 260);
+  --foreground: oklch(0.95 0.01 260);
+  --card: oklch(0.17 0.008 260);
+  --card-foreground: oklch(0.95 0.01 260);
+  --popover: oklch(0.17 0.008 260);
+  --popover-foreground: oklch(0.95 0.01 260);
+  --primary: oklch(0.62 0.14 250);
+  --primary-foreground: oklch(0.98 0.005 260);
+  --secondary: oklch(0.22 0.01 260);
+  --secondary-foreground: oklch(0.90 0.01 260);
+  --muted: oklch(0.20 0.008 260);
+  --muted-foreground: oklch(0.62 0.01 260);
+  --accent: oklch(0.55 0.12 280);
+  --accent-foreground: oklch(0.95 0.01 260);
+  --destructive: oklch(0.55 0.20 25);
+  --border: oklch(0.26 0.008 260);
+  --input: oklch(0.22 0.01 260);
+  --ring: oklch(0.62 0.14 250);
+  --chart-1: oklch(0.62 0.14 250);
+  --chart-2: oklch(0.55 0.14 150);
+  --chart-3: oklch(0.72 0.12 65);
+  --chart-4: oklch(0.55 0.20 25);
+  --chart-5: oklch(0.55 0.15 280);
+  --sidebar: oklch(0.15 0.005 260);
+  --sidebar-foreground: oklch(0.90 0.01 260);
+  --sidebar-primary: oklch(0.62 0.14 250);
+  --sidebar-primary-foreground: oklch(0.98 0.005 260);
+  --sidebar-accent: oklch(0.22 0.01 260);
+  --sidebar-accent-foreground: oklch(0.62 0.14 250);
+  --sidebar-border: oklch(0.26 0.008 260);
+  --sidebar-ring: oklch(0.62 0.14 250);
+}
+
+/* ========================================================================
+   LIGHT MODE (.light) — Estate Luxe warm cream/white with navy/emerald
+   ======================================================================== */
+.light {
+  /* CRM semantic tokens — light mode */
+  --crm-primary: #1e3a5f;
+  --crm-success: #2d8f5e;
+  --crm-warning: #d4763c;
+  --crm-danger: #c53030;
+  --crm-brand: #6b5b95;
+  --crm-accent: #4a5d8a;
+  --crm-surface: #ffffff;
+  --crm-surface2: #f2ede6;
+  --crm-bg: #f8f5f0;
+  --crm-border: #d9d0c7;
+
+  /* CRM text tokens — light mode */
+  --crm-text: #1e293b;           /* primary text — dark slate */
+  --crm-text-secondary: #475569; /* secondary text — medium slate */
+  --crm-text-muted: #94a3b8;     /* muted text — dim slate */
+
+  /* CRM shadow tokens — light mode */
+  --crm-shadow-primary: rgba(30, 58, 95, 0.10);   /* navy glow */
+  --crm-shadow-danger: rgba(197, 48, 48, 0.10);    /* red glow */
+  --crm-shadow-success: rgba(45, 143, 94, 0.10);   /* green glow */
+  --crm-shadow-warning: rgba(212, 118, 60, 0.10);  /* amber glow */
+
+  /* Base palette */
+  --background: oklch(0.975 0.008 75);
+  --foreground: oklch(0.23 0.04 260);
+  --card: oklch(0.99 0.003 75);
+  --card-foreground: oklch(0.23 0.04 260);
+  --popover: oklch(0.99 0.003 75);
+  --popover-foreground: oklch(0.23 0.04 260);
+  --primary: oklch(0.45 0.13 250);
+  --primary-foreground: oklch(0.98 0.005 75);
+  --secondary: oklch(0.92 0.012 75);
+  --secondary-foreground: oklch(0.35 0.04 260);
+  --muted: oklch(0.94 0.008 75);
+  --muted-foreground: oklch(0.45 0.03 260);
+  --accent: oklch(0.72 0.12 65);
+  --accent-foreground: oklch(0.30 0.06 65);
+  --destructive: oklch(0.55 0.20 20);
+  --border: oklch(0.87 0.012 75);
+  --input: oklch(0.94 0.008 75);
+  --ring: oklch(0.45 0.13 250);
+  --chart-1: oklch(0.45 0.13 250);
+  --chart-2: oklch(0.55 0.14 150);
+  --chart-3: oklch(0.72 0.12 65);
+  --chart-4: oklch(0.55 0.20 20);
+  --chart-5: oklch(0.50 0.15 280);
+  --sidebar: oklch(0.96 0.008 75);
+  --sidebar-foreground: oklch(0.23 0.04 260);
+  --sidebar-primary: oklch(0.45 0.13 250);
+  --sidebar-primary-foreground: oklch(0.98 0.005 75);
+  --sidebar-accent: oklch(0.92 0.02 75);
+  --sidebar-accent-foreground: oklch(0.45 0.13 250);
+  --sidebar-border: oklch(0.87 0.012 75);
+  --sidebar-ring: oklch(0.45 0.13 250);
+}
+
+/* ===== Base layer ===== */
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+  body {
+    @apply bg-background text-foreground font-sans;
+    font-feature-settings: "ss01" on, "ss05" on;
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+  }
+}
+
+/* ========================================================================
+   LIGHT MODE — Estate Luxe overrides
+   ======================================================================== */
+
+/* Base overrides — ensure warm background */
+.light body { background: var(--crm-bg); color: var(--crm-text); }
+
+/* CRM text/bg/border classes now automatically adapt via CSS variables.
+   No !important overrides needed — .light block changes var(--crm-primary), 
+   var(--crm-surface), etc. and all classes that reference them follow. */
+
+/* shadcn/ui base component overrides in light mode */
+.light [data-slot="card"] {
+  background: rgba(255, 253, 248, 0.92) !important;
+  border-color: rgba(217, 208, 199, 0.5) !important;
+}
+.light [data-slot="card-header"] {
+  border-color: rgba(217, 208, 199, 0.3) !important;
+}
+.light [data-slot="popover-content"] {
+  background: rgba(255, 253, 248, 0.96) !important;
+  border-color: rgba(217, 208, 199, 0.5) !important;
+}
+
+.light .bg-primary\/8 { background-color: rgba(30, 58, 95, 0.06) !important; }
+
+/* Sidebar & header light mode styling */
+.light aside {
+  background: rgba(255, 253, 248, 0.92) !important;
+  border-color: rgba(217, 208, 199, 0.4) !important;
+}
+.light header {
+  background: rgba(255, 253, 248, 0.88) !important;
+  border-bottom-color: rgba(217, 208, 199, 0.4) !important;
+  backdrop-filter: blur(8px) !important;
+}
+.light .border-l-3 {
+  border-left-width: 3px !important;
+  border-right-width: 3px !important;
+}
+.light .border-l-accent {
+  border-left-color: #c9963b !important;
+  border-right-color: #c9963b !important;
+}
+.light main { scroll-behavior: smooth; }
+
+/* ========================================================================
+   DARK MODE — Sidebar, header & card polish
+   ======================================================================== */
+
+/* Dark card — subtle depth with glass-like surface */
+.dark [data-slot="card"] {
+  background: rgba(30, 41, 59, 0.72) !important;
+  border-color: rgba(71, 85, 105, 0.4) !important;
+  backdrop-filter: blur(8px) !important;
+}
+.dark [data-slot="card-header"] {
+  border-color: rgba(71, 85, 105, 0.3) !important;
+}
+.dark [data-slot="popover-content"] {
+  background: rgba(30, 41, 59, 0.88) !important;
+  border-color: rgba(71, 85, 105, 0.4) !important;
+  backdrop-filter: blur(8px) !important;
+}
+
+/* Dark sidebar — slightly lighter surface than bg for depth */
+.dark aside {
+  background: rgba(30, 41, 59, 0.65) !important;
+  border-color: rgba(71, 85, 105, 0.35) !important;
+  backdrop-filter: blur(10px) !important;
+}
+
+/* Dark header — glass-like floating feel */
+.dark header {
+  background: rgba(15, 23, 42, 0.75) !important;
+  border-bottom-color: rgba(71, 85, 105, 0.35) !important;
+  backdrop-filter: blur(12px) !important;
+}
+
+/* Dark skeleton shimmer — brighter shimmer for visibility */
+.dark .crm-skeleton::after {
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(255, 255, 255, 0.10) 50%,
+    transparent 100%
+  );
+}
+
+/* Dark empty state icon — subtle surface */
+.dark .crm-empty-state-icon {
+  background: rgba(51, 65, 85, 0.45);
+  border-color: rgba(71, 85, 105, 0.35);
+}
+
+/* ========================================================================
+   DARK MODE — shadcn/ui component overrides for glassmorphism polish
+   ======================================================================== */
+
+/* ── Select / DropdownMenu — glass popover in dark ── */
+.dark [data-slot="select-content"],
+.dark [data-slot="dropdown-menu-content"],
+.dark [data-slot="dropdown-menu-sub-content"] {
+  background: rgba(30, 41, 59, 0.92) !important;
+  border-color: rgba(71, 85, 105, 0.4) !important;
+  backdrop-filter: blur(12px) !important;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35) !important;
+}
+.dark [data-slot="select-trigger"] {
+  background: rgba(30, 41, 59, 0.55) !important;
+  border-color: rgba(71, 85, 105, 0.45) !important;
+}
+.dark [data-slot="select-trigger"]:hover {
+  border-color: rgba(59, 130, 246, 0.5) !important;
+}
+.dark [data-slot="select-trigger"]:focus-visible {
+  border-color: var(--crm-primary) !important;
+  box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.2) !important;
+}
+.dark [data-slot="select-item"]:hover,
+.dark [data-slot="select-item"]:focus,
+.dark [data-slot="dropdown-menu-item"]:hover,
+.dark [data-slot="dropdown-menu-item"]:focus {
+  background: rgba(51, 65, 85, 0.5) !important;
+  color: var(--crm-text) !important;
+}
+.dark [data-slot="dropdown-menu-item"][data-variant="destructive"]:hover {
+  background: rgba(239, 68, 68, 0.15) !important;
+  color: var(--crm-danger) !important;
+}
+.dark [data-slot="select-separator"],
+.dark [data-slot="dropdown-menu-separator"] {
+  background-color: rgba(71, 85, 105, 0.35) !important;
+}
+
+/* ── Dialog — glass overlay & content in dark ── */
+.dark [data-slot="dialog-overlay"] {
+  background: rgba(15, 23, 42, 0.65) !important;
+  backdrop-filter: blur(6px) !important;
+}
+.dark [data-slot="dialog-content"] {
+  background: rgba(30, 41, 59, 0.95) !important;
+  border-color: rgba(71, 85, 105, 0.4) !important;
+  backdrop-filter: blur(16px) !important;
+  box-shadow: 0 16px 48px rgba(0, 0, 0, 0.4) !important;
+}
+.dark [data-slot="dialog-close"]:hover {
+  background: rgba(51, 65, 85, 0.4) !important;
+  opacity: 1 !important;
+}
+
+/* ── Tooltip — glass style in dark ── */
+.dark [data-slot="tooltip-content"] {
+  background: rgba(30, 41, 59, 0.92) !important;
+  border-color: rgba(71, 85, 105, 0.4) !important;
+  backdrop-filter: blur(8px) !important;
+  color: var(--crm-text) !important;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3) !important;
+}
+
+/* ── Tabs — glass & accent in dark ── */
+.dark [data-slot="tabs-list"] {
+  background: rgba(30, 41, 59, 0.55) !important;
+  border-color: rgba(71, 85, 105, 0.4) !important;
+}
+.dark [data-slot="tabs-trigger"][data-state="active"] {
+  background: rgba(59, 130, 246, 0.12) !important;
+  color: var(--crm-primary) !important;
+  box-shadow: 0 0 0 1px rgba(59, 130, 246, 0.25) !important;
+}
+.dark [data-slot="tabs-trigger"]:not([data-state="active"]):hover {
+  background: rgba(51, 65, 85, 0.35) !important;
+  color: var(--crm-text-secondary) !important;
+}
+
+/* ── Input — focus & placeholder polish ── */
+.dark input:not([type="checkbox"]):not([type="radio"]),
+.dark textarea,
+.dark [data-slot="input"] {
+  background: rgba(30, 41, 59, 0.55) !important;
+  border-color: rgba(71, 85, 105, 0.45) !important;
+  color: var(--crm-text) !important;
+}
+.dark input:not([type="checkbox"]):not([type="radio"]):hover,
+.dark textarea:hover {
+  border-color: rgba(59, 130, 246, 0.4) !important;
+}
+.dark input:not([type="checkbox"]):not([type="radio"]):focus,
+.dark textarea:focus {
+  border-color: var(--crm-primary) !important;
+  box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.15) !important;
+  background: rgba(30, 41, 59, 0.7) !important;
+}
+.dark input::placeholder,
+.dark textarea::placeholder {
+  color: var(--crm-text-muted) !important;
+  opacity: 0.7 !important;
+}
+
+/* ── Checkbox / Radio — accent color ── */
+.dark input[type="checkbox"],
+.dark input[type="radio"] {
+  accent-color: var(--crm-primary) !important;
+}
+
+/* ── Button focus ring — subtle glow ── */
+.dark button:focus-visible,
+.dark [data-slot="button"]:focus-visible {
+  outline-color: var(--crm-primary) !important;
+  box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.2) !important;
+}
+
+/* ── ScrollArea in dark ── */
+.dark [data-radix-scroll-area-viewport]::-webkit-scrollbar-thumb {
+  background: rgba(71, 85, 105, 0.5) !important;
+}
+.dark [data-radix-scroll-area-viewport]::-webkit-scrollbar-thumb:hover {
+  background: var(--crm-primary) !important;
+}
+
+/* ── Badge subtle brightness bump in dark ── */
+.dark .crm-badge {
+  opacity: 0.92;
+}
+.dark .crm-badge-available,
+.dark .crm-badge-success {
+  color: #4ade80;
+  background: rgba(74, 222, 128, 0.12);
+  border-color: rgba(74, 222, 128, 0.25);
+}
+.dark .crm-badge-warning {
+  color: #fbbf24;
+  background: rgba(251, 191, 36, 0.12);
+  border-color: rgba(251, 191, 36, 0.25);
+}
+.dark .crm-badge-danger,
+.dark .crm-badge-rented,
+.dark .crm-badge-rented-by-us {
+  color: #f87171;
+  background: rgba(248, 113, 113, 0.12);
+  border-color: rgba(248, 113, 113, 0.25);
+}
+.dark .crm-badge-brand,
+.dark .crm-badge-divar {
+  color: #c084fc;
+  background: rgba(192, 132, 252, 0.12);
+  border-color: rgba(192, 132, 252, 0.25);
+}
+.dark .crm-badge-internal {
+  color: #818cf8;
+  background: rgba(129, 140, 248, 0.12);
+  border-color: rgba(129, 140, 248, 0.25);
+}
+.dark .crm-badge-rented-by-others,
+.dark .crm-badge-reserved {
+  color: #fb923c;
+  background: rgba(251, 146, 60, 0.12);
+  border-color: rgba(251, 146, 60, 0.25);
+}
+.dark .crm-badge-negotiating,
+.dark .crm-badge-active {
+  color: #60a5fa;
+  background: rgba(96, 165, 250, 0.12);
+  border-color: rgba(96, 165, 250, 0.25);
+}
+.dark .crm-badge-expired,
+.dark .crm-badge-neutral {
+  color: #94a3b8;
+  background: rgba(148, 163, 184, 0.10);
+  border-color: rgba(148, 163, 184, 0.2);
+}
+.dark .crm-badge-urgent {
+  color: #f87171;
+  background: rgba(248, 113, 113, 0.15);
+  border-color: rgba(248, 113, 113, 0.3);
+}
+
+/* ── Stat card dark glow ── */
+.dark .crm-stat-card:hover {
+  border-color: rgba(59, 130, 246, 0.35) !important;
+  box-shadow: 0 4px 16px rgba(59, 130, 246, 0.12) !important;
+}
+
+/* ── Page header icon dark glow ── */
+.dark .crm-page-header-icon {
+  background: rgba(59, 130, 246, 0.08) !important;
+  border-color: rgba(59, 130, 246, 0.15) !important;
+  color: var(--crm-primary) !important;
+}
+
+/* ── Sidebar item dark active ── */
+.dark .crm-sidebar-item-active {
+  background: rgba(59, 130, 246, 0.1) !important;
+  /* blue-400: #3b82f6 on the 10% blue tint is ~4.3:1 (below AA 4.5); #60a5fa passes */
+  color: #60a5fa !important;
+  border-left: 3px solid var(--crm-primary) !important;
+  border-right: 3px solid var(--crm-primary) !important;
+}
+
+/* ── Hover glow for interactive items in dark ── */
+.dark .crm-hover-glow:hover {
+  box-shadow: 0 0 0 1px rgba(59, 130, 246, 0.35) !important;
+}
+
+/* ── Toast dark overrides ── */
+.dark .crm-toast {
+  background: rgba(30, 41, 59, 0.88) !important;
+  border-color: rgba(71, 85, 105, 0.35) !important;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35) !important;
+  backdrop-filter: blur(12px) !important;
+}
+.dark .crm-toast:hover {
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45) !important;
+}
+
+/* ========================================================================
+   CRM COMPONENT CLASSES — Professional, clean design system
+   ======================================================================== */
+
+/* ── CRM Card ── */
+.crm-card {
+  background: var(--crm-surface);
+  border: 1px solid var(--crm-border);
+  border-radius: var(--radius-lg);
+  transition: box-shadow 0.2s ease, border-color 0.2s ease;
+}
+/* Only set position:relative when crm-card is NOT inside a Radix Dialog */
+.crm-card:not([data-slot="dialog-content"]) {
+  position: relative;
+}
+.crm-card:hover:not([data-slot="dialog-content"]) {
+  box-shadow: 0 4px 12px var(--crm-shadow-primary);
+  border-color: var(--crm-primary);
+}
+
+/* ── CRM Card Accent (top accent line, NOT neon glow) ── */
+.crm-card-accent {
+  background: var(--crm-surface);
+  border: 1px solid var(--crm-border);
+  border-radius: var(--radius-lg);
+  position: relative;
+  overflow: hidden;
+  transition: box-shadow 0.2s ease;
+}
+.crm-card-accent::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 2px;
+  background: var(--crm-primary);
+  animation: crmAccentFlow 3s ease-in-out infinite;
+}
+.crm-card-accent:hover {
+  box-shadow: 0 4px 12px var(--crm-shadow-primary);
+}
+
+/* ── CRM Text Colors ── */
+.crm-text-primary { color: var(--crm-primary); }
+.crm-text-success { color: var(--crm-success); }
+.crm-text-warning { color: var(--crm-warning); }
+.crm-text-danger { color: var(--crm-danger); }
+.crm-text-brand { color: var(--crm-brand); }
+.crm-text-accent { color: var(--crm-accent); }
+.crm-text-muted { color: var(--muted-foreground); }
+.crm-text-default { color: var(--crm-text); }
+.crm-text-secondary { color: var(--crm-text-secondary); }
+.crm-text-dim { color: var(--crm-text-muted); }
+
+/* ── CRM Status Badges ── */
+.crm-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 10px;
+  font-size: 12px;
+  font-weight: 600;
+  border-radius: 9999px;
+  border: 1px solid;
+  animation: crmBadgePulse 3s ease-in-out infinite;
+}
+
+.crm-badge-available {
+  color: var(--crm-success);
+  background: rgba(34, 197, 94, 0.12);
+  border-color: rgba(34, 197, 94, 0.3);
+}
+.crm-badge-success {
+  color: var(--crm-success);
+  background: rgba(34, 197, 94, 0.12);
+  border-color: rgba(34, 197, 94, 0.3);
+}
+.crm-badge-warning {
+  color: var(--crm-warning);
+  background: rgba(245, 158, 11, 0.12);
+  border-color: rgba(245, 158, 11, 0.3);
+}
+.crm-badge-danger {
+  color: var(--crm-danger);
+  background: rgba(239, 68, 68, 0.12);
+  border-color: rgba(239, 68, 68, 0.3);
+}
+.crm-brand-badge,
+.crm-badge-brand {
+  color: var(--crm-brand);
+  background: rgba(168, 85, 247, 0.12);
+  border-color: rgba(168, 85, 247, 0.3);
+}
+.crm-badge-neutral {
+  color: var(--muted-foreground);
+  background: rgba(148, 163, 184, 0.12);
+  border-color: rgba(148, 163, 184, 0.3);
+}
+.crm-badge-divar {
+  color: var(--crm-brand);
+  background: rgba(168, 85, 247, 0.12);
+  border-color: rgba(168, 85, 247, 0.3);
+}
+.crm-badge-internal {
+  color: var(--crm-accent);
+  background: rgba(99, 102, 241, 0.12);
+  border-color: rgba(99, 102, 241, 0.3);
+}
+.crm-badge-rented {
+  color: var(--crm-danger);
+  background: rgba(239, 68, 68, 0.12);
+  border-color: rgba(239, 68, 68, 0.3);
+}
+.crm-badge-rented-by-us {
+  color: var(--crm-danger);
+  background: rgba(239, 68, 68, 0.12);
+  border-color: rgba(239, 68, 68, 0.3);
+}
+.crm-badge-rented-by-others {
+  color: var(--crm-warning);
+  background: rgba(245, 158, 11, 0.12);
+  border-color: rgba(245, 158, 11, 0.3);
+}
+.crm-badge-reserved {
+  color: var(--crm-warning);
+  background: rgba(245, 158, 11, 0.12);
+  border-color: rgba(245, 158, 11, 0.3);
+}
+.crm-badge-negotiating {
+  color: var(--crm-primary);
+  background: rgba(59, 130, 246, 0.12);
+  border-color: rgba(59, 130, 246, 0.3);
+}
+.crm-badge-expired {
+  color: var(--muted-foreground);
+  background: rgba(148, 163, 184, 0.12);
+  border-color: rgba(148, 163, 184, 0.3);
+}
+.crm-badge-active {
+  color: var(--crm-primary);
+  background: rgba(59, 130, 246, 0.12);
+  border-color: rgba(59, 130, 246, 0.3);
+}
+.crm-badge-urgent {
+  color: var(--crm-danger);
+  background: rgba(239, 68, 68, 0.12);
+  border-color: rgba(239, 68, 68, 0.3);
+}
+
+/* ── V1.1 Lead Status Badges ── */
+.crm-badge-lead-new {
+  color: var(--crm-primary);
+  background: rgba(59, 130, 246, 0.12);
+  border-color: rgba(59, 130, 246, 0.3);
+}
+.crm-badge-lead-contacted {
+  color: #06b6d4;
+  background: rgba(6, 182, 212, 0.12);
+  border-color: rgba(6, 182, 212, 0.3);
+}
+.crm-badge-lead-qualified {
+  color: var(--crm-success);
+  background: rgba(34, 197, 94, 0.12);
+  border-color: rgba(34, 197, 94, 0.3);
+}
+.crm-badge-lead-proposal-sent {
+  color: var(--crm-warning);
+  background: rgba(245, 158, 11, 0.12);
+  border-color: rgba(245, 158, 11, 0.3);
+}
+.crm-badge-lead-negotiation {
+  color: #f97316;
+  background: rgba(249, 115, 22, 0.12);
+  border-color: rgba(249, 115, 22, 0.3);
+}
+.crm-badge-lead-won {
+  color: #10b981;
+  background: rgba(16, 185, 129, 0.12);
+  border-color: rgba(16, 185, 129, 0.3);
+}
+.crm-badge-lead-lost {
+  color: var(--crm-danger);
+  background: rgba(239, 68, 68, 0.12);
+  border-color: rgba(239, 68, 68, 0.3);
+}
+.crm-badge-lead-archived {
+  color: var(--muted-foreground);
+  background: rgba(148, 163, 184, 0.12);
+  border-color: rgba(148, 163, 184, 0.3);
+}
+
+/* ── V1.1 Deal Stage Badges ── */
+.crm-badge-stage-new {
+  color: var(--crm-primary);
+  background: rgba(59, 130, 246, 0.12);
+  border-color: rgba(59, 130, 246, 0.3);
+}
+.crm-badge-stage-contacted {
+  color: #06b6d4;
+  background: rgba(6, 182, 212, 0.12);
+  border-color: rgba(6, 182, 212, 0.3);
+}
+.crm-badge-stage-qualified {
+  color: var(--crm-success);
+  background: rgba(34, 197, 94, 0.12);
+  border-color: rgba(34, 197, 94, 0.3);
+}
+.crm-badge-stage-visit {
+  color: var(--crm-warning);
+  background: rgba(245, 158, 11, 0.12);
+  border-color: rgba(245, 158, 11, 0.3);
+}
+.crm-badge-stage-negotiation {
+  color: #f97316;
+  background: rgba(249, 115, 22, 0.12);
+  border-color: rgba(249, 115, 22, 0.3);
+}
+.crm-badge-stage-offer {
+  color: var(--crm-brand);
+  background: rgba(168, 85, 247, 0.12);
+  border-color: rgba(168, 85, 247, 0.3);
+}
+.crm-badge-stage-contract {
+  color: #ec4899;
+  background: rgba(236, 72, 153, 0.12);
+  border-color: rgba(236, 72, 153, 0.3);
+}
+.crm-badge-stage-won {
+  color: #10b981;
+  background: rgba(16, 185, 129, 0.12);
+  border-color: rgba(16, 185, 129, 0.3);
+}
+.crm-badge-stage-lost {
+  color: var(--crm-danger);
+  background: rgba(239, 68, 68, 0.12);
+  border-color: rgba(239, 68, 68, 0.3);
+}
+
+/* ── V1.1 Activity Type Badges ── */
+.crm-badge-activity-call {
+  color: var(--crm-primary);
+  background: rgba(59, 130, 246, 0.12);
+  border-color: rgba(59, 130, 246, 0.3);
+}
+.crm-badge-activity-meeting {
+  color: var(--crm-success);
+  background: rgba(34, 197, 94, 0.12);
+  border-color: rgba(34, 197, 94, 0.3);
+}
+.crm-badge-activity-visit {
+  color: var(--crm-warning);
+  background: rgba(245, 158, 11, 0.12);
+  border-color: rgba(245, 158, 11, 0.3);
+}
+.crm-badge-activity-note {
+  color: var(--crm-brand);
+  background: rgba(168, 85, 247, 0.12);
+  border-color: rgba(168, 85, 247, 0.3);
+}
+.crm-badge-activity-sms {
+  color: #06b6d4;
+  background: rgba(6, 182, 212, 0.12);
+  border-color: rgba(6, 182, 212, 0.3);
+}
+
+/* ── V1.1 Task Status Badges ── */
+.crm-badge-task-pending {
+  color: var(--muted-foreground);
+  background: rgba(148, 163, 184, 0.12);
+  border-color: rgba(148, 163, 184, 0.3);
+}
+.crm-badge-task-in-progress {
+  color: var(--crm-primary);
+  background: rgba(59, 130, 246, 0.12);
+  border-color: rgba(59, 130, 246, 0.3);
+}
+.crm-badge-task-completed {
+  color: var(--crm-success);
+  background: rgba(34, 197, 94, 0.12);
+  border-color: rgba(34, 197, 94, 0.3);
+}
+.crm-badge-task-cancelled {
+  color: var(--crm-danger);
+  background: rgba(239, 68, 68, 0.12);
+  border-color: rgba(239, 68, 68, 0.3);
+}
+
+/* ── V1.1 Task Priority Badges ── */
+.crm-badge-task-low {
+  color: var(--crm-primary);
+  background: rgba(59, 130, 246, 0.12);
+  border-color: rgba(59, 130, 246, 0.3);
+}
+.crm-badge-task-medium {
+  color: var(--crm-warning);
+  background: rgba(245, 158, 11, 0.12);
+  border-color: rgba(245, 158, 11, 0.3);
+}
+.crm-badge-task-high {
+  color: #f97316;
+  background: rgba(249, 115, 22, 0.12);
+  border-color: rgba(249, 115, 22, 0.3);
+}
+.crm-badge-task-urgent {
+  color: var(--crm-danger);
+  background: rgba(239, 68, 68, 0.12);
+  border-color: rgba(239, 68, 68, 0.3);
+}
+.crm-badge-animate {
+  animation: crmBadgePulse 3s ease-in-out infinite;
+}
+
+/* Light mode badge overrides */
+.light .crm-badge-available { color: #2d8f5e; background: rgba(45, 143, 94, 0.1); border-color: rgba(45, 143, 94, 0.25); }
+.light .crm-badge-success { color: #2d8f5e; background: rgba(45, 143, 94, 0.1); border-color: rgba(45, 143, 94, 0.25); }
+.light .crm-badge-warning { color: #d4763c; background: rgba(212, 118, 60, 0.1); border-color: rgba(212, 118, 60, 0.25); }
+.light .crm-badge-danger { color: #c53030; background: rgba(197, 48, 48, 0.1); border-color: rgba(197, 48, 48, 0.25); }
+.light .crm-badge-brand { color: #6b5b95; background: rgba(107, 91, 149, 0.1); border-color: rgba(107, 91, 149, 0.25); }
+.light .crm-badge-neutral { color: #475569; background: rgba(71, 85, 105, 0.1); border-color: rgba(71, 85, 105, 0.25); }
+.light .crm-badge-divar { color: #6b5b95; background: rgba(107, 91, 149, 0.1); border-color: rgba(107, 91, 149, 0.25); }
+.light .crm-badge-internal { color: #4a5d8a; background: rgba(74, 93, 138, 0.1); border-color: rgba(74, 93, 138, 0.25); }
+.light .crm-badge-rented-by-us { color: #c53030; background: rgba(197, 48, 48, 0.1); border-color: rgba(197, 48, 48, 0.25); }
+.light .crm-badge-rented-by-others { color: #d4763c; background: rgba(212, 118, 60, 0.1); border-color: rgba(212, 118, 60, 0.25); }
+.light .crm-badge-reserved { color: #d4763c; background: rgba(212, 118, 60, 0.1); border-color: rgba(212, 118, 60, 0.25); }
+.light .crm-badge-negotiating { color: #1e3a5f; background: rgba(30, 58, 95, 0.1); border-color: rgba(30, 58, 95, 0.25); }
+.light .crm-badge-expired { color: #475569; background: rgba(71, 85, 105, 0.1); border-color: rgba(71, 85, 105, 0.25); }
+.light .crm-badge-active { color: #1e3a5f; background: rgba(30, 58, 95, 0.1); border-color: rgba(30, 58, 95, 0.25); }
+.light .crm-badge-urgent { color: #c53030; background: rgba(197, 48, 48, 0.1); border-color: rgba(197, 48, 48, 0.25); }
+.light .crm-badge-rented { color: #c53030; background: rgba(197, 48, 48, 0.1); border-color: rgba(197, 48, 48, 0.25); }
+
+/* ── CRM Stat Card ── */
+.crm-stat-card {
+  background: var(--crm-surface);
+  border: 1px solid var(--crm-border);
+  border-radius: var(--radius-lg);
+  padding: 16px;
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+.crm-stat-card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 4px 12px var(--crm-shadow-primary);
+}
+
+/* ── CRM Buttons ── */
+.crm-btn-primary {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 16px;
+  background: var(--crm-primary);
+  color: white;
+  border: none;
+  border-radius: var(--radius-md);
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.2s ease, box-shadow 0.2s ease;
+}
+.crm-btn-primary:hover {
+  filter: brightness(1.1);
+  box-shadow: 0 2px 8px var(--crm-shadow-primary);
+}
+.crm-btn-primary:active {
+  filter: brightness(0.95);
+}
+
+.crm-btn-danger {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 16px;
+  background: var(--crm-danger);
+  color: white;
+  border: none;
+  border-radius: var(--radius-md);
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.2s ease, box-shadow 0.2s ease;
+}
+.crm-btn-danger:hover {
+  filter: brightness(1.1);
+  box-shadow: 0 2px 8px var(--crm-shadow-danger);
+}
+.crm-btn-danger:active {
+  filter: brightness(0.95);
+}
+
+/* ── CRM Input ── */
+.crm-input {
+  width: 100%;
+  padding: 8px 12px;
+  background: var(--crm-surface);
+  border: 1px solid var(--crm-border);
+  border-radius: var(--radius-md);
+  color: var(--foreground);
+  font-size: 14px;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+.crm-input:focus {
+  outline: none;
+  border-color: var(--crm-primary);
+  box-shadow: 0 0 0 2px var(--crm-shadow-primary);
+}
+.crm-input::placeholder {
+  color: var(--muted-foreground);
+  opacity: 0.6;
+}
+.crm-input[dir="ltr"] {
+  direction: ltr;
+  text-align: left;
+}
+
+/* ── CRM Select Trigger ── */
+.crm-select-trigger {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 8px 12px;
+  background: var(--crm-surface);
+  border: 1px solid var(--crm-border);
+  border-radius: var(--radius-md);
+  color: var(--foreground);
+  font-size: 14px;
+  cursor: pointer;
+  transition: border-color 0.2s ease;
+}
+.crm-select-trigger:hover {
+  border-color: var(--crm-primary);
+}
+.crm-select-trigger:focus {
+  outline: none;
+  border-color: var(--crm-primary);
+  box-shadow: 0 0 0 2px var(--crm-shadow-primary);
+}
+
+/* ── CRM Checkbox ── */
+.crm-checkbox {
+  accent-color: var(--crm-primary);
+  width: 16px;
+  height: 16px;
+  border-radius: 3px;
+  cursor: pointer;
+}
+
+/* ── CRM Required Field Indicator ── */
+.crm-required::after {
+  content: ' *';
+  color: var(--crm-danger);
+  font-weight: 600;
+  font-size: 12px;
+}
+
+/* ── CRM Field Error State ── */
+.crm-input-error {
+  border-color: var(--crm-danger) !important;
+  box-shadow: 0 0 0 2px var(--crm-shadow-danger) !important;
+}
+.crm-input-error:focus {
+  border-color: var(--crm-danger) !important;
+  box-shadow: 0 0 0 3px var(--crm-shadow-danger) !important;
+}
+
+.light .crm-checkbox {
+  accent-color: #1e3a5f;
+}
+
+.light .crm-input-error {
+  border-color: #c53030 !important;
+  box-shadow: 0 0 0 2px rgba(197, 48, 48, 0.15) !important;
+}
+
+/* ── CRM Table ── */
+.crm-table {
+  border-collapse: separate;
+  border-spacing: 0;
+  width: 100%;
+}
+.crm-table thead th {
+  background: var(--crm-surface2);
+  border-bottom: 2px solid var(--crm-primary)/30;
+  padding: 12px 16px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--crm-primary);
+  text-align: start;
+  position: sticky;
+  top: 0;
+  z-index: 1;
+}
+.crm-table tbody tr {
+  transition: background 0.15s ease, box-shadow 0.15s ease;
+}
+.crm-table tbody tr:nth-child(even) {
+  background: rgba(51, 65, 85, 0.15);
+}
+.crm-table tbody tr:hover {
+  background: var(--crm-surface2);
+}
+.crm-table tbody tr.crm-row-selected {
+  background: rgba(59, 130, 246, 0.08);
+  box-shadow: inset 3px 0 0 var(--crm-primary);
+}
+.crm-table tbody td {
+  padding: 10px 16px;
+  font-size: 14px;
+  color: var(--foreground);
+  border-bottom: 1px solid var(--crm-border);
+}
+
+.light .crm-table tbody tr:nth-child(even) {
+  background: rgba(242, 237, 230, 0.4);
+}
+.light .crm-table tbody tr.crm-row-selected {
+  background: rgba(30, 58, 95, 0.06);
+  box-shadow: inset 3px 0 0 #1e3a5f;
+}
+
+/* ── Mobile Card View (replaces table on small screens) ── */
+.crm-mobile-card {
+  background: var(--crm-surface);
+  border: 1px solid var(--crm-border);
+  border-radius: var(--radius-md);
+  padding: 14px 16px;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+.crm-mobile-card:hover {
+  border-color: var(--crm-primary);
+  box-shadow: 0 2px 8px var(--crm-shadow-primary);
+}
+.crm-mobile-card-title {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--foreground);
+  margin-bottom: 8px;
+}
+.crm-mobile-card-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 4px 0;
+  font-size: 13px;
+}
+.crm-mobile-card-label {
+  color: var(--muted-foreground);
+  font-weight: 500;
+  min-width: 80px;
+}
+.crm-mobile-card-value {
+  color: var(--foreground);
+  text-align: left;
+  flex: 1;
+}
+.crm-mobile-card-actions {
+  display: flex;
+  gap: 8px;
+  padding-top: 10px;
+  margin-top: 8px;
+  border-top: 1px solid var(--crm-border);
+}
+
+/* ── Mobile Responsive Rules ── */
+@media (max-width: 640px) {
+  .crm-pagination {
+    flex-direction: column;
+    gap: 8px;
+    align-items: stretch;
+  }
+  .crm-pagination-info {
+    text-align: center;
+  }
+  .crm-page-header {
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .crm-step-wizard {
+    gap: 4px;
+    font-size: 12px;
+  }
+  .crm-step-wizard-step {
+    padding: 8px 4px;
+    min-width: auto;
+  }
+  .crm-card {
+    padding: 12px;
+  }
+  .crm-stat-card {
+    padding: 10px;
+  }
+  .crm-list-card {
+    max-height: 280px;
+  }
+  .crm-field-group {
+    gap: 12px;
+  }
+  .crm-select-trigger {
+    min-height: 44px;
+    font-size: 13px;
+  }
+  .crm-input {
+    min-height: 44px;
+    font-size: 13px;
+  }
+  .crm-btn-primary, .crm-btn-danger {
+    min-height: 44px;
+    font-size: 13px;
+  }
+  .crm-checkbox {
+    width: 18px;
+    height: 18px;
+  }
+  .crm-table th, .crm-table td {
+    font-size: 11px;
+    padding: 6px 8px;
+  }
+  .crm-dialog {
+    padding: 16px;
+    border-radius: 12px;
+  }
+
+  /* ── Mobile Touch Target Minimums ── */
+  /* Ensure all action buttons (edit/delete/complete) meet 44px minimum */
+  .crm-mobile-card-actions button,
+  .crm-mobile-card-actions motion.button,
+  .crm-table td button,
+  .crm-table td motion.button {
+    min-height: 44px;
+    min-width: 44px;
+    padding: 8px 12px;
+    justify-content: center;
+    align-items: center;
+  }
+
+  /* ── Mobile Card View Enhancements ── */
+  .crm-mobile-card {
+    padding: 12px 14px;
+  }
+  .crm-mobile-card-title {
+    font-size: 13px;
+    font-weight: 700;
+  }
+  .crm-mobile-card-row {
+    padding: 6px 0;
+    font-size: 12px;
+  }
+  .crm-mobile-card-label {
+    min-width: 70px;
+  }
+  .crm-mobile-card-actions {
+    flex-wrap: wrap;
+    gap: 6px;
+    padding-top: 8px;
+    margin-top: 6px;
+  }
+
+  /* ── Stat Card Mobile Grid ── */
+  .crm-stat-card {
+    padding: 10px;
+  }
+  .crm-stat-card-icon {
+    width: 36px;
+    height: 36px;
+    border-radius: 8px;
+  }
+  .crm-stat-card-value {
+    font-size: 18px;
+  }
+  .crm-stat-card-label {
+    font-size: 11px;
+  }
+
+  /* ── Mobile Filter Grid ── */
+  /* Force filter grids to single column on very small screens */
+  .crm-toolbar .grid-cols-2,
+  .crm-toolbar .grid-cols-4 {
+    grid-template-columns: 1fr;
+  }
+
+  /* ── Mobile Pagination Item ── */
+  .crm-pagination-item {
+    min-height: 44px;
+    min-width: 44px;
+  }
+
+  /* ── Mobile Quick Action Buttons ── */
+  .crm-quick-action {
+    min-height: 44px;
+    min-width: 44px;
+    padding: 10px 14px;
+    font-size: 13px;
+  }
+
+  /* ── Mobile List Card ── */
+  .crm-list-card {
+    max-height: 280px;
+  }
+  .crm-list-card-header {
+    padding: 10px 12px;
+  }
+  .crm-list-card-body {
+    padding: 8px 12px;
+  }
+
+  /* ── Mobile Section Header ── */
+  .crm-section-header {
+    padding: 6px 0;
+    margin-bottom: 8px;
+  }
+  .crm-section-header-title {
+    font-size: 13px;
+  }
+
+  /* ── Mobile Scrollable Tabs ── */
+  .crm-tabs-scroll {
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+  }
+  .crm-tabs-scroll::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+/* ── CRM Skeleton (shimmer loading) ── */
+.crm-skeleton {
+  background: var(--crm-surface2);
+  border-radius: var(--radius-md);
+  position: relative;
+  overflow: hidden;
+}
+.crm-skeleton::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(255, 255, 255, 0.08) 50%,
+    transparent 100%
+  );
+  animation: crmShimmer 2s ease-in-out infinite;
+}
+
+/* ── CRM Empty State ── */
+.crm-empty-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 48px 24px;
+  text-align: center;
+  gap: 16px;
+  animation: crmEmptyFadeIn 0.4s ease-out;
+}
+.crm-empty-state-icon {
+  width: 56px;
+  height: 56px;
+  border-radius: 14px;
+  background: var(--crm-surface2);
+  border: 1px solid var(--crm-border);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--muted-foreground);
+  margin-bottom: 4px;
+}
+.crm-empty-state-title {
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--foreground);
+  opacity: 0.8;
+}
+.crm-empty-state-description {
+  font-size: 13px;
+  color: var(--muted-foreground);
+  max-width: 300px;
+  line-height: 1.6;
+}
+
+/* ── Empty State Animation ── */
+@keyframes crmEmptyFadeIn {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.light .crm-empty-state-icon {
+  background: #f2ede6;
+  border-color: #d9d0c7;
+  color: #8b7e74;
+}
+
+/* ── CRM Toast (Sonner) ── */
+.crm-toast {
+  direction: rtl;
+  font-family: 'Vazirmatn', system-ui, sans-serif;
+  text-align: right;
+  border-radius: var(--radius-md);
+  backdrop-filter: blur(12px);
+  border: 1px solid var(--crm-border);
+  box-shadow: 0 8px 24px var(--crm-shadow-primary);
+  padding: 12px 16px;
+  min-width: 280px;
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+  gap: 10px;
+}
+.crm-toast:hover {
+  box-shadow: 0 12px 32px var(--crm-shadow-primary);
+}
+/* ── Toast icon alignment ── */
+.crm-toast [data-icon] {
+  flex-shrink: 0;
+  margin-inline-start: 0;
+  margin-inline-end: 10px;
+}
+.crm-toast [data-content] {
+  flex: 1;
+  min-width: 0;
+}
+.crm-toast [data-description] {
+  font-size: 12px;
+  opacity: 0.75;
+  margin-top: 4px;
+  line-height: 1.5;
+}
+
+/* ── Toast type variants ── */
+.crm-toast[data-type="success"] {
+  background: rgba(34, 197, 94, 0.08);
+  border-color: rgba(34, 197, 94, 0.25);
+  color: var(--crm-success);
+}
+.crm-toast[data-type="error"] {
+  background: rgba(239, 68, 68, 0.08);
+  border-color: rgba(239, 68, 68, 0.25);
+  color: var(--crm-danger);
+}
+.crm-toast[data-type="warning"] {
+  background: rgba(245, 158, 11, 0.08);
+  border-color: rgba(245, 158, 11, 0.25);
+  color: var(--crm-warning);
+}
+.crm-toast[data-type="info"] {
+  background: rgba(59, 130, 246, 0.08);
+  border-color: rgba(59, 130, 246, 0.25);
+  color: var(--crm-primary);
+}
+
+.light .crm-toast {
+  box-shadow: 0 8px 24px rgba(30, 58, 95, 0.08);
+}
+.light .crm-toast:hover {
+  box-shadow: 0 12px 32px rgba(30, 58, 95, 0.12);
+}
+.light .crm-toast[data-type="success"] {
+  background: rgba(34, 197, 94, 0.06);
+  border-color: rgba(34, 197, 94, 0.2);
+  color: #059669;
+}
+.light .crm-toast[data-type="error"] {
+  background: rgba(239, 68, 68, 0.06);
+  border-color: rgba(239, 68, 68, 0.2);
+  color: #c53030;
+}
+.light .crm-toast[data-type="warning"] {
+  background: rgba(245, 158, 11, 0.06);
+  border-color: rgba(245, 158, 11, 0.2);
+  color: #b45309;
+}
+.light .crm-toast[data-type="info"] {
+  background: rgba(30, 58, 95, 0.06);
+  border-color: rgba(30, 58, 95, 0.2);
+  color: #1e3a5f;
+}
+
+/* ── Mobile Toast ── */
+@media (max-width: 640px) {
+  .crm-toast {
+    min-width: auto;
+    width: calc(100vw - 32px);
+    max-width: 100%;
+    padding: 10px 14px;
+    font-size: 13px;
+  }
+  .crm-toast [data-icon] svg {
+    width: 18px;
+    height: 18px;
+  }
+}
+
+/* ── CRM Error Boundary ── */
+.crm-error-boundary {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-height: 200px;
+  padding: 48px 24px;
+  text-align: center;
+  gap: 16px;
+}
+.crm-error-boundary-icon {
+  width: 64px;
+  height: 64px;
+  border-radius: 16px;
+  background: var(--crm-shadow-danger);
+  border: 1px solid rgba(239, 68, 68, 0.2);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--crm-danger);
+  margin-bottom: 8px;
+}
+.crm-error-boundary-title {
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--foreground);
+}
+.crm-error-boundary-message {
+  font-size: 13px;
+  color: var(--muted-foreground);
+  max-width: 320px;
+  line-height: 1.6;
+}
+.crm-error-boundary-actions {
+  display: flex;
+  gap: 8px;
+  margin-top: 12px;
+}
+
+.light .crm-error-boundary-icon {
+  background: rgba(239, 68, 68, 0.06);
+  border-color: rgba(239, 68, 68, 0.15);
+  color: #c53030;
+}
+
+/* ── CRM Stat Card ── (redefinition for light theme) ── */
+.crm-stat-card {
+  padding: 14px 16px;
+  border-radius: var(--radius-md);
+  background: var(--crm-surface);
+  border: 1px solid var(--crm-border);
+  cursor: pointer;
+  transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+  overflow: hidden;
+}
+.crm-stat-card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 4px 12px var(--crm-shadow-primary);
+  border-color: var(--crm-primary)/40;
+}
+.crm-stat-card-icon {
+  width: 40px;
+  height: 40px;
+  border-radius: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+.crm-stat-card-value {
+  font-size: 22px;
+  font-weight: 700;
+  color: var(--foreground);
+  letter-spacing: -0.02em;
+  line-height: 1;
+}
+.crm-stat-card-label {
+  font-size: 11.5px;
+  color: var(--muted-foreground);
+  line-height: 1.4;
+  margin-top: 2px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  max-width: 100%;
+  display: block;
+}
+.crm-stat-card-trend {
+  font-size: 11px;
+  font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  padding: 2px 6px;
+  border-radius: 4px;
+}
+.crm-stat-card-trend-up {
+  color: var(--crm-success);
+  background: rgba(34, 197, 94, 0.1);
+}
+.crm-stat-card-trend-down {
+  color: var(--crm-danger);
+  background: rgba(239, 68, 68, 0.1);
+}
+
+.light .crm-stat-card:hover {
+  box-shadow: 0 4px 12px rgba(30, 58, 95, 0.06);
+  border-color: rgba(30, 58, 95, 0.3);
+}
+.light .crm-stat-card-value {
+  color: #1e3a5f;
+}
+
+/* ── CRM Section Header ── */
+.crm-section-header {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 16px;
+}
+.crm-section-header-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 4px;
+  background: var(--crm-primary);
+  flex-shrink: 0;
+}
+.crm-section-header-title {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--muted-foreground);
+  letter-spacing: 0.02em;
+}
+
+.light .crm-section-header-dot {
+  background: #1e3a5f;
+}
+
+/* ── CRM Field Group ── */
+.crm-field-group {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.crm-field-label {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--crm-primary);
+  opacity: 0.85;
+}
+.crm-field-hint {
+  font-size: 11px;
+  color: var(--muted-foreground);
+  opacity: 0.6;
+  line-height: 1.4;
+}
+.crm-field-error-text {
+  font-size: 12px;
+  color: var(--crm-danger);
+  font-weight: 500;
+  margin-top: 4px;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 6px 10px;
+  background: var(--crm-shadow-danger);
+  border-radius: var(--radius-sm);
+  border: 1px solid rgba(239, 68, 68, 0.15);
+  animation: crmErrorSlideIn 0.3s ease-out;
+}
+.crm-field-success-text {
+  font-size: 12px;
+  color: var(--crm-success);
+  font-weight: 500;
+  margin-top: 4px;
+  padding: 6px 10px;
+  background: var(--crm-shadow-success);
+  border-radius: var(--radius-sm);
+  border: 1px solid rgba(34, 197, 94, 0.15);
+}
+
+/* ── Error/Success Animations ── */
+@keyframes crmErrorSlideIn {
+  from { opacity: 0; transform: translateY(-4px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+@keyframes crmErrorShake {
+  0%, 100% { transform: translateX(0); }
+  25% { transform: translateX(-4px); }
+  75% { transform: translateX(4px); }
+}
+
+/* ── Input error/success states ── */
+.crm-input-error {
+  border-color: var(--crm-danger) !important;
+  box-shadow: 0 0 0 2px var(--crm-shadow-danger);
+  animation: crmErrorShake 0.3s ease-out;
+}
+.crm-input-success {
+  border-color: var(--crm-success) !important;
+  box-shadow: 0 0 0 2px var(--crm-shadow-success);
+}
+
+.light .crm-field-error-text {
+  background: rgba(239, 68, 68, 0.04);
+  border-color: rgba(239, 68, 68, 0.1);
+  color: #c53030;
+}
+.light .crm-field-success-text {
+  background: rgba(34, 197, 94, 0.04);
+  border-color: rgba(34, 197, 94, 0.1);
+  color: #059669;
+}
+
+.light .crm-field-label {
+  color: #1e3a5f;
+}
+
+/* ── CRM List Card ── */
+.crm-list-card {
+  border-radius: var(--radius-md);
+  background: var(--crm-surface);
+  border: 1px solid var(--crm-border);
+}
+.crm-list-card-header {
+  padding: 14px 16px;
+  border-bottom: 1px solid var(--crm-border);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.crm-list-card-header-icon {
+  width: 32px;
+  height: 32px;
+  border-radius: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+.crm-list-card-header-title {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--foreground);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  min-width: 0;
+  flex: 1;
+  line-height: 1.4;
+}
+.crm-list-card-header-badge {
+  font-size: 11px;
+  font-weight: 600;
+  padding: 2px 8px;
+  border-radius: 6px;
+  flex-shrink: 0;
+}
+.crm-list-card-body {
+  padding: 12px 16px;
+}
+.crm-scroll-container {
+  height: 220px;
+  overflow-y: auto;
+  overflow-x: hidden;
+  scrollbar-width: thin;
+  scrollbar-color: var(--crm-border) transparent;
+  scroll-behavior: smooth;
+}
+.crm-scroll-container::-webkit-scrollbar {
+  width: 5px;
+}
+.crm-scroll-container::-webkit-scrollbar-track {
+  background: transparent;
+}
+.crm-scroll-container::-webkit-scrollbar-thumb {
+  background-color: var(--crm-border);
+  border-radius: 10px;
+}
+.crm-scroll-container::-webkit-scrollbar-thumb:hover {
+  background-color: var(--crm-primary);
+}
+.crm-scroll-sidebar {
+  overflow-y: auto;
+  overflow-x: hidden;
+  scrollbar-width: thin;
+  scrollbar-color: var(--crm-border) transparent;
+}
+.crm-scroll-sidebar::-webkit-scrollbar {
+  width: 5px;
+}
+.crm-scroll-sidebar::-webkit-scrollbar-track {
+  background: transparent;
+}
+.crm-scroll-sidebar::-webkit-scrollbar-thumb {
+  background-color: var(--crm-border);
+  border-radius: 10px;
+}
+.crm-scroll-sidebar::-webkit-scrollbar-thumb:hover {
+  background-color: var(--crm-primary);
+}
+.crm-scroll-notif {
+  max-height: 256px;
+  overflow-y: auto;
+  overflow-x: hidden;
+  scrollbar-width: thin;
+  scrollbar-color: var(--crm-border) transparent;
+}
+.crm-scroll-notif::-webkit-scrollbar {
+  width: 5px;
+}
+.crm-scroll-notif::-webkit-scrollbar-track {
+  background: transparent;
+}
+.crm-scroll-notif::-webkit-scrollbar-thumb {
+  background-color: var(--crm-border);
+  border-radius: 10px;
+}
+.crm-scroll-notif::-webkit-scrollbar-thumb:hover {
+  background-color: var(--crm-primary);
+}
+.crm-list-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 10px 12px;
+  border-radius: var(--radius-md);
+  cursor: pointer;
+  transition: background 0.15s ease;
+  overflow: hidden;
+  gap: 8px;
+  min-width: 0;
+}
+.crm-list-item:hover {
+  filter: brightness(1.05);
+}
+
+/* ── CRM Quick Action Button ── */
+.crm-quick-action {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 16px;
+  border-radius: var(--radius-md);
+  font-size: 13px;
+  font-weight: 600;
+  background: var(--crm-primary);
+  color: #ffffff;
+  border: none;
+  cursor: pointer;
+  transition: transform 0.15s ease, box-shadow 0.15s ease, opacity 0.15s ease;
+}
+.crm-quick-action:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 4px 12px var(--crm-shadow-primary);
+}
+.crm-quick-action:active {
+  transform: translateY(0);
+  opacity: 0.9;
+}
+
+.light .crm-quick-action {
+  background: #1e3a5f;
+}
+.light .crm-quick-action:hover {
+  box-shadow: 0 4px 12px rgba(30, 58, 95, 0.2);
+}
+
+/* ── CRM Step Wizard ── */
+.crm-step-wizard {
+  display: flex;
+  align-items: center;
+  gap: 0;
+  padding: 0;
+  list-style: none;
+  margin-bottom: 24px;
+}
+.crm-step-wizard-item {
+  display: flex;
+  align-items: center;
+  flex: 1;
+  position: relative;
+  flex-direction: column;
+}
+.crm-step-wizard-item:not(:last-child)::after {
+  content: '';
+  height: 2px;
+  flex: 1;
+  background: var(--crm-border);
+  margin: 0 4px;
+}
+.crm-step-wizard-item-active:not(:last-child)::after {
+  background: var(--crm-primary);
+}
+.crm-step-wizard-item-completed:not(:last-child)::after {
+  background: var(--crm-success);
+}
+.crm-step-circle {
+  width: 32px;
+  height: 32px;
+  border-radius: 16px;
+  border: 2px solid var(--crm-border);
+  background: var(--crm-surface);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--muted-foreground);
+  transition: all 0.2s ease;
+  flex-shrink: 0;
+  position: relative;
+  z-index: 1;
+}
+.crm-step-circle-active {
+  border-color: var(--crm-primary);
+  background: var(--crm-primary);
+  color: #ffffff;
+  box-shadow: 0 0 0 4px var(--crm-shadow-primary);
+}
+.crm-step-circle-completed {
+  border-color: var(--crm-success);
+  background: var(--crm-success);
+  color: #ffffff;
+}
+.crm-step-label {
+  font-size: 11px;
+  color: var(--muted-foreground);
+  text-align: center;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 80px;
+  margin-top: 6px;
+  transition: color 0.2s ease;
+}
+.crm-step-label-active {
+  color: var(--crm-primary);
+  font-weight: 600;
+}
+.crm-step-label-completed {
+  color: var(--crm-success);
+}
+
+.light .crm-step-circle-active {
+  background: #1e3a5f;
+  border-color: #1e3a5f;
+  box-shadow: 0 0 0 4px rgba(30, 58, 95, 0.12);
+}
+.light .crm-step-circle-completed {
+  background: #059669;
+  border-color: #059669;
+}
+.light .crm-step-label-active {
+  color: #1e3a5f;
+}
+.light .crm-step-label-completed {
+  color: #059669;
+}
+.light .crm-step-wizard-item-active:not(:last-child)::after {
+  background: #1e3a5f;
+}
+.light .crm-step-wizard-item-completed:not(:last-child)::after {
+  background: #059669;
+}
+
+/* ── CRM Step Content ── */
+.crm-step-content {
+  animation: crmStepFadeIn 0.3s ease-out;
+}
+@keyframes crmStepFadeIn {
+  0% { opacity: 0; transform: translateY(8px); }
+  100% { opacity: 1; transform: translateY(0); }
+}
+
+/* ── CRM Step Nav ── */
+.crm-step-nav {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding-top: 20px;
+  border-top: 1px solid var(--crm-border);
+  margin-top: 20px;
+}
+
+/* ── CRM Switch Toggle ── */
+.crm-switch-toggle {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 12px;
+  border: 1px solid var(--crm-border);
+  border-radius: var(--radius-md);
+  background: var(--crm-surface);
+  cursor: pointer;
+  transition: border-color 0.15s ease, background 0.15s ease;
+  font-size: 13px;
+  color: var(--muted-foreground);
+}
+.crm-switch-toggle-active {
+  border-color: var(--crm-primary);
+  background: var(--crm-shadow-primary);
+  color: var(--crm-primary);
+}
+.crm-switch-toggle:hover {
+  border-color: var(--crm-primary)/50;
+}
+.crm-switch-toggle:focus-visible {
+  outline: 2px solid var(--crm-primary);
+  outline-offset: 2px;
+}
+
+.light .crm-switch-toggle-active {
+  border-color: #1e3a5f;
+  background: rgba(30, 58, 95, 0.06);
+  color: #1e3a5f;
+}
+
+/* ── CRM Progress ── */
+.crm-progress {
+  width: 100%;
+  height: 6px;
+  background: var(--crm-surface2);
+  border-radius: 3px;
+  overflow: hidden;
+}
+.crm-progress-bar {
+  height: 100%;
+  background: var(--crm-primary);
+  border-radius: 3px;
+  transition: width 0.3s ease;
+}
+
+/* ── CRM Match Scores ── */
+.crm-match-high { color: var(--crm-success); background: rgba(34, 197, 94, 0.12); }
+.crm-match-medium { color: var(--crm-primary); background: rgba(59, 130, 246, 0.12); }
+.crm-match-low { color: var(--crm-warning); background: rgba(245, 158, 11, 0.12); }
+.crm-match-poor { color: var(--muted-foreground); background: rgba(148, 163, 184, 0.12); }
+
+/* ── CRM Status Colors ── */
+.crm-status-available { color: var(--crm-success); }
+.crm-status-rented-by-us { color: var(--crm-danger); }
+.crm-status-rented-by-others { color: var(--crm-warning); }
+.crm-status-reserved { color: var(--crm-warning); }
+.crm-status-negotiating { color: var(--crm-primary); }
+.crm-status-under-review { color: var(--crm-warning); }
+.crm-status-expired { color: var(--muted-foreground); }
+.crm-status-overdue { color: var(--crm-danger); }
+.crm-status-active { color: var(--crm-primary); }
+.crm-status-near-end { color: var(--crm-warning); }
+.crm-status-extended { color: var(--crm-success); }
+.crm-status-sold-by-us { color: var(--crm-danger); }
+.crm-status-sold-by-others { color: var(--crm-warning); }
+
+/* ── CRM Dialog ── */
+.crm-dialog-overlay {
+  background: var(--crm-bg);
+  opacity: 0.5;
+  backdrop-filter: blur(4px);
+  animation: overlayEnter 0.2s ease-out;
+}
+.crm-dialog-content {
+  background: var(--crm-surface);
+  border: 1px solid var(--crm-border);
+  border-radius: var(--radius-lg);
+  padding: 24px;
+  max-width: 90vw;
+  max-height: 85vh;
+  overflow-y: auto;
+  animation: crmDialogEnter 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+/* ── CRM Sidebar ── */
+.crm-sidebar-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 8px 16px;
+  border-radius: var(--radius-md);
+  color: var(--foreground);
+  font-size: 14px;
+  cursor: pointer;
+  transition: background 0.15s ease, color 0.15s ease;
+}
+.crm-sidebar-item:hover {
+  background: var(--crm-surface2);
+  color: var(--crm-primary);
+}
+.crm-sidebar-item-active {
+  background: var(--crm-surface2);
+  color: var(--crm-primary);
+  font-weight: 600;
+}
+/* Light mode sidebar active — navy bg + accent border */
+.light .crm-sidebar-item-active {
+  background: rgba(30, 58, 95, 0.08);
+  color: #1e3a5f;
+  font-weight: 600;
+  border-left: 3px solid #c9963b;
+  border-right: 3px solid #c9963b;
+}
+
+/* ── CRM Dialog Title (theme-adaptive) ── */
+.crm-dialog-title {
+  font-size: 18px;
+  font-weight: 600;
+  color: var(--crm-primary);
+}
+.light .crm-dialog-title {
+  font-weight: 700;
+}
+
+/* ── CRM Sidebar Overlay (theme-adaptive) ── */
+.crm-sidebar-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.4);
+  backdrop-filter: blur(2px);
+}
+.light .crm-sidebar-overlay {
+  background: rgba(30, 58, 95, 0.15);
+}
+
+/* ── CRM Main Layout ── */
+.crm-main-layout {
+  height: 100vh;
+  display: flex;
+  background: var(--background);
+  position: relative;
+}
+.light .crm-main-layout {
+  background: var(--crm-bg);
+}
+
+/* ── CRM Login ── */
+.crm-login-bg {
+  background: var(--crm-bg);
+}
+.crm-login-card {
+  background: var(--crm-surface);
+  border: 1px solid var(--crm-border);
+  border-radius: var(--radius-lg);
+  padding: 32px;
+}
+
+/* ── CRM Border ── */
+.crm-border {
+  border: 1px solid var(--crm-border);
+  border-radius: var(--radius-md);
+}
+
+/* ── CRM Page Header ── */
+.crm-page-header {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding-bottom: 16px;
+  margin-bottom: 20px;
+  border-bottom: 1px solid var(--crm-border);
+}
+.crm-page-header-icon {
+  color: var(--crm-primary);
+  width: 40px;
+  height: 40px;
+  border-radius: 10px;
+  background: var(--crm-shadow-primary);
+  border: 1px solid var(--crm-primary)/25;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+.crm-page-header-title {
+  font-size: 20px;
+  font-weight: 700;
+  color: var(--foreground);
+  letter-spacing: -0.02em;
+}
+.crm-page-header-separator {
+  width: 1px;
+  height: 20px;
+  background: var(--crm-border);
+}
+
+.light .crm-page-header-icon {
+  background: rgba(30, 58, 95, 0.1);
+  border-color: rgba(30, 58, 95, 0.2);
+  color: #1e3a5f;
+}
+.light .crm-page-header-title {
+  color: #1e3a5f;
+}
+
+/* ── CRM Hover Effects ── */
+.crm-hover-glow {
+  transition: box-shadow 0.2s ease;
+}
+.crm-hover-glow:hover {
+  box-shadow: 0 0 0 1px var(--crm-primary);
+}
+.crm-hover-lift {
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+.crm-hover-lift:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 4px 12px var(--crm-shadow-primary);
+}
+.crm-hover-slide {
+  transition: transform 0.2s ease;
+}
+.crm-hover-slide:hover {
+  transform: translateX(4px);
+}
+
+/* ── CRM Pagination ── */
+.crm-pagination-item {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 32px;
+  height: 32px;
+  padding: 4px 8px;
+  border: 1px solid var(--crm-border);
+  border-radius: var(--radius-md);
+  font-size: 14px;
+  color: var(--foreground);
+  cursor: pointer;
+  transition: background 0.15s ease, border-color 0.15s ease;
+}
+.crm-pagination-item:hover {
+  background: var(--crm-surface2);
+  border-color: var(--crm-primary);
+}
+
+/* ── CRM Toolbar ── */
+.crm-toolbar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 16px;
+  background: var(--crm-surface);
+  border: 1px solid var(--crm-border);
+  border-radius: var(--radius-md);
+  flex-wrap: wrap;
+}
+@media (max-width: 640px) {
+  .crm-toolbar {
+    gap: 6px;
+    padding: 8px 12px;
+  }
+}
+
+/* ========================================================================
+   PROFESSIONAL ANIMATIONS
+   ======================================================================== */
+
+/* ── Accent flow animation ── */
+@keyframes crmAccentFlow {
+  0%, 100% { transform: translateX(-100%); }
+  50% { transform: translateX(100%); }
+}
+
+@keyframes crmAccentFlowRTL {
+  0%, 100% { transform: translateX(100%); }
+  50% { transform: translateX(-100%); }
+}
+
+/* ── Dialog animations ── */
+@keyframes crmDialogEnter {
+  0% { opacity: 0; transform: scale(0.95) translateY(8px); }
+  100% { opacity: 1; transform: scale(1) translateY(0); }
+}
+
+@keyframes crmDialogExit {
+  0% { opacity: 1; transform: scale(1); }
+  100% { opacity: 0; transform: scale(0.95); }
+}
+
+/* ── Shimmer skeleton ── */
+@keyframes crmShimmer {
+  0% { background-position: -200% 0; }
+  100% { background-position: 200% 0; }
+}
+
+/* ── Badge pulse ── */
+@keyframes crmBadgePulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.88; }
+}
+
+/* ── Card entrance ── */
+@keyframes crmCardEnter {
+  0% { opacity: 0; transform: translateY(8px); }
+  100% { opacity: 1; transform: translateY(0); }
+}
+
+/* ── Breathing animation ── */
+@keyframes crmBreathe {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.92; }
+}
+
+/* ── Spinner ── */
+@keyframes crmSpinner {
+  0% { transform: rotate(0deg); }
+  100% { transform: rotate(360deg); }
+}
+
+/* ── Utility animations (kept from original) ── */
+@keyframes fadeSlideIn {
+  0% { opacity: 0; transform: translateY(16px); }
+  100% { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes scaleIn {
+  0% { opacity: 0; transform: scale(0.92); }
+  100% { opacity: 1; transform: scale(1); }
+}
+
+@keyframes slideInRight {
+  0% { opacity: 0; transform: translateX(24px); }
+  100% { opacity: 1; transform: translateX(0); }
+}
+
+@keyframes slideInLeft {
+  0% { opacity: 0; transform: translateX(-24px); }
+  100% { opacity: 1; transform: translateX(0); }
+}
+
+@keyframes slideInUp {
+  0% { opacity: 0; transform: translateY(24px); }
+  100% { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes slideInDown {
+  0% { opacity: 0; transform: translateY(-16px); }
+  100% { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes shake {
+  0%, 100% { transform: translateX(0); }
+  20% { transform: translateX(-4px); }
+  40% { transform: translateX(4px); }
+  60% { transform: translateX(-3px); }
+  80% { transform: translateX(3px); }
+}
+
+@keyframes bounceIn {
+  0% { opacity: 0; transform: scale(0.3); }
+  50% { transform: scale(1.08); }
+  70% { transform: scale(0.95); }
+  100% { opacity: 1; transform: scale(1); }
+}
+
+@keyframes popIn {
+  0% { opacity: 0; transform: scale(0.8); }
+  70% { transform: scale(1.05); }
+  100% { opacity: 1; transform: scale(1); }
+}
+
+@keyframes spinnerRotate {
+  0% { transform: rotate(0deg); }
+  100% { transform: rotate(360deg); }
+}
+
+/* ── Radix/shadcn component animations ── */
+@keyframes selectContentEnter {
+  0% { opacity: 0; transform: translateY(-4px) scale(0.98); }
+  100% { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+@keyframes dialogEnter {
+  0% { opacity: 0; transform: scale(0.95) translateY(8px); }
+  100% { opacity: 1; transform: scale(1) translateY(0); }
+}
+
+@keyframes dialogExit {
+  0% { opacity: 1; transform: scale(1); }
+  100% { opacity: 0; transform: scale(0.95); }
+}
+
+@keyframes overlayEnter {
+  0% { opacity: 0; }
+  100% { opacity: 1; }
+}
+
+@keyframes overlayExit {
+  0% { opacity: 1; }
+  100% { opacity: 0; }
+}
+
+@keyframes accordionEnter {
+  0% { height: 0; opacity: 0; }
+  100% { height: var(--radix-accordion-content-height); opacity: 1; }
+}
+
+@keyframes accordionExit {
+  0% { height: var(--radix-accordion-content-height); opacity: 1; }
+  100% { height: 0; opacity: 0; }
+}
+
+@keyframes toastSlideIn {
+  0% { transform: translateX(100%); opacity: 0; }
+  100% { transform: translateX(0); opacity: 1; }
+}
+
+@keyframes toastSlideOut {
+  0% { transform: translateX(0); opacity: 1; }
+  100% { transform: translateX(100%); opacity: 0; }
+}
+
+/* ========================================================================
+   SCROLLBAR STYLING
+   ======================================================================== */
+
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: var(--crm-bg);
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--crm-border);
+  border-radius: 3px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: var(--crm-primary);
+}
+
+/* Radix ScrollArea scrollbar styling */
+[data-radix-scroll-area-viewport]::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+[data-radix-scroll-area-viewport]::-webkit-scrollbar-track {
+  background: transparent;
+}
+[data-radix-scroll-area-viewport]::-webkit-scrollbar-thumb {
+  background: var(--crm-border);
+  border-radius: 3px;
+}
+[data-radix-scroll-area-viewport]::-webkit-scrollbar-thumb:hover {
+  background: var(--crm-primary);
+}
+
+/* ========================================================================
+   FOCUS VISIBLE STATES
+   ======================================================================== */
+
+:focus-visible {
+  outline: 2px solid var(--crm-primary);
+  outline-offset: 2px;
+}
+
+/* ========================================================================
+   RADIX ANIMATION OVERRIDES
+   ======================================================================== */
+
+/* Select */
+[data-radix-select-content] {
+  animation: selectContentEnter 0.15s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+/* Accordion */
+[data-radix-accordion-content][data-state="open"] {
+  animation: accordionEnter 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+}
+[data-radix-accordion-content][data-state="closed"] {
+  animation: accordionExit 0.15s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+/* ========================================================================
+   THEME TRANSITION & MISC
+   ======================================================================== */
+
+/* Disable transition during initial page load to prevent flash */
+html.no-transition,
+html.no-transition *,
+html.no-transition *::before,
+html.no-transition *::after {
+  transition: none !important;
+}
+
+/* Smooth theme transition — applied globally so color/bg/border changes animate */
+html:not(.no-transition) body,
+html:not(.no-transition) body *,
+html:not(.no-transition) body *::before,
+html:not(.no-transition) body *::after {
+  transition: background-color 0.35s cubic-bezier(0.4, 0, 0.2, 1), color 0.35s cubic-bezier(0.4, 0, 0.2, 1), border-color 0.35s cubic-bezier(0.4, 0, 0.2, 1), box-shadow 0.35s cubic-bezier(0.4, 0, 0.2, 1), opacity 0.35s cubic-bezier(0.4, 0, 0.2, 1);
+}
+/* Exclude elements that already have their own transition or are animated by framer-motion */
+html:not(.no-transition) body input,
+html:not(.no-transition) body textarea,
+html:not(.no-transition) body select,
+html:not(.no-transition) body [data-framer-motion],
+html:not(.no-transition) body .crm-skeleton,
+html:not(.no-transition) body .rmdp-wrapper {
+  transition: background-color 0.35s cubic-bezier(0.4, 0, 0.2, 1), color 0.35s cubic-bezier(0.4, 0, 0.2, 1), border-color 0.35s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+/* ===== Jalali Date Picker Styles ===== */
+/* Professional CRM-styled Persian/Shamsi calendar — floating/draggable panel */
+
+/* ── Wrapper around the input + calendar component ── */
+.jalali-datepicker-wrapper {
+  font-family: 'Vazirmatn', system-ui, sans-serif;
+}
+
+/* ── Input field ── */
+.jalali-datepicker-input {
+  font-family: 'Vazirmatn', system-ui, sans-serif !important;
+  direction: rtl !important;
+  text-align: right !important;
+  cursor: text !important;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease !important;
+}
+.jalali-datepicker-input:focus {
+  border-color: var(--crm-primary) !important;
+  box-shadow: 0 0 0 2px rgba(59,130,246,0.18) !important;
+}
+
+/* ── Floating calendar panel (React-controlled, draggable) ── */
+.jalali-calendar-panel {
+  background-color: var(--crm-surface) !important;
+  border: 1px solid var(--crm-border) !important;
+  z-index: 99999 !important;
+  direction: rtl !important;
+  font-family: 'Vazirmatn', system-ui, sans-serif !important;
+  pointer-events: auto !important;
+  min-width: 300px !important;
+  overflow: visible !important;
+  animation: jalali-panel-in 0.15s ease-out;
+}
+@keyframes jalali-panel-in {
+  from { opacity: 0; transform: scale(0.95); }
+  to { opacity: 1; transform: scale(1); }
+}
+
+/* ── Drag handle header bar ── */
+.jalali-drag-handle {
+  font-family: 'Vazirmatn', system-ui, sans-serif !important;
+  line-height: 1.4 !important;
+}
+
+/* ── Main calendar wrapper (inside floating panel, inline mode) ── */
+.jalali-calendar-panel .rmdp-wrapper {
+  background-color: var(--crm-surface) !important;
+  border: none !important;
+  border-radius: 0 !important;
+  z-index: auto !important;
+  box-shadow: none !important;
+  direction: rtl !important;
+  font-family: 'Vazirmatn', system-ui, sans-serif !important;
+  pointer-events: auto !important;
+  padding: 8px !important;
+  min-width: 290px !important;
+  overflow: visible !important;
+}
+
+/* ── Popper shadow wrapper (inside floating panel) ── */
+.jalali-calendar-panel .ep-popper-shadow {
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  pointer-events: auto !important;
+}
+
+/* ── Standalone popup rmdp-wrapper (if used outside panel) ── */
+body > .rmdp-wrapper {
+  background-color: var(--crm-surface) !important;
+  border: 1px solid var(--crm-border) !important;
+  border-radius: 12px !important;
+  z-index: 99999 !important;
+  box-shadow: 0 4px 16px rgba(0,0,0,0.12) !important;
+  direction: rtl !important;
+  font-family: 'Vazirmatn', system-ui, sans-serif !important;
+  pointer-events: auto !important;
+  padding: 10px 8px 8px 8px !important;
+  min-width: 290px !important;
+  overflow: visible !important;
+}
+
+/* ── Year/month selector panels ── */
+.rmdp-year-picker,
+.rmdp-month-picker {
+  z-index: 99999 !important;
+  pointer-events: auto !important;
+  background-color: var(--crm-surface) !important;
+  border: 1px solid var(--crm-border) !important;
+  border-radius: 8px !important;
+  direction: rtl !important;
+  font-family: 'Vazirmatn', system-ui, sans-serif !important;
+  box-shadow: 0 4px 12px rgba(0,0,0,0.12) !important;
+}
+.rmdp-year-picker-item,
+.rmdp-month-picker-item {
+  font-family: 'Vazirmatn', system-ui, sans-serif !important;
+  border-radius: 6px !important;
+  padding: 4px 8px !important;
+  transition: all 0.15s ease !important;
+}
+.rmdp-year-picker-item:hover,
+.rmdp-month-picker-item:hover {
+  background-color: rgba(59,130,246,0.1) !important;
+  color: var(--crm-primary) !important;
+}
+.rmdp-year-picker-item.active,
+.rmdp-month-picker-item.active {
+  background-color: var(--crm-primary) !important;
+  color: #fff !important;
+}
+
+/* ── RMDP Input field ── */
+.rmdp-input {
+  direction: rtl !important;
+  text-align: right !important;
+  font-family: 'Vazirmatn', system-ui, sans-serif !important;
+  font-size: 14px !important;
+  transition: border-color 0.2s ease !important;
+}
+.rmdp-input:focus {
+  border-color: var(--crm-primary) !important;
+  box-shadow: 0 0 0 2px rgba(59,130,246,0.15) !important;
+}
+
+/* ── Calendar header (year/month navigation) ── */
+.rmdp-header {
+  background-color: var(--crm-surface2) !important;
+  border-bottom: 1px solid var(--crm-border) !important;
+  color: var(--foreground) !important;
+  border-radius: 8px !important;
+  padding: 6px 12px !important;
+  margin-bottom: 4px !important;
+}
+.rmdp-header-values {
+  color: var(--foreground) !important;
+  font-weight: 700 !important;
+  font-size: 14px !important;
+  cursor: pointer !important;
+  font-family: 'Vazirmatn', system-ui, sans-serif !important;
+  transition: color 0.15s ease !important;
+}
+.rmdp-header-values:hover {
+  color: var(--crm-primary) !important;
+}
+
+/* ── Navigation arrows ── */
+.rmdp-arrow-container {
+  border-radius: 6px !important;
+  transition: background-color 0.15s ease !important;
+}
+.rmdp-arrow-container:hover {
+  background-color: rgba(59,130,246,0.15) !important;
+}
+.rmdp-arrow {
+  border-color: var(--crm-primary) !important;
+  border-width: 2px !important;
+}
+
+/* ── Week day names ── */
+.rmdp-week-day {
+  color: var(--crm-primary) !important;
+  font-weight: 600 !important;
+  font-size: 12px !important;
+  font-family: 'Vazirmatn', system-ui, sans-serif !important;
+}
+
+/* ── Day cells ── */
+.rmdp-day {
+  color: var(--foreground) !important;
+  font-family: 'Vazirmatn', system-ui, sans-serif !important;
+  font-size: 13px !important;
+}
+.rmdp-day:not(.rmdp-disabled):not(.rmdp-selected) span:hover {
+  background-color: rgba(59,130,246,0.12) !important;
+  color: var(--crm-primary) !important;
+  border-radius: 8px !important;
+}
+.rmdp-day span {
+  border-radius: 8px !important;
+  width: 32px !important;
+  height: 32px !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  transition: all 0.15s ease !important;
+}
+
+/* ── Selected day ── */
+.rmdp-selected span {
+  background-color: var(--crm-primary) !important;
+  color: #fff !important;
+  border-radius: 8px !important;
+  font-weight: 600 !important;
+  box-shadow: 0 2px 8px rgba(59,130,246,0.3) !important;
+}
+
+/* ── Today highlight ── */
+.rmdp-today span {
+  border: 2px solid var(--crm-primary) !important;
+  color: var(--crm-primary) !important;
+  font-weight: 700 !important;
+}
+.rmdp-today.rmdp-selected span {
+  border: 2px solid #fff !important;
+  box-shadow: 0 0 0 2px var(--crm-primary) !important;
+}
+
+/* ── Disabled days ── */
+.rmdp-disabled {
+  opacity: 0.35 !important;
+  cursor: not-allowed !important;
+}
+
+/* ── Day of week row ── */
+.rmdp-day-of-week {
+  direction: rtl !important;
+}
+
+/* ── Calendar body ── */
+.rmdp-calendar {
+  direction: rtl !important;
+  font-family: 'Vazirmatn', system-ui, sans-serif !important;
+}
+
+/* ── Light mode overrides ── */
+.light .jalali-calendar-panel {
+  background-color: #ffffff !important;
+  border-color: #dde3ec !important;
+}
+.light .jalali-calendar-panel .rmdp-wrapper {
+  background-color: #ffffff !important;
+}
+.light .rmdp-header {
+  background-color: #f2ede6 !important;
+  border-color: #d9d0c7 !important;
+}
+.light .rmdp-selected span {
+  background-color: #1e3a5f !important;
+}
+.light .rmdp-today span {
+  border: 2px solid #1e3a5f !important;
+  color: #1e3a5f !important;
+}
+.light .rmdp-header-values:hover {
+  color: #1e3a5f !important;
+}
+.light .jalali-drag-handle {
+  background: linear-gradient(135deg, #1e3a5f, #4a6fa5) !important;
+}
+
+/* ── Loading Skeletons ── */
+.crm-module-skeleton {
+  padding: 24px;
+  min-height: 200px;
+}
+.crm-module-skeleton-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 16px;
+}
+@media (max-width: 640px) {
+  .crm-module-skeleton-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+.crm-form-skeleton {
+  padding: 24px;
+  max-width: 480px;
+}
+.crm-form-skeleton-fields {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+.crm-form-skeleton-field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.crm-stat-skeleton {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 16px;
+  min-height: 80px;
+}
+
+/* ── Performance: content-visibility for off-screen sections ── */
+.crm-page-content > div[data-section] {
+  content-visibility: auto;
+  contain-intrinsic-size: 0 500px;
+}
+
+/* ── Performance: will-change for animated elements ── */
+.crm-sidebar,
+.crm-mobile-header,
+.crm-mobile-sidebar-overlay {
+  will-change: transform;
+}
+.crm-toast {
+  will-change: transform, opacity;
+}
+.crm-skeleton {
+  will-change: background-position;
+}
+
+/* ── Reduced motion: disable will-change ── */
+@media (prefers-reduced-motion: reduce) {
+  .crm-sidebar,
+  .crm-mobile-header,
+  .crm-mobile-sidebar-overlay,
+  .crm-toast,
+  .crm-skeleton {
+    will-change: auto;
+  }
+}
+
+/* ── Print styles: professional RTL print layout ── */
+@media print {
+  /* Hide all non-content elements */
+  .crm-sidebar,
+  .crm-mobile-header,
+  .crm-mobile-sidebar-overlay,
+  .crm-page-header,
+  .crm-toolbar,
+  .crm-pagination,
+  .crm-empty-state,
+  .crm-skeleton,
+  .crm-toast,
+  nav,
+  aside,
+  header,
+  footer,
+  button,
+  input,
+  select,
+  [role="toolbar"],
+  .no-print {
+    display: none !important;
+  }
+
+  body {
+    background: white !important;
+    color: #1e293b !important;
+    margin: 0 !important;
+    padding: 16px !important;
+    font-family: 'Vazirmatn', sans-serif !important;
+    direction: rtl !important;
+    font-size: 11px !important;
+    line-height: 1.6 !important;
+  }
+
+  /* Make dialog content full-page */
+  [role="dialog"],
+  [data-radix-popper-content-wrapper] {
+    position: static !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    max-height: none !important;
+    overflow: visible !important;
+    transform: none !important;
+    margin: 0 !important;
+    padding: 20px !important;
+    border: none !important;
+    box-shadow: none !important;
+    background: white !important;
+  }
+
+  /* Remove overlay backdrop */
+  [data-state="open"] {
+    background: white !important;
+  }
+
+  /* Print-friendly table styles */
+  table {
+    width: 100% !important;
+    border-collapse: collapse !important;
+    font-size: 10px !important;
+  }
+  th, td {
+    border: 1px solid #d1d5db !important;
+    padding: 4px 8px !important;
+    text-align: right !important;
+  }
+  th {
+    background: #f0f4f8 !important;
+    font-weight: 600 !important;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+  tr:nth-child(even) {
+    background: #f9fafb !important;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+
+  /* Card styles for print */
+  [data-slot="card"] {
+    border: 1px solid #e5e7eb !important;
+    background: white !important;
+    box-shadow: none !important;
+    break-inside: avoid !important;
+    page-break-inside: avoid !important;
+  }
+
+  /* Badge styles for print */
+  .crm-badge {
+    border: 1px solid currentColor !important;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+
+  /* Avoid page breaks inside elements */
+  h1, h2, h3, h4, h5, h6 {
+    break-after: avoid !important;
+  }
+  img, svg, canvas {
+    break-inside: avoid !important;
+  }
+  p, li, blockquote {
+    orphans: 3 !important;
+    widows: 3 !important;
+  }
+}

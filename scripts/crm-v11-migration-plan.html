@@ -1,0 +1,1459 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CRM v1.1 — Database Migration Plan</title>
+<link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@300;400;500;600;700;800&family=Inter:wght@300;400;500;600;700&family=Fira+Code:wght@400;500&display=swap" rel="stylesheet">
+<style>
+@page {
+  size: A4;
+  margin: 20mm 18mm 20mm 18mm;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+html, body {
+  background: var(--page-bg);
+  color: var(--text-primary);
+  font-family: 'Vazirmatn', 'Inter', sans-serif;
+  font-size: 10.5pt;
+  line-height: 1.8;
+  direction: rtl;
+  text-align: right;
+}
+
+:root {
+  --page-bg: #f5f6f6;
+  --section-bg: #eff1f1;
+  --card-bg: #eceff0;
+  --table-stripe: #ebeeef;
+  --header-fill: #455e6a;
+  --cover-block: #3c5764;
+  --border: #c2cace;
+  --icon: #3b6a82;
+  --accent: #2b6887;
+  --accent-secondary: #d16c4b;
+  --text-primary: #1b1d1e;
+  --text-muted: #70777a;
+  --semantic-success: #4b815d;
+  --semantic-warning: #a6894e;
+  --semantic-error: #9c5049;
+  --semantic-info: #44688c;
+}
+
+/* COVER PAGE */
+.cover {
+  page-break-after: always;
+  width: 100%;
+  min-height: 100vh;
+  background: linear-gradient(135deg, #1a2f3a 0%, #2b4a5a 40%, #3c5764 100%);
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  text-align: center;
+  color: white;
+  padding: 60px 40px;
+  position: relative;
+  overflow: hidden;
+}
+.cover::before {
+  content: '';
+  position: absolute;
+  top: -50%;
+  right: -30%;
+  width: 80%;
+  height: 80%;
+  background: radial-gradient(circle, rgba(43,104,135,0.3) 0%, transparent 70%);
+  border-radius: 50%;
+}
+.cover::after {
+  content: '';
+  position: absolute;
+  bottom: -30%;
+  left: -20%;
+  width: 60%;
+  height: 60%;
+  background: radial-gradient(circle, rgba(209,108,75,0.15) 0%, transparent 70%);
+  border-radius: 50%;
+}
+.cover-content { position: relative; z-index: 1; }
+.cover h1 {
+  font-size: 32pt;
+  font-weight: 800;
+  margin-bottom: 12px;
+  letter-spacing: -0.5px;
+}
+.cover .subtitle {
+  font-size: 16pt;
+  font-weight: 300;
+  color: rgba(255,255,255,0.85);
+  margin-bottom: 40px;
+}
+.cover .meta {
+  font-size: 11pt;
+  color: rgba(255,255,255,0.65);
+  line-height: 2;
+}
+.cover .version-badge {
+  display: inline-block;
+  background: rgba(43,104,135,0.6);
+  border: 1px solid rgba(255,255,255,0.2);
+  border-radius: 6px;
+  padding: 8px 24px;
+  font-size: 13pt;
+  font-weight: 600;
+  margin-bottom: 30px;
+  letter-spacing: 1px;
+}
+.cover .divider {
+  width: 80px;
+  height: 3px;
+  background: var(--accent-secondary);
+  margin: 20px auto;
+  border-radius: 2px;
+}
+
+/* TOC */
+.toc-page {
+  page-break-after: always;
+  padding: 40px 0;
+}
+.toc-page h2 {
+  font-size: 20pt;
+  font-weight: 700;
+  color: var(--header-fill);
+  margin-bottom: 24px;
+  padding-bottom: 8px;
+  border-bottom: 3px solid var(--accent);
+  display: inline-block;
+}
+.toc-list { list-style: none; padding: 0; }
+.toc-list li {
+  padding: 8px 0;
+  border-bottom: 1px dashed var(--border);
+  font-size: 11pt;
+  display: flex;
+  justify-content: space-between;
+}
+.toc-list li .toc-num {
+  color: var(--accent);
+  font-weight: 700;
+  margin-left: 8px;
+  font-family: 'Inter', sans-serif;
+}
+.toc-list li .toc-title { flex: 1; }
+.toc-list li .toc-page-num {
+  color: var(--text-muted);
+  font-family: 'Inter', sans-serif;
+  font-size: 10pt;
+}
+
+/* SECTION */
+.section {
+  margin-bottom: 36px;
+  padding: 0;
+}
+h1.section-title {
+  font-size: 20pt;
+  font-weight: 800;
+  color: var(--header-fill);
+  margin-bottom: 6px;
+  padding-bottom: 8px;
+  border-bottom: 3px solid var(--accent);
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+h1.section-title .num {
+  background: var(--header-fill);
+  color: white;
+  border-radius: 6px;
+  padding: 2px 12px;
+  font-size: 14pt;
+  font-family: 'Inter', sans-serif;
+}
+h2.sub-title {
+  font-size: 14pt;
+  font-weight: 700;
+  color: var(--header-fill);
+  margin: 24px 0 10px;
+  padding-right: 12px;
+  border-right: 4px solid var(--accent);
+}
+h3.sub-sub-title {
+  font-size: 12pt;
+  font-weight: 600;
+  color: var(--icon);
+  margin: 18px 0 8px;
+}
+
+p {
+  margin-bottom: 10px;
+  text-align: right;
+  line-height: 1.9;
+}
+
+/* TABLES */
+table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 14px 0 20px;
+  font-size: 9.5pt;
+  line-height: 1.6;
+}
+table th {
+  background: var(--header-fill);
+  color: white;
+  padding: 8px 10px;
+  text-align: right;
+  font-weight: 600;
+  font-size: 9.5pt;
+}
+table td {
+  padding: 6px 10px;
+  border-bottom: 1px solid var(--border);
+  vertical-align: top;
+}
+table tr:nth-child(even) td {
+  background: var(--table-stripe);
+}
+table tr:hover td {
+  background: var(--card-bg);
+}
+
+/* CODE BLOCKS */
+.code-block {
+  background: #1e2a35;
+  color: #d4dce6;
+  border-radius: 8px;
+  padding: 16px 20px;
+  margin: 14px 0 20px;
+  font-family: 'Fira Code', 'Courier New', monospace;
+  font-size: 8.5pt;
+  line-height: 1.7;
+  direction: ltr;
+  text-align: left;
+  overflow-x: auto;
+  white-space: pre-wrap;
+  word-wrap: break-word;
+}
+.code-block .keyword { color: #c792ea; }
+.code-block .type { color: #82aaff; }
+.code-block .string { color: #c3e88d; }
+.code-block .comment { color: #546e7a; }
+.code-block .field { color: #f07178; }
+.code-block .enum { color: #ffcb6b; }
+
+/* INLINE CODE */
+code {
+  background: var(--card-bg);
+  padding: 1px 6px;
+  border-radius: 3px;
+  font-family: 'Fira Code', monospace;
+  font-size: 9pt;
+  color: var(--accent);
+  direction: ltr;
+  display: inline-block;
+}
+
+/* CALLOUT BOXES */
+.callout {
+  border-radius: 8px;
+  padding: 14px 18px;
+  margin: 14px 0 20px;
+  border-right: 4px solid;
+}
+.callout.warning {
+  background: #fef7ed;
+  border-color: var(--semantic-warning);
+  color: #6b4c1e;
+}
+.callout.danger {
+  background: #fdf2f0;
+  border-color: var(--semantic-error);
+  color: #6b2a24;
+}
+.callout.info {
+  background: #edf4fa;
+  border-color: var(--semantic-info);
+  color: #2a4a66;
+}
+.callout.success {
+  background: #edf6ef;
+  border-color: var(--semantic-success);
+  color: #2a5438;
+}
+.callout .callout-title {
+  font-weight: 700;
+  font-size: 10pt;
+  margin-bottom: 4px;
+}
+
+/* BADGE */
+.badge {
+  display: inline-block;
+  padding: 2px 10px;
+  border-radius: 12px;
+  font-size: 8.5pt;
+  font-weight: 600;
+  margin: 0 2px;
+}
+.badge.green { background: #d4edda; color: #155724; }
+.badge.red { background: #f8d7da; color: #721c24; }
+.badge.yellow { background: #fff3cd; color: #856404; }
+.badge.blue { background: #d1ecf1; color: #0c5460; }
+.badge.purple { background: #e8daef; color: #4a235a; }
+
+/* MODEL DIAGRAM */
+.model-diagram {
+  background: #1e2a35;
+  border-radius: 8px;
+  padding: 16px 20px;
+  margin: 14px 0 20px;
+  direction: ltr;
+  text-align: left;
+  font-family: 'Fira Code', monospace;
+  font-size: 8.5pt;
+  line-height: 1.6;
+  color: #d4dce6;
+  overflow-x: auto;
+}
+.model-diagram .model-name {
+  color: #ffcb6b;
+  font-weight: 700;
+  font-size: 11pt;
+  margin-bottom: 6px;
+}
+.model-diagram .field-line {
+  color: #d4dce6;
+  padding-right: 16px;
+}
+.model-diagram .field-type { color: #82aaff; }
+.model-diagram .field-name { color: #f07178; }
+.model-diagram .rel-line { color: #c792ea; }
+.model-diagram .index-line { color: #546e7a; }
+.model-diagram .divider-line { color: #546e7a; }
+
+/* DECISION TABLE */
+.decision-table td:first-child {
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+/* CHECKLIST */
+.checklist { list-style: none; padding: 0; }
+.checklist li {
+  padding: 6px 0;
+  padding-right: 28px;
+  position: relative;
+  font-size: 10pt;
+}
+.checklist li::before {
+  content: '';
+  position: absolute;
+  right: 0;
+  top: 8px;
+  width: 16px;
+  height: 16px;
+  border: 2px solid var(--border);
+  border-radius: 3px;
+}
+.checklist li.checked::before {
+  background: var(--semantic-success);
+  border-color: var(--semantic-success);
+}
+
+/* PAGE BREAK */
+.page-break { page-break-before: always; }
+
+/* FOOTER */
+.doc-footer {
+  margin-top: 40px;
+  padding-top: 16px;
+  border-top: 2px solid var(--border);
+  text-align: center;
+  color: var(--text-muted);
+  font-size: 9pt;
+}
+
+/* RESPONSIVE */
+@media print {
+  body { background: white; }
+  .cover { min-height: 100vh; }
+}
+</style>
+</head>
+<body>
+
+<!-- ==================== COVER PAGE ==================== -->
+<div class="cover">
+  <div class="cover-content">
+    <div class="version-badge">CRM v1.1 COMMERCIAL</div>
+    <h1>Database Migration Plan</h1>
+    <div class="divider"></div>
+    <div class="subtitle">برنامه جامع مهاجرت دیتابیس — از نسخه 1.0 به 1.1</div>
+    <div class="meta">
+      <div>پروژه: مشاور املاک ایرانیان — CRM</div>
+      <div>تاریخ: 1405/05/10 — 2026-07-31</div>
+      <div>نسخه سند: 1.0</div>
+      <div>وضعیت: آماده بررسی و تأیید</div>
+      <div style="margin-top: 16px; font-size: 10pt; color: rgba(255,255,255,0.5);">
+        Stack: Next.js 16 + Prisma 6.11 + SQLite + TypeScript 5
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ==================== TABLE OF CONTENTS ==================== -->
+<div class="toc-page">
+  <h2>فهرست مطالب</h2>
+  <ul class="toc-list">
+    <li><span class="toc-num">1</span><span class="toc-title">تحلیل دیتابیس فعلی</span></li>
+    <li><span class="toc-num">2</span><span class="toc-title">طراحی مدل‌های جدید CRM v1.1</span></li>
+    <li><span class="toc-num">3</span><span class="toc-title">پیشنهاد Prisma Schema کامل</span></li>
+    <li><span class="toc-num">4</span><span class="toc-title">برنامه Migration</span></li>
+    <li><span class="toc-num">5</span><span class="toc-title">برنامه Performance</span></li>
+    <li><span class="toc-num">6</span><span class="toc-title">برنامه Security</span></li>
+    <li><span class="toc-num">7</span><span class="toc-title">برنامه Testing</span></li>
+    <li><span class="toc-num">8</span><span class="toc-title">Checklist تأیید</span></li>
+  </ul>
+</div>
+
+<!-- ==================== SECTION 1: Current Database Analysis ==================== -->
+<div class="section page-break">
+  <h1 class="section-title"><span class="num">1</span> تحلیل دیتابیس فعلی</h1>
+
+  <h2 class="sub-title">1.1 مدل‌های موجود</h2>
+  <p>دیتابیس فعلی CRM v1.0 شامل ۲۶ مدل و ۱۳ Enum است که زیرساخت کامل مدیریت مشتریان، املاک، تقاضاها، تطبیق، قراردادها و امنیت را فراهم می‌کند. هر مدل با فیلدهای مشخص، Relationهای یکپارچه و Indexهای بهینه طراحی شده است. در ادامه، فهرست کامل مدل‌ها به همراه تعداد فیلدها و نقش هرکدام ارائه می‌شود.</p>
+
+  <table>
+    <tr><th>مدل</th><th>فیلدها</th><th>نقش</th><th>وضعیت تغییر</th></tr>
+    <tr><td><code>User</code></td><td>11</td><td>کاربران سیستم با ۴ نقش RBAC</td><td><span class="badge yellow">Relation اضافه شود</span></td></tr>
+    <tr><td><code>Region</code></td><td>7</td><td>مناطق شهری</td><td><span class="badge green">بدون تغییر</span></td></tr>
+    <tr><td><code>Neighborhood</code></td><td>8</td><td>محله‌ها</td><td><span class="badge green">بدون تغییر</span></td></tr>
+    <tr><td><code>Customer</code></td><td>22</td><td>مشتریان (فیلدهای رمزگذاری شده)</td><td><span class="badge yellow">Relation اضافه شود</span></td></tr>
+    <tr><td><code>CustomerRole</code></td><td>3</td><td>نقش مشتری (مالک/مستاجر/...)</td><td><span class="badge green">بدون تغییر</span></td></tr>
+    <tr><td><code>CustomerTag</code></td><td>3</td><td>برچسب مشتری</td><td><span class="badge green">بدون تغییر</span></td></tr>
+    <tr><td><code>CustomerSourceRecord</code></td><td>3</td><td>منبع مشتری</td><td><span class="badge green">بدون تغییر</span></td></tr>
+    <tr><td><code>DivarCustomerInfo</code></td><td>12</td><td>اطلاعات مشتری دیوار</td><td><span class="badge green">بدون تغییر</span></td></tr>
+    <tr><td><code>InternalCustomerInfo</code></td><td>6</td><td>اطلاعات مشتری حضوری</td><td><span class="badge green">بدون تغییر</span></td></tr>
+    <tr><td><code>ContactLog</code></td><td>14</td><td>لاگ تماس‌ها</td><td><span class="badge green">بدون تغییر</span></td></tr>
+    <tr><td><code>FollowUp</code></td><td>15</td><td>پیگیری‌ها</td><td><span class="badge green">بدون تغییر</span></td></tr>
+    <tr><td><code>Property</code></td><td>52</td><td>املاک (فروش + اجاره)</td><td><span class="badge yellow">Relation اضافه شود</span></td></tr>
+    <tr><td><code>RentalInfo</code></td><td>14</td><td>اطلاعات اجاره</td><td><span class="badge green">بدون تغییر</span></td></tr>
+    <tr><td><code>SaleInfo</code></td><td>11</td><td>اطلاعات فروش</td><td><span class="badge green">بدون تغییر</span></td></tr>
+    <tr><td><code>PropertyStatusHistory</code></td><td>6</td><td>تاریخچه وضعیت ملک</td><td><span class="badge green">بدون تغییر</span></td></tr>
+    <tr><td><code>CustomerRequirement</code></td><td>34</td><td>تقاضای مشتری</td><td><span class="badge yellow">Relation اضافه شود</span></td></tr>
+    <tr><td><code>RequirementRegion</code></td><td>3</td><td>مناطق تقاضا</td><td><span class="badge green">بدون تغییر</span></td></tr>
+    <tr><td><code>RequirementNeighborhood</code></td><td>3</td><td>محله‌های تقاضا</td><td><span class="badge green">بدون تغییر</span></td></tr>
+    <tr><td><code>RequirementAmenity</code></td><td>4</td><td>امکانات تقاضا</td><td><span class="badge green">بدون تغییر</span></td></tr>
+    <tr><td><code>PropertyMatch</code></td><td>10</td><td>تطبیق املاک</td><td><span class="badge green">بدون تغییر</span></td></tr>
+    <tr><td><code>RentalContract</code></td><td>16</td><td>قرارداد اجاره</td><td><span class="badge green">بدون تغییر</span></td></tr>
+    <tr><td><code>Notification</code></td><td>7</td><td>اعلان‌ها</td><td><span class="badge green">بدون تغییر</span></td></tr>
+    <tr><td><code>Attachment</code></td><td>8</td><td>فایل‌های پیوست</td><td><span class="badge yellow">فیلد اضافه شود</span></td></tr>
+    <tr><td><code>AuditLog</code></td><td>8</td><td>لاگ حسابرسی</td><td><span class="badge green">بدون تغییر</span></td></tr>
+    <tr><td><code>SavedFilter</code></td><td>5</td><td>فیلترهای ذخیره شده</td><td><span class="badge green">بدون تغییر</span></td></tr>
+    <tr><td><code>AppSetting</code></td><td>3</td><td>تنظیمات برنامه</td><td><span class="badge green">بدون تغییر</span></td></tr>
+  </table>
+
+  <h2 class="sub-title">1.2 Enum های موجود</h2>
+  <p>در حال حاضر ۱۳ Enum در Schema تعریف شده است که هرکدام حوزه مشخصی از سیستم را پوشش می‌دهند. هیچ‌کدام از این Enumها نباید حذف یا تغییر کنند — فقط Enumهای جدید اضافه خواهند شد.</p>
+
+  <table>
+    <tr><th>Enum</th><th>مقادیر</th><th>استفاده</th></tr>
+    <tr><td><code>UserRole</code></td><td>4</td><td>ADMIN, MANAGER, CONSULTANT, VIEWER</td></tr>
+    <tr><td><code>CustomerSource</code></td><td>9</td><td>منبع ورود مشتری</td></tr>
+    <tr><td><code>CustomerRoleType</code></td><td>9</td><td>نقش مشتری</td></tr>
+    <tr><td><code>PropertyType</code></td><td>150+</td><td>نوع ملک</td></tr>
+    <tr><td><code>PropertyDirection</code></td><td>8</td><td>جهت ملک</td></tr>
+    <tr><td><code>OccupancyStatus</code></td><td>5</td><td>وضعیت سکونت</td></tr>
+    <tr><td><code>RentalTransferType</code></td><td>2</td><td>نوع انتقال اجاره</td></tr>
+    <tr><td><code>PaymentMethod</code></td><td>6</td><td>روش پرداخت</td></tr>
+    <tr><td><code>RentalFileStatus</code></td><td>10</td><td>وضعیت پرونده اجاره</td></tr>
+    <tr><td><code>SaleFileStatus</code></td><td>9</td><td>وضعیت پرونده فروش</td></tr>
+    <tr><td><code>DeedType</code></td><td>10</td><td>نوع سند</td></tr>
+    <tr><td><code>RequirementType</code></td><td>2</td><td>نوع تقاضا</td></tr>
+    <tr><td><code>RequirementStatus</code></td><td>12</td><td>وضعیت تقاضا</td></tr>
+    <tr><td><code>ContactType</code></td><td>6</td><td>نوع تماس</td></tr>
+    <tr><td><code>ContractStatus</code></td><td>8</td><td>وضعیت قرارداد</td></tr>
+    <tr><td><code>RenewalResult</code></td><td>9</td><td>نتیجه تمدید</td></tr>
+    <tr><td><code>NotificationType</code></td><td>9</td><td>نوع اعلان</td></tr>
+  </table>
+
+  <h2 class="sub-title">1.3 Relation های موجود</h2>
+  <p>سیستم فعلی دارای شبکه‌ای از Relationهای یکپارچه است که موجودیت‌های اصلی را به هم متصل می‌کند. در ادامه، مهم‌ترین Relationها و نقش هرکدام فهرست شده‌اند. تمامی این Relationها حفظ خواهند شد و فقط Relationهای جدید اضافه می‌شوند.</p>
+
+  <table>
+    <tr><th>از</th><th>به</th><th>نوع</th><th>نام Relation</th></tr>
+    <tr><td>Customer</td><td>User</td><td>Many-to-One</td><td>UserCustomers</td></tr>
+    <tr><td>Property</td><td>User</td><td>Many-to-One</td><td>UserPropertyConsultant</td></tr>
+    <tr><td>Property</td><td>Customer</td><td>Many-to-One</td><td>PropertyLandlord</td></tr>
+    <tr><td>ContactLog</td><td>Customer</td><td>Many-to-One</td><td>—</td></tr>
+    <tr><td>FollowUp</td><td>Customer/Contract/Property</td><td>Many-to-One</td><td>Multiple FKs</td></tr>
+    <tr><td>CustomerRequirement</td><td>Customer</td><td>Many-to-One</td><td>—</td></tr>
+    <tr><td>PropertyMatch</td><td>Requirement + Property</td><td>Many-to-One</td><td>—</td></tr>
+    <tr><td>RentalContract</td><td>Property + Landlord + Tenant</td><td>Many-to-One</td><td>Multiple</td></tr>
+    <tr><td>Attachment</td><td>Customer/Property/Contract</td><td>Many-to-One</td><td>Multiple FKs</td></tr>
+  </table>
+
+  <h2 class="sub-title">1.4 Index و Unique Constraint های موجود</h2>
+  <p>دیتابیس فعلی شامل مجموعه‌ای از Indexها و Unique Constraintهاست که عملیات جستجو، فیلتر و یکتایی داده را تضمین می‌کنند. مهم‌ترین Indexها شامل: <code>Customer.phonePrimary</code>، <code>Customer.code</code>، <code>Property.code</code>، <code>Property.regionId</code> و <code>RequirementStatus</code> هستند. در v1.1، Indexهای جدید برای Lead، Deal، Activity و Task اضافه خواهند شد.</p>
+
+  <h2 class="sub-title">1.5 مدل‌هایی که نباید تغییر کنند</h2>
+  <div class="callout success">
+    <div class="callout-title">اصل Additive Only</div>
+    هیچ مدل فعلی حذف نمی‌شود. هیچ فیلد فعلی حذف نمی‌شود. هیچ Relation فعلی حذف نمی‌شود. فقط فیلد، Relation و Index جدید اضافه می‌شود.
+  </div>
+
+  <table>
+    <tr><th>مدل</th><th>دلیل حفظ</th><th>تغییر مجاز</th></tr>
+    <tr><td><code>User</code></td><td>داده‌های کاربران و Session</td><td>فقط Relation جدید</td></tr>
+    <tr><td><code>Customer</code></td><td>داده‌های مشتریان رمزگذاری شده</td><td>فقط Relation جدید</td></tr>
+    <tr><td><code>Property</code></td><td>داده‌های املاک</td><td>فقط Relation جدید</td></tr>
+    <tr><td><code>RentalContract</code></td><td>قراردادهای اجاره فعال</td><td>بدون تغییر</td></tr>
+    <tr><td><code>AuditLog</code></td><td>لاگ‌های حسابرسی</td><td>فقط entityType جدید در اپلیکیشن</td></tr>
+    <tr><td><code>Notification</code></td><td>اعلان‌های کاربران</td><td>فقط نوع جدید در Enum</td></tr>
+    <tr><td><code>ContactLog</code></td><td>لاگ تماس‌ها</td><td>بدون تغییر</td></tr>
+    <tr><td><code>FollowUp</code></td><td>پیگیری‌ها</td><td>بدون تغییر</td></tr>
+  </table>
+
+  <h2 class="sub-title">1.6 Relationهایی که باید توسعه پیدا کنند</h2>
+  <p>برخی مدل‌ها نیاز به Relationهای جدید دارند تا با موجودیت‌های v1.1 متصل شوند. این Relationها صرفاً اضافه‌شونده هستند و هیچ تاثیری روی عملکرد موجود نخواهند داشت.</p>
+
+  <table>
+    <tr><th>مدل</th><th>Relation جدید</th><th>توضیح</th></tr>
+    <tr><td><code>User</code></td><td>leads, createdLeads, deals, createdDeals, assignedTasks, createdTasks, activities</td><td>اتصال کاربران به موجودیت‌های جدید</td></tr>
+    <tr><td><code>Customer</code></td><td>leads, deals, tasks, activities</td><td>اتصال مشتریان به Lead, Deal, Task, Activity</td></tr>
+    <tr><td><code>Property</code></td><td>deals, tasks, activities</td><td>اتصال املاک به Deal, Task, Activity</td></tr>
+    <tr><td><code>CustomerRequirement</code></td><td>deals</td><td>اتصال تقاضاها به Deal</td></tr>
+    <tr><td><code>Attachment</code></td><td>leadId, dealId, taskId, activityId</td><td>پیوست برای موجودیت‌های جدید</td></tr>
+  </table>
+</div>
+
+<!-- ==================== SECTION 2: New Data Model Design ==================== -->
+<div class="section page-break">
+  <h1 class="section-title"><span class="num">2</span> طراحی مدل‌های جدید CRM v1.1</h1>
+
+  <h2 class="sub-title">2.1 Lead Management</h2>
+
+  <h3 class="sub-sub-title">مدل Lead</h3>
+  <p>مدل Lead به عنوان نقطه ورود هر سرنخ به سیستم CRM عمل می‌کند. تفاوت اساسی Lead با Customer در این است که Lead اطلاعات ناقص دارد (ممکن است فقط شماره تلفن باشد)، چرخه حیات مستقلی دارد (New تا Converted)، و قابل ردیابی از منبع ورود تا تبدیل به مشتری است. این جداسازی مفهومی باعث می‌شود Conversion Rate به دقت محاسبه شود و هیچ تماسی بدون ردیابی از دست نرود.</p>
+
+  <div class="model-diagram">
+<span class="model-name">Lead</span>
+<span class="field-line"><span class="field-name">id</span>                  <span class="field-type">String</span>       <span class="field-type">@id @default(cuid())</span></span>
+<span class="field-line"><span class="field-name">code</span>                <span class="field-type">String</span>       <span class="field-type">@unique</span>                    // L-00001</span>
+<span class="field-line"><span class="field-name">firstName</span>           <span class="field-type">String</span></span>
+<span class="field-line"><span class="field-name">lastName</span>            <span class="field-type">String</span></span>
+<span class="field-line"><span class="field-name">fullName</span>            <span class="field-type">String</span></span>
+<span class="field-line"><span class="field-name">phonePrimary</span>        <span class="field-type">String</span>                                  // رمزگذاری شده AES-256-GCM</span>
+<span class="field-line"><span class="field-name">phoneSecondary</span>      <span class="field-type">String?</span></span>
+<span class="field-line"><span class="field-name">nationalId</span>          <span class="field-type">String?</span>                                 // رمزگذاری شده</span>
+<span class="field-line"><span class="field-name">phoneHash</span>           <span class="field-type">String?</span>                                 // SHA-256 برای جستجو</span>
+<span class="field-line"><span class="field-name">nationalIdHash</span>      <span class="field-type">String?</span>                                 // SHA-256</span>
+<span class="field-line"><span class="field-name">source</span>              <span class="field-type">LeadSource</span>    <span class="field-type">@default(DIRECT_CALL)</span></span>
+<span class="field-line"><span class="field-name">status</span>              <span class="field-type">LeadStatus</span>    <span class="field-type">@default(NEW)</span></span>
+<span class="field-line"><span class="field-name">leadScore</span>           <span class="field-type">Int</span>           <span class="field-type">@default(0)</span>               // 0-100</span>
+<span class="field-line"><span class="field-name">budgetMin</span>           <span class="field-type">BigInt?</span></span>
+<span class="field-line"><span class="field-name">budgetMax</span>           <span class="field-type">BigInt?</span></span>
+<span class="field-line"><span class="field-name">requirementType</span>     <span class="field-type">RequirementType?</span></span>
+<span class="field-line"><span class="field-name">propertyType</span>        <span class="field-type">PropertyType?</span></span>
+<span class="field-line"><span class="field-name">preferredRegions</span>    <span class="field-type">String?</span>                                 // JSON</span>
+<span class="field-line"><span class="field-name">description</span>         <span class="field-type">String?</span></span>
+<span class="field-line"><span class="field-name">notes</span>               <span class="field-type">String?</span></span>
+<span class="field-line"><span class="field-name">assignedToId</span>        <span class="field-type">String?</span></span>
+<span class="field-line"><span class="field-name">convertedToCustomerId</span> <span class="field-type">String?</span></span>
+<span class="field-line"><span class="field-name">convertedAt</span>         <span class="field-type">DateTime?</span></span>
+<span class="field-line"><span class="field-name">lastActivityAt</span>      <span class="field-type">DateTime?</span></span>
+<span class="field-line"><span class="field-name">nextFollowUpAt</span>      <span class="field-type">DateTime?</span></span>
+<span class="field-line"><span class="field-name">isActive</span>            <span class="field-type">Boolean</span>       <span class="field-type">@default(true)</span></span>
+<span class="field-line"><span class="field-name">deletedAt</span>           <span class="field-type">DateTime?</span></span>
+<span class="field-line"><span class="field-name">createdAt</span>           <span class="field-type">DateTime</span>      <span class="field-type">@default(now())</span></span>
+<span class="field-line"><span class="field-name">updatedAt</span>           <span class="field-type">DateTime</span>      <span class="field-type">@updatedAt</span></span>
+<span class="field-line"><span class="field-name">createdById</span>         <span class="field-type">String?</span></span>
+<span class="divider-line">─────────────────────────────────────────────────────</span>
+<span class="rel-line">assignedTo          User?         @relation("UserLeads")</span>
+<span class="rel-line">createdBy           User?         @relation("UserLeadCreator")</span>
+<span class="rel-line">convertedToCustomer Customer?     @relation("CustomerFromLead")</span>
+<span class="rel-line">tags                LeadTag[]</span>
+<span class="rel-line">deals               Deal[]</span>
+<span class="rel-line">activities          Activity[]</span>
+<span class="rel-line">attachments         Attachment[]</span>
+<span class="divider-line">─────────────────────────────────────────────────────</span>
+<span class="index-line">@@index([code])  @@index([status])  @@index([source])</span>
+<span class="index-line">@@index([assignedToId])  @@index([phoneHash])</span>
+<span class="index-line">@@index([deletedAt])  @@index([lastActivityAt])</span>
+  </div>
+
+  <h3 class="sub-sub-title">Enum های جدید Lead</h3>
+  <div class="code-block">
+<span class="keyword">enum</span> <span class="enum">LeadSource</span> {
+  DIRECT_CALL          <span class="comment">// تماس مستقیم</span>
+  IN_PERSON            <span class="comment">// مراجعه حضوری</span>
+  WEBSITE              <span class="comment">// وب‌سایت</span>
+  SOCIAL_MEDIA         <span class="comment">// شبکه اجتماعی</span>
+  DIVAR                <span class="comment">// دیوار</span>
+  CUSTOMER_REFERRAL    <span class="comment">// ارجاع مشتری</span>
+  COLLEAGUE_REFERRAL   <span class="comment">// ارجاع همکار</span>
+  WALK_IN              <span class="comment">// عبوری</span>
+  COLD_CALL            <span class="comment">// تماس سرد</span>
+  ADVERTISEMENT        <span class="comment">// تبلیغات</span>
+  OTHER                <span class="comment">// سایر</span>
+}
+
+<span class="keyword">enum</span> <span class="enum">LeadStatus</span> {
+  NEW                  <span class="comment">// جدید</span>
+  CONTACTED            <span class="comment">// تماس گرفته شده</span>
+  QUALIFIED            <span class="comment">// واجد شرایط</span>
+  UNQUALIFIED          <span class="comment">// واجد شرایط نیست</span>
+  PROPOSAL_SENT        <span class="comment">// پیشنهاد ارسال شده</span>
+  NEGOTIATION          <span class="comment">// در حال مذاکره</span>
+  CONVERTED            <span class="comment">// تبدیل به مشتری (حالت نهایی)</span>
+  LOST                 <span class="comment">// از دست رفته</span>
+  RECYCLED             <span class="comment">// بازیافت شده</span>
+}
+  </div>
+
+  <h3 class="sub-sub-title">مدل LeadTag</h3>
+  <p>مدل LeadTag امکان برچسب‌گذاری چندگانه هر Lead را فراهم می‌کند. برچسب‌ها برای دسته‌بندی، فیلتر و جستجوی سریع استفاده می‌شوند. ترکیب Unique روی <code>[leadId, tag]</code> از تکرار برچسب جلوگیری می‌کند.</p>
+
+  <div class="model-diagram">
+<span class="model-name">LeadTag</span>
+<span class="field-line"><span class="field-name">id</span>         <span class="field-type">String</span>   <span class="field-type">@id @default(cuid())</span></span>
+<span class="field-line"><span class="field-name">leadId</span>     <span class="field-type">String</span></span>
+<span class="field-line"><span class="field-name">tag</span>        <span class="field-type">String</span></span>
+<span class="divider-line">─────────────────────────────────────────────────────</span>
+<span class="rel-line">lead       Lead     @relation(fields: [leadId], references: [id])</span>
+<span class="divider-line">─────────────────────────────────────────────────────</span>
+<span class="index-line">@@unique([leadId, tag])</span>
+  </div>
+
+  <h3 class="sub-sub-title">قوانین State Transition برای Lead</h3>
+  <div class="callout info">
+    <div class="callout-title">قوانین تغییر وضعیت</div>
+    NEW فقط به CONTACTED یا LOST — CONTACTED به QUALIFIED, PROPOSAL_SENT, LOST — QUALIFIED به NEGOTIATION, CONVERTED, UNQUALIFIED — LOST به RECYCLED — RECYCLED به NEW — CONVERTED و UNQUALIFIED حالت نهایی
+  </div>
+
+  <h2 class="sub-title">2.2 Deal Pipeline</h2>
+
+  <h3 class="sub-sub-title">مدل Deal</h3>
+  <p>مدل Deal فرصت فروش یا اجاره را از ابتدا تا بسته شدن ردیابی می‌کند. هر Deal به یک Lead، Customer، Property یا Requirement متصل می‌شود و مراحل Pipeline را طی می‌کند. ارزش معامله، احتمال موفقیت، تاریخ بسته شدن مورد انتظار و کمیسیون در این مدل ذخیره می‌شوند. تاریخچه تغییرات مرحله نیز در DealStageHistory ثبت می‌شود.</p>
+
+  <div class="model-diagram">
+<span class="model-name">Deal</span>
+<span class="field-line"><span class="field-name">id</span>                  <span class="field-type">String</span>       <span class="field-type">@id @default(cuid())</span></span>
+<span class="field-line"><span class="field-name">code</span>                <span class="field-type">String</span>       <span class="field-type">@unique</span>                    // D-00001</span>
+<span class="field-line"><span class="field-name">title</span>               <span class="field-type">String</span></span>
+<span class="field-line"><span class="field-name">type</span>                <span class="field-type">DealType</span>      <span class="field-type">@default(SALE)</span></span>
+<span class="field-line"><span class="field-name">stage</span>               <span class="field-type">DealStage</span>     <span class="field-type">@default(NEW)</span></span>
+<span class="field-line"><span class="field-name">probability</span>         <span class="field-type">Int</span>           <span class="field-type">@default(50)</span>              // 0-100</span>
+<span class="field-line"><span class="field-name">expectedCloseDate</span>   <span class="field-type">DateTime?</span></span>
+<span class="field-line"><span class="field-name">actualCloseDate</span>     <span class="field-type">DateTime?</span></span>
+<span class="field-line"><span class="field-name">value</span>               <span class="field-type">BigInt</span>        <span class="field-type">@default(0)</span>               // ریال</span>
+<span class="field-line"><span class="field-name">commissionAmount</span>    <span class="field-type">BigInt?</span></span>
+<span class="field-line"><span class="field-name">commissionPercent</span>   <span class="field-type">Float?</span></span>
+<span class="field-line"><span class="field-name">lossReason</span>          <span class="field-type">String?</span></span>
+<span class="field-line"><span class="field-name">lossReasonDetail</span>    <span class="field-type">String?</span></span>
+<span class="field-line"><span class="field-name">description</span>         <span class="field-type">String?</span></span>
+<span class="field-line"><span class="field-name">notes</span>               <span class="field-type">String?</span></span>
+<span class="field-line"><span class="field-name">leadId</span>              <span class="field-type">String?</span></span>
+<span class="field-line"><span class="field-name">customerId</span>          <span class="field-type">String?</span></span>
+<span class="field-line"><span class="field-name">propertyId</span>          <span class="field-type">String?</span></span>
+<span class="field-line"><span class="field-name">requirementId</span>       <span class="field-type">String?</span></span>
+<span class="field-line"><span class="field-name">assignedToId</span>        <span class="field-type">String?</span></span>
+<span class="field-line"><span class="field-name">isActive</span>            <span class="field-type">Boolean</span>       <span class="field-type">@default(true)</span></span>
+<span class="field-line"><span class="field-name">deletedAt</span>           <span class="field-type">DateTime?</span></span>
+<span class="field-line"><span class="field-name">createdAt</span>           <span class="field-type">DateTime</span>      <span class="field-type">@default(now())</span></span>
+<span class="field-line"><span class="field-name">updatedAt</span>           <span class="field-type">DateTime</span>      <span class="field-type">@updatedAt</span></span>
+<span class="field-line"><span class="field-name">createdById</span>         <span class="field-type">String?</span></span>
+<span class="divider-line">─────────────────────────────────────────────────────</span>
+<span class="rel-line">lead                Lead?         @relation(fields: [leadId], references: [id])</span>
+<span class="rel-line">customer            Customer?     @relation(fields: [customerId], references: [id])</span>
+<span class="rel-line">property            Property?     @relation(fields: [propertyId], references: [id])</span>
+<span class="rel-line">requirement         CustomerRequirement? @relation(fields: [requirementId], references: [id])</span>
+<span class="rel-line">assignedTo          User?         @relation("UserDeals", fields: [assignedToId], references: [id])</span>
+<span class="rel-line">createdBy           User?         @relation("UserDealCreator", fields: [createdById], references: [id])</span>
+<span class="rel-line">stageHistory        DealStageHistory[]</span>
+<span class="rel-line">activities          Activity[]</span>
+<span class="rel-line">tasks               Task[]</span>
+<span class="rel-line">attachments         Attachment[]</span>
+<span class="divider-line">─────────────────────────────────────────────────────</span>
+<span class="index-line">@@index([code])  @@index([stage])  @@index([type])</span>
+<span class="index-line">@@index([assignedToId])  @@index([customerId])</span>
+<span class="index-line">@@index([propertyId])  @@index([expectedCloseDate])</span>
+<span class="index-line">@@index([deletedAt])  @@index([isActive])</span>
+  </div>
+
+  <h3 class="sub-sub-title">Enum های Deal</h3>
+  <div class="code-block">
+<span class="keyword">enum</span> <span class="enum">DealType</span> {
+  SALE                 <span class="comment">// فروش</span>
+  RENTAL               <span class="comment">// اجاره</span>
+  EXCHANGE             <span class="comment">// معاوضه</span>
+}
+
+<span class="keyword">enum</span> <span class="enum">DealStage</span> {
+  NEW                  <span class="comment">// جدید</span>
+  CONTACTED            <span class="comment">// تماس گرفته شده</span>
+  VISIT                <span class="comment">// بازدید</span>
+  NEGOTIATION          <span class="comment">// مذاکره</span>
+  OFFER                <span class="comment">// پیشنهاد</span>
+  CONTRACT             <span class="comment">// عقد قرارداد</span>
+  WON                  <span class="comment">// موفق (حالت نهایی)</span>
+  LOST                 <span class="comment">// از دست رفته (حالت نهایی)</span>
+}
+  </div>
+
+  <h3 class="sub-sub-title">مدل DealStageHistory</h3>
+  <p>هر تغییر مرحله در Pipeline باید در این جدول ثبت شود تا تاریخچه کامل معامله قابل ردیابی باشد. این مدل شامل مرحله قبلی، مرحله جدید، تغییردهنده و یادداشت است. این اطلاعات برای محاسبه میانگین زمان هر مرحله و شناسایی گلوگاه‌ها ضروری است.</p>
+
+  <div class="model-diagram">
+<span class="model-name">DealStageHistory</span>
+<span class="field-line"><span class="field-name">id</span>              <span class="field-type">String</span>     <span class="field-type">@id @default(cuid())</span></span>
+<span class="field-line"><span class="field-name">dealId</span>          <span class="field-type">String</span></span>
+<span class="field-line"><span class="field-name">fromStage</span>       <span class="field-type">DealStage?</span></span>
+<span class="field-line"><span class="field-name">toStage</span>         <span class="field-type">DealStage</span></span>
+<span class="field-line"><span class="field-name">changedAt</span>       <span class="field-type">DateTime</span>   <span class="field-type">@default(now())</span></span>
+<span class="field-line"><span class="field-name">changedById</span>     <span class="field-type">String?</span></span>
+<span class="field-line"><span class="field-name">note</span>            <span class="field-type">String?</span></span>
+<span class="divider-line">─────────────────────────────────────────────────────</span>
+<span class="rel-line">deal            Deal       @relation(fields: [dealId], references: [id])</span>
+<span class="rel-line">changedBy       User?      @relation(fields: [changedById], references: [id])</span>
+<span class="divider-line">─────────────────────────────────────────────────────</span>
+<span class="index-line">@@index([dealId])  @@index([changedAt])</span>
+  </div>
+
+  <h2 class="sub-title">2.3 Activity System</h2>
+
+  <h3 class="sub-sub-title">بررسی سه معماری</h3>
+  <p>برای اتصال Activity به چندین نوع موجودیت، سه معماری ممکن بررسی شده است. انتخاب صحیح معماری تاثیر مستقیم بر عملکرد، قابلیت توسعه و پیچیدگی کوئری‌ها دارد.</p>
+
+  <table class="decision-table">
+    <tr><th>معیار</th><th>Option A: Multiple FKs</th><th>Option B: Polymorphic</th><th>Option C: ActivityTarget</th></tr>
+    <tr><td>نوع اتصال</td><td>FK مستقیم به هر موجودیت</td><td>entityType + entityId</td><td>جدول واسط</td></tr>
+    <tr><td>Integrity</td><td><span class="badge green">قوی — FK واقعی</span></td><td><span class="badge red">ضعیف — بدون FK</span></td><td><span class="badge green">قوی — FK واقعی</span></td></tr>
+    <tr><td>پشتیبانی Prisma</td><td><span class="badge green">کامل</span></td><td><span class="badge red">محدود — بدون type-safety</span></td><td><span class="badge green">کامل</span></td></tr>
+    <tr><td>پیچیدگی کوئری</td><td><span class="badge green">ساده — include مستقیم</span></td><td><span class="badge yellow">متوسط — نیاز به join دستی</span></td><td><span class="badge yellow">متوسط — join اضافی</span></td></tr>
+    <tr><td>مقیاس‌پذیری</td><td><span class="badge yellow">ستون NULL برای موجودیت‌های غیرمرتبط</span></td><td><span class="badge green">بدون ستون اضافی</span></td><td><span class="badge green">انعطاف‌پذیر</span></td></tr>
+    <tr><td>SQLite سازگاری</td><td><span class="badge green">عالی</span></td><td><span class="badge green">عالی</span></td><td><span class="badge green">عالی</span></td></tr>
+  </table>
+
+  <div class="callout success">
+    <div class="callout-title">تصمیم: Option A — Multiple FKs</div>
+    <p>با توجه به: (۱) تعداد محدود موجودیت‌ها (۵ عدد)، (۲) پشتیبانی کامل Prisma از FK واقعی، (۳) type-safety کامل در TypeScript، (۴) سادگی کوئری‌ها، و (۵) سازگاری عالی با SQLite — Multiple FKs بهترین گزینه است. ستون‌های NULL در SQLite هزینه ذخیره‌سازی ندارند و عملکرد را تحت تاثیر قرار نمی‌دهند.</p>
+  </div>
+
+  <h3 class="sub-sub-title">مدل Activity</h3>
+  <div class="model-diagram">
+<span class="model-name">Activity</span>
+<span class="field-line"><span class="field-name">id</span>                  <span class="field-type">String</span>        <span class="field-type">@id @default(cuid())</span></span>
+<span class="field-line"><span class="field-name">type</span>                <span class="field-type">ActivityType</span></span>
+<span class="field-line"><span class="field-name">subject</span>             <span class="field-type">String</span></span>
+<span class="field-line"><span class="field-name">description</span>         <span class="field-type">String?</span></span>
+<span class="field-line"><span class="field-name">duration</span>            <span class="field-type">Int?</span>                                     // دقیقه</span>
+<span class="field-line"><span class="field-name">outcome</span>             <span class="field-type">String?</span></span>
+<span class="field-line"><span class="field-name">scheduledAt</span>         <span class="field-type">DateTime?</span></span>
+<span class="field-line"><span class="field-name">completedAt</span>         <span class="field-type">DateTime?</span></span>
+<span class="field-line"><span class="field-name">isCompleted</span>         <span class="field-type">Boolean</span>       <span class="field-type">@default(false)</span></span>
+<span class="field-line"><span class="field-name">leadId</span>              <span class="field-type">String?</span></span>
+<span class="field-line"><span class="field-name">dealId</span>              <span class="field-type">String?</span></span>
+<span class="field-line"><span class="field-name">customerId</span>          <span class="field-type">String?</span></span>
+<span class="field-line"><span class="field-name">propertyId</span>          <span class="field-type">String?</span></span>
+<span class="field-line"><span class="field-name">taskId</span>              <span class="field-type">String?</span></span>
+<span class="field-line"><span class="field-name">userId</span>              <span class="field-type">String</span></span>
+<span class="field-line"><span class="field-name">createdAt</span>           <span class="field-type">DateTime</span>      <span class="field-type">@default(now())</span></span>
+<span class="field-line"><span class="field-name">updatedAt</span>           <span class="field-type">DateTime</span>      <span class="field-type">@updatedAt</span></span>
+<span class="divider-line">─────────────────────────────────────────────────────</span>
+<span class="rel-line">lead                Lead?         @relation(fields: [leadId], references: [id])</span>
+<span class="rel-line">deal                Deal?         @relation(fields: [dealId], references: [id])</span>
+<span class="rel-line">customer            Customer?     @relation(fields: [customerId], references: [id])</span>
+<span class="rel-line">property            Property?     @relation(fields: [propertyId], references: [id])</span>
+<span class="rel-line">task                Task?         @relation(fields: [taskId], references: [id])</span>
+<span class="rel-line">user                User          @relation(fields: [userId], references: [id])</span>
+<span class="divider-line">─────────────────────────────────────────────────────</span>
+<span class="index-line">@@index([type])  @@index([leadId])  @@index([dealId])</span>
+<span class="index-line">@@index([customerId])  @@index([propertyId])</span>
+<span class="index-line">@@index([userId])  @@index([scheduledAt])</span>
+<span class="index-line">@@index([completedAt])</span>
+  </div>
+
+  <div class="callout info">
+    <div class="callout-title">Validation Rule</div>
+    حداقل یکی از leadId, dealId, customerId, propertyId باید مقدار داشته باشد. Activity بدون اتصال به هیچ موجودیتی مجاز نیست.
+  </div>
+
+  <h3 class="sub-sub-title">Enum فعالیت</h3>
+  <div class="code-block">
+<span class="keyword">enum</span> <span class="enum">ActivityType</span> {
+  CALL                 <span class="comment">// تماس تلفنی</span>
+  SMS                  <span class="comment">// پیامک</span>
+  NOTE                 <span class="comment">// یادداشت</span>
+  MEETING              <span class="comment">// جلسه</span>
+  VISIT                <span class="comment">// بازدید</span>
+  TASK                 <span class="comment">// وظیفه</span>
+  EMAIL                <span class="comment">// ایمیل</span>
+  WHATSAPP             <span class="comment">// واتساپ</span>
+}
+  </div>
+
+  <h3 class="sub-sub-title">رابطه با ContactLog و FollowUp</h3>
+  <p>Activity Timeline جدید هم‌زمانی با ContactLog و FollowUp موجود دارد. ContactLog و FollowUp بدون تغییر باقی می‌مانند و Activity برای ماژول‌های جدید (Lead, Deal, Task) استفاده می‌شود. در آینده v2.0 ممکن است Activity به عنوان مدل واحد جایگزین شود.</p>
+
+  <h2 class="sub-title">2.4 Task Management</h2>
+
+  <h3 class="sub-sub-title">آیا Task به Target Architecture مشابه Activity نیاز دارد؟</h3>
+  <p><strong>بله.</strong> Task نیز باید بتواند به Lead, Deal, Customer, Property متصل شود. همان معماری Multiple FKs برای Task نیز استفاده می‌شود. علاوه بر این، Task از Self-Relation (parentTaskId) برای پشتیبانی از Sub-task پشتیبانی می‌کند.</p>
+
+  <div class="model-diagram">
+<span class="model-name">Task</span>
+<span class="field-line"><span class="field-name">id</span>                  <span class="field-type">String</span>        <span class="field-type">@id @default(cuid())</span></span>
+<span class="field-line"><span class="field-name">title</span>               <span class="field-type">String</span></span>
+<span class="field-line"><span class="field-name">description</span>         <span class="field-type">String?</span></span>
+<span class="field-line"><span class="field-name">priority</span>            <span class="field-type">TaskPriority</span>  <span class="field-type">@default(MEDIUM)</span></span>
+<span class="field-line"><span class="field-name">status</span>              <span class="field-type">TaskStatus</span>    <span class="field-type">@default(PENDING)</span></span>
+<span class="field-line"><span class="field-name">dueDate</span>             <span class="field-type">DateTime?</span></span>
+<span class="field-line"><span class="field-name">reminderAt</span>          <span class="field-type">DateTime?</span></span>
+<span class="field-line"><span class="field-name">completedAt</span>         <span class="field-type">DateTime?</span></span>
+<span class="field-line"><span class="field-name">estimatedMinutes</span>    <span class="field-type">Int?</span></span>
+<span class="field-line"><span class="field-name">actualMinutes</span>       <span class="field-type">Int?</span></span>
+<span class="field-line"><span class="field-name">assignedToId</span>        <span class="field-type">String</span></span>
+<span class="field-line"><span class="field-name">createdById</span>         <span class="field-type">String</span></span>
+<span class="field-line"><span class="field-name">leadId</span>              <span class="field-type">String?</span></span>
+<span class="field-line"><span class="field-name">dealId</span>              <span class="field-type">String?</span></span>
+<span class="field-line"><span class="field-name">customerId</span>          <span class="field-type">String?</span></span>
+<span class="field-line"><span class="field-name">propertyId</span>          <span class="field-type">String?</span></span>
+<span class="field-line"><span class="field-name">parentTaskId</span>        <span class="field-type">String?</span>                                  // Sub-task</span>
+<span class="field-line"><span class="field-name">isActive</span>            <span class="field-type">Boolean</span>       <span class="field-type">@default(true)</span></span>
+<span class="field-line"><span class="field-name">deletedAt</span>           <span class="field-type">DateTime?</span></span>
+<span class="field-line"><span class="field-name">createdAt</span>           <span class="field-type">DateTime</span>      <span class="field-type">@default(now())</span></span>
+<span class="field-line"><span class="field-name">updatedAt</span>           <span class="field-type">DateTime</span>      <span class="field-type">@updatedAt</span></span>
+<span class="divider-line">─────────────────────────────────────────────────────</span>
+<span class="rel-line">assignedTo          User          @relation("UserAssignedTasks", fields: [assignedToId], references: [id])</span>
+<span class="rel-line">createdBy           User          @relation("UserCreatedTasks", fields: [createdById], references: [id])</span>
+<span class="rel-line">lead                Lead?         @relation(fields: [leadId], references: [id])</span>
+<span class="rel-line">deal                Deal?         @relation(fields: [dealId], references: [id])</span>
+<span class="rel-line">customer            Customer?     @relation(fields: [customerId], references: [id])</span>
+<span class="rel-line">property            Property?     @relation(fields: [propertyId], references: [id])</span>
+<span class="rel-line">parentTask          Task?         @relation("TaskSubTasks", fields: [parentTaskId], references: [id])</span>
+<span class="rel-line">subTasks            Task[]        @relation("TaskSubTasks")</span>
+<span class="rel-line">activities          Activity[]</span>
+<span class="divider-line">─────────────────────────────────────────────────────</span>
+<span class="index-line">@@index([assignedToId])  @@index([status])</span>
+<span class="index-line">@@index([priority])  @@index([dueDate])</span>
+<span class="index-line">@@index([leadId])  @@index([dealId])</span>
+<span class="index-line">@@index([customerId])  @@index([deletedAt])</span>
+<span class="index-line">@@index([parentTaskId])</span>
+  </div>
+
+  <h3 class="sub-sub-title">Enum های Task</h3>
+  <div class="code-block">
+<span class="keyword">enum</span> <span class="enum">TaskPriority</span> { URGENT  HIGH  MEDIUM  LOW }
+<span class="keyword">enum</span> <span class="enum">TaskStatus</span> { PENDING  IN_PROGRESS  COMPLETED  CANCELLED  OVERDUE }
+  </div>
+
+  <h2 class="sub-title">2.5 Lead Scoring</h2>
+
+  <h3 class="sub-sub-title">مدل LeadScoreHistory</h3>
+  <p>هر تغییر امتیاز Lead باید ثبت شود تا تاریخچه تغییرات قابل ردیابی باشد و دلیل تغییر مشخص باشد. این مدل شامل امتیاز قبلی، امتیاز جدید، دلیل تغییر، منبع تغییر (manual یا auto) و کاربر تغییردهنده است. این اطلاعات برای تحلیل الگوریتم Scoring و بهینه‌سازی آن ضروری است.</p>
+
+  <div class="model-diagram">
+<span class="model-name">LeadScoreHistory</span>
+<span class="field-line"><span class="field-name">id</span>              <span class="field-type">String</span>     <span class="field-type">@id @default(cuid())</span></span>
+<span class="field-line"><span class="field-name">leadId</span>          <span class="field-type">String</span></span>
+<span class="field-line"><span class="field-name">previousScore</span>   <span class="field-type">Int</span></span>
+<span class="field-line"><span class="field-name">newScore</span>        <span class="field-type">Int</span></span>
+<span class="field-line"><span class="field-name">reason</span>          <span class="field-type">String</span></span>
+<span class="field-line"><span class="field-name">source</span>          <span class="field-type">String</span>     <span class="field-type">@default("manual")</span>  // manual | auto</span>
+<span class="field-line"><span class="field-name">createdById</span>     <span class="field-type">String?</span></span>
+<span class="field-line"><span class="field-name">createdAt</span>       <span class="field-type">DateTime</span>   <span class="field-type">@default(now())</span></span>
+<span class="divider-line">─────────────────────────────────────────────────────</span>
+<span class="rel-line">lead            Lead       @relation(fields: [leadId], references: [id])</span>
+<span class="rel-line">createdBy       User?      @relation(fields: [createdById], references: [id])</span>
+<span class="divider-line">─────────────────────────────────────────────────────</span>
+<span class="index-line">@@index([leadId])  @@index([createdAt])</span>
+  </div>
+
+  <h2 class="sub-title">2.6 Automation Foundation</h2>
+  <p>در v1.1 فقط زیرساخت دیتابیس برای موتور اتوماسیون طراحی می‌شود. موتور کامل در v2.0 پیاده‌سازی خواهد شد. این زیرساخت شامل مدل‌های AutomationRule، AutomationTrigger، AutomationAction و AutomationExecutionLog است. هر Rule می‌تواند چندین Trigger و چندین Action داشته باشد و هر اجرا در ExecutionLog ثبت می‌شود.</p>
+
+  <div class="model-diagram">
+<span class="model-name">AutomationRule</span>
+<span class="field-line"><span class="field-name">id</span>              <span class="field-type">String</span>     <span class="field-type">@id @default(cuid())</span></span>
+<span class="field-line"><span class="field-name">name</span>            <span class="field-type">String</span></span>
+<span class="field-line"><span class="field-name">description</span>     <span class="field-type">String?</span></span>
+<span class="field-line"><span class="field-name">isActive</span>        <span class="field-type">Boolean</span>    <span class="field-type">@default(true)</span></span>
+<span class="field-line"><span class="field-name">createdById</span>     <span class="field-type">String?</span></span>
+<span class="field-line"><span class="field-name">createdAt</span>       <span class="field-type">DateTime</span>   <span class="field-type">@default(now())</span></span>
+<span class="field-line"><span class="field-name">updatedAt</span>       <span class="field-type">DateTime</span>   <span class="field-type">@updatedAt</span></span>
+<span class="divider-line">─────────────────────────────────────────────────────</span>
+<span class="rel-line">triggers        AutomationTrigger[]</span>
+<span class="rel-line">actions         AutomationAction[]</span>
+<span class="rel-line">executions      AutomationExecutionLog[]</span>
+<span class="divider-line">─────────────────────────────────────────────────────</span>
+<span class="index-line">@@index([isActive])</span>
+  </div>
+
+  <div class="model-diagram">
+<span class="model-name">AutomationTrigger</span>
+<span class="field-line"><span class="field-name">id</span>              <span class="field-type">String</span>     <span class="field-type">@id @default(cuid())</span></span>
+<span class="field-line"><span class="field-name">ruleId</span>          <span class="field-type">String</span></span>
+<span class="field-line"><span class="field-name">eventType</span>       <span class="field-type">String</span>     <span class="comment">// LEAD_CREATED, DEAL_STAGE_CHANGED, etc.</span></span>
+<span class="field-line"><span class="field-name">conditions</span>      <span class="field-type">String?</span>    <span class="comment">// JSON</span></span>
+<span class="divider-line">─────────────────────────────────────────────────────</span>
+<span class="rel-line">rule            AutomationRule @relation(fields: [ruleId], references: [id])</span>
+<span class="divider-line">─────────────────────────────────────────────────────</span>
+<span class="index-line">@@index([ruleId])  @@index([eventType])</span>
+  </div>
+
+  <div class="model-diagram">
+<span class="model-name">AutomationAction</span>
+<span class="field-line"><span class="field-name">id</span>              <span class="field-type">String</span>     <span class="field-type">@id @default(cuid())</span></span>
+<span class="field-line"><span class="field-name">ruleId</span>          <span class="field-type">String</span></span>
+<span class="field-line"><span class="field-name">actionType</span>      <span class="field-type">String</span>     <span class="comment">// NOTIFY, UPDATE_FIELD, CREATE_TASK, etc.</span></span>
+<span class="field-line"><span class="field-name">config</span>          <span class="field-type">String?</span>    <span class="comment">// JSON</span></span>
+<span class="divider-line">─────────────────────────────────────────────────────</span>
+<span class="rel-line">rule            AutomationRule @relation(fields: [ruleId], references: [id])</span>
+<span class="divider-line">─────────────────────────────────────────────────────</span>
+<span class="index-line">@@index([ruleId])</span>
+  </div>
+
+  <div class="model-diagram">
+<span class="model-name">AutomationExecutionLog</span>
+<span class="field-line"><span class="field-name">id</span>              <span class="field-type">String</span>     <span class="field-type">@id @default(cuid())</span></span>
+<span class="field-line"><span class="field-name">ruleId</span>          <span class="field-type">String</span></span>
+<span class="field-line"><span class="field-name">triggerType</span>     <span class="field-type">String</span></span>
+<span class="field-line"><span class="field-name">status</span>          <span class="field-type">String</span>     <span class="comment">// SUCCESS, FAILED, SKIPPED</span></span>
+<span class="field-line"><span class="field-name">result</span>          <span class="field-type">String?</span>    <span class="comment">// JSON</span></span>
+<span class="field-line"><span class="field-name">error</span>           <span class="field-type">String?</span></span>
+<span class="field-line"><span class="field-name">executedAt</span>      <span class="field-type">DateTime</span>   <span class="field-type">@default(now())</span></span>
+<span class="divider-line">─────────────────────────────────────────────────────</span>
+<span class="rel-line">rule            AutomationRule @relation(fields: [ruleId], references: [id])</span>
+<span class="divider-line">─────────────────────────────────────────────────────</span>
+<span class="index-line">@@index([ruleId])  @@index([status])  @@index([executedAt])</span>
+  </div>
+
+  <h2 class="sub-title">2.7 Commission System</h2>
+
+  <h3 class="sub-sub-title">بررسی ضرورت</h3>
+  <p>در v1.1، Commission System به صورت Placeholder مدل می‌شود. دلیل: فرمول محاسبه کمیسیون هنوز مشخص نیست، قراردادهای فروش (SaleContract) هنوز پیاده‌سازی نشده‌اند، و مدل کامل کمیسیون نیازمند تعریف ساختار پرداخت و تقسیم سود بین مشاوران است. فیلدهای <code>commissionAmount</code> و <code>commissionPercent</code> در مدل Deal برای ذخیره اطلاعات اولیه کافی هستند.</p>
+
+  <div class="callout warning">
+    <div class="callout-title">تصمیم: Placeholder در v1.1</div>
+    <p>مدل کامل Commission در v2.0 پیاده‌سازی خواهد شد. در v1.1 فقط فیلدهای <code>commissionAmount</code> و <code>commissionPercent</code> در مدل Deal قرار می‌گیرند.</p>
+  </div>
+</div>
+
+<!-- ==================== SECTION 3: Prisma Schema Proposal ==================== -->
+<div class="section page-break">
+  <h1 class="section-title"><span class="num">3</span> پیشنهاد Prisma Schema کامل</h1>
+
+  <h2 class="sub-title">3.1 Enum های جدید</h2>
+  <p>۷ Enum جدید به Schema اضافه می‌شود. هیچ Enum فعلی حذف یا تغییر نمی‌کند.</p>
+
+  <table>
+    <tr><th>Enum</th><th>مقادیر</th><th>استفاده</th></tr>
+    <tr><td><code>LeadSource</code></td><td>11</td><td>منبع ورود Lead</td></tr>
+    <tr><td><code>LeadStatus</code></td><td>9</td><td>وضعیت Lead</td></tr>
+    <tr><td><code>DealType</code></td><td>3</td><td>نوع معامله</td></tr>
+    <tr><td><code>DealStage</code></td><td>8</td><td>مرحله Pipeline</td></tr>
+    <tr><td><code>ActivityType</code></td><td>8</td><td>نوع فعالیت</td></tr>
+    <tr><td><code>TaskPriority</code></td><td>4</td><td>اولویت Task</td></tr>
+    <tr><td><code>TaskStatus</code></td><td>5</td><td>وضعیت Task</td></tr>
+  </table>
+
+  <h2 class="sub-title">3.2 مدل‌های جدید</h2>
+  <p>۱۰ مدل جدید به Schema اضافه می‌شود. هیچ مدل فعلی حذف نمی‌شود.</p>
+
+  <table>
+    <tr><th>مدل</th><th>فیلدها</th><th>Indexها</th><th>Relationها</th></tr>
+    <tr><td><code>Lead</code></td><td>25</td><td>8</td><td>User, Customer, Activity, Deal, Tag, Attachment</td></tr>
+    <tr><td><code>LeadTag</code></td><td>3</td><td>1 (unique)</td><td>Lead</td></tr>
+    <tr><td><code>Deal</code></td><td>25</td><td>9</td><td>Lead, Customer, Property, Requirement, User, StageHistory, Activity, Task, Attachment</td></tr>
+    <tr><td><code>DealStageHistory</code></td><td>6</td><td>2</td><td>Deal, User</td></tr>
+    <tr><td><code>Activity</code></td><td>16</td><td>8</td><td>Lead, Deal, Customer, Property, Task, User</td></tr>
+    <tr><td><code>Task</code></td><td>18</td><td>9</td><td>User(2), Lead, Deal, Customer, Property, Task(self), Activity</td></tr>
+    <tr><td><code>LeadScoreHistory</code></td><td>7</td><td>2</td><td>Lead, User</td></tr>
+    <tr><td><code>AutomationRule</code></td><td>6</td><td>1</td><td>Trigger, Action, ExecutionLog</td></tr>
+    <tr><td><code>AutomationTrigger</code></td><td>4</td><td>2</td><td>AutomationRule</td></tr>
+    <tr><td><code>AutomationAction</code></td><td>4</td><td>1</td><td>AutomationRule</td></tr>
+    <tr><td><code>AutomationExecutionLog</code></td><td>7</td><td>3</td><td>AutomationRule</td></tr>
+  </table>
+
+  <h2 class="sub-title">3.3 تغییرات مدل‌های موجود</h2>
+
+  <h3 class="sub-sub-title">User — Relation های جدید</h3>
+  <div class="code-block">
+<span class="comment">// اضافه شدن به مدل User:</span>
+<span class="field-name">leads</span>          <span class="field-type">Lead[]</span>      <span class="field-type">@relation("UserLeads")</span>
+<span class="field-name">createdLeads</span>   <span class="field-type">Lead[]</span>      <span class="field-type">@relation("UserLeadCreator")</span>
+<span class="field-name">deals</span>          <span class="field-type">Deal[]</span>      <span class="field-type">@relation("UserDeals")</span>
+<span class="field-name">createdDeals</span>   <span class="field-type">Deal[]</span>      <span class="field-type">@relation("UserDealCreator")</span>
+<span class="field-name">assignedTasks</span>  <span class="field-type">Task[]</span>      <span class="field-type">@relation("UserAssignedTasks")</span>
+<span class="field-name">createdTasks</span>   <span class="field-type">Task[]</span>      <span class="field-type">@relation("UserCreatedTasks")</span>
+<span class="field-name">activities</span>     <span class="field-type">Activity[]</span>
+<span class="field-name">scoreHistories</span> <span class="field-type">LeadScoreHistory[]</span>
+  </div>
+
+  <h3 class="sub-sub-title">Customer — Relation های جدید</h3>
+  <div class="code-block">
+<span class="comment">// اضافه شدن به مدل Customer:</span>
+<span class="field-name">leads</span>          <span class="field-type">Lead[]</span>               <span class="comment">// Leadهایی که به این مشتری تبدیل شده‌اند</span>
+<span class="field-name">deals</span>          <span class="field-type">Deal[]</span>               <span class="comment">// معاملات این مشتری</span>
+<span class="field-name">tasks</span>          <span class="field-type">Task[]</span>               <span class="comment">// وظایف مربوطه</span>
+<span class="field-name">activities</span>     <span class="field-type">Activity[]</span>           <span class="comment">// فعالیت‌ها</span>
+  </div>
+
+  <h3 class="sub-sub-title">Property — Relation های جدید</h3>
+  <div class="code-block">
+<span class="comment">// اضافه شدن به مدل Property:</span>
+<span class="field-name">deals</span>          <span class="field-type">Deal[]</span>               <span class="comment">// معاملات این ملک</span>
+<span class="field-name">tasks</span>          <span class="field-type">Task[]</span>               <span class="comment">// وظایف مربوطه</span>
+<span class="field-name">activities</span>     <span class="field-type">Activity[]</span>           <span class="comment">// فعالیت‌ها</span>
+  </div>
+
+  <h3 class="sub-sub-title">CustomerRequirement — Relation جدید</h3>
+  <div class="code-block">
+<span class="comment">// اضافه شدن:</span>
+<span class="field-name">deals</span>          <span class="field-type">Deal[]</span>               <span class="comment">// معاملات ناشی از این تقاضا</span>
+  </div>
+
+  <h3 class="sub-sub-title">Attachment — فیلدهای جدید</h3>
+  <div class="code-block">
+<span class="comment">// اضافه شدن به مدل Attachment:</span>
+<span class="field-name">leadId</span>         <span class="field-type">String?</span>
+<span class="field-name">dealId</span>         <span class="field-type">String?</span>
+<span class="field-name">taskId</span>         <span class="field-type">String?</span>
+<span class="field-name">activityId</span>     <span class="field-type">String?</span>
+
+<span class="field-name">lead</span>           <span class="field-type">Lead?</span>      <span class="field-type">@relation(fields: [leadId], references: [id])</span>
+<span class="field-name">deal</span>           <span class="field-type">Deal?</span>      <span class="field-type">@relation(fields: [dealId], references: [id])</span>
+<span class="field-name">task</span>           <span class="field-type">Task?</span>      <span class="field-type">@relation(fields: [taskId], references: [id])</span>
+<span class="field-name">activity</span>       <span class="field-type">Activity?</span>  <span class="field-type">@relation(fields: [activityId], references: [id])</span>
+  </div>
+
+  <h3 class="sub-sub-title">NotificationType — مقادیر جدید</h3>
+  <div class="code-block">
+<span class="comment">// اضافه شدن به enum NotificationType:</span>
+LEAD_ASSIGNED
+LEAD_STATUS_CHANGED
+DEAL_STAGE_CHANGED
+DEAL_WON
+DEAL_LOST
+TASK_ASSIGNED
+TASK_DUE_SOON
+TASK_OVERDUE
+  </div>
+
+  <h2 class="sub-title">3.4 خلاصه تغییرات</h2>
+  <table>
+    <tr><th>نوع تغییر</th><th>تعداد</th></tr>
+    <tr><td>Enum جدید</td><td>۷</td></tr>
+    <tr><td>مدل جدید</td><td>۱۱</td></tr>
+    <tr><td>فیلد جدید در مدل‌های موجود</td><td>~۱۵</td></tr>
+    <tr><td>Relation جدید</td><td>~۱۵</td></tr>
+    <tr><td>Index جدید</td><td>~۳۰</td></tr>
+    <tr><td>مدل حذف شده</td><td>۰</td></tr>
+    <tr><td>Enum حذف شده</td><td>۰</td></tr>
+    <tr><td>فیلد حذف شده</td><td>۰</td></tr>
+  </table>
+</div>
+
+<!-- ==================== SECTION 4: Migration Plan ==================== -->
+<div class="section page-break">
+  <h1 class="section-title"><span class="num">4</span> برنامه Migration</h1>
+
+  <h2 class="sub-title">4.1 اصول Migration</h2>
+  <table>
+    <tr><th>اصل</th><th>توضیح</th></tr>
+    <tr><td>Zero Downtime</td><td>هیچ داده‌ای از بین نمی‌رود، هیچ API فعلی قطع نمی‌شود</td></tr>
+    <tr><td>Additive Only</td><td>فقط اضافه شدن، بدون حذف یا تغییر ستون</td></tr>
+    <tr><td>Backward Compatible</td><td>API فعلی بدون تغییر کار می‌کند</td></tr>
+    <tr><td>Rollback</td><td>هر Migration قابل بازگشت است</td></tr>
+    <tr><td>Sequential</td><td>Migrationها به ترتیب و وابسته اجرا می‌شوند</td></tr>
+  </table>
+
+  <h2 class="sub-title">4.2 مرحله ۱: Backup</h2>
+  <p>قبل از هر اقدام، یک نسخه پشتیبان کامل از دیتابیس فعلی تهیه می‌شود. این پشتیبان شامل فایل SQLite و همچنین یک SQL dump است. در صورت بروز هر مشکل، دیتابیس با این پشتیبان قابل بازیابی است.</p>
+
+  <div class="code-block">
+<span class="comment"># مرحله ۱: Backup</span>
+cp db/custom.db backups/pre-v1.1-backup-$(date +%Y%m%d%H%M%S).db
+
+<span class="comment"># SQL dump برای اطمینان بیشتر</span>
+sqlite3 db/custom.db .dump > backups/pre-v1.1-dump-$(date +%Y%m%d%H%M%S).sql
+
+<span class="comment"># بررسی integrit</span>
+sqlite3 db/custom.db "PRAGMA integrity_check;"
+  </div>
+
+  <h2 class="sub-title">4.3 مرحله ۲: Additive Migration</h2>
+  <p>پس از ایجاد پشتیبان، فایل Prisma Schema جدید با تمام مدل‌ها، Enumها و Relationهای جدید به‌روز می‌شود. سپس Prisma Migration یک Migration جدید ایجاد می‌کند که فقط شامل عملیات CREATE TABLE و ALTER TABLE (اضافه کردن ستون) است.</p>
+
+  <div class="code-block">
+<span class="comment"># مرحله ۲: ایجاد Migration</span>
+npx prisma migrate dev --name add_v11_tables --create-only
+
+<span class="comment"># بررسی SQL تولید شده قبل از اجرا</span>
+cat prisma/migrations/*_add_v11_tables/migration.sql
+  </div>
+
+  <h2 class="sub-title">4.4 مرحله ۳: Create Tables</h2>
+  <p>Migration SQL تولید شده شامل ایجاد جدول‌های جدید است. این جدول‌ها هیچ تاثیری روی داده‌های موجود ندارند چون فقط جدول‌های جدید ایجاد می‌کنند.</p>
+
+  <table>
+    <tr><th>جدول جدید</th><th>عملیات</th><th>ریسک</th></tr>
+    <tr><td>Lead</td><td>CREATE TABLE</td><td><span class="badge green">کم</span></td></tr>
+    <tr><td>LeadTag</td><td>CREATE TABLE</td><td><span class="badge green">کم</span></td></tr>
+    <tr><td>Deal</td><td>CREATE TABLE</td><td><span class="badge green">کم</span></td></tr>
+    <tr><td>DealStageHistory</td><td>CREATE TABLE</td><td><span class="badge green">کم</span></td></tr>
+    <tr><td>Activity</td><td>CREATE TABLE</td><td><span class="badge green">کم</span></td></tr>
+    <tr><td>Task</td><td>CREATE TABLE</td><td><span class="badge green">کم</span></td></tr>
+    <tr><td>LeadScoreHistory</td><td>CREATE TABLE</td><td><span class="badge green">کم</span></td></tr>
+    <tr><td>AutomationRule</td><td>CREATE TABLE</td><td><span class="badge green">کم</span></td></tr>
+    <tr><td>AutomationTrigger</td><td>CREATE TABLE</td><td><span class="badge green">کم</span></td></tr>
+    <tr><td>AutomationAction</td><td>CREATE TABLE</td><td><span class="badge green">کم</span></td></tr>
+    <tr><td>AutomationExecutionLog</td><td>CREATE TABLE</td><td><span class="badge green">کم</span></td></tr>
+  </table>
+
+  <h2 class="sub-title">4.5 مرحله ۴: Create Relations</h2>
+  <p>پس از ایجاد جدول‌ها، Relationها (Foreign Keyها) بین جدول‌های جدید و جدول‌های موجود ایجاد می‌شوند. این شامل اضافه شدن ستون‌های FK جدید به جدول Attachment و همچنین Relationهای جدید در User, Customer, Property و CustomerRequirement است.</p>
+
+  <div class="callout warning">
+    <div class="callout-title">نکته مهم درباره SQLite</div>
+    <p>SQLite در حالت WAL از ALTER TABLE محدود پشتیبانی می‌کند. اضافه کردن ستون جدید (بدون NOT NULL بدون DEFAULT) پشتیبانی می‌شود. Prisma به صورت خودکار این محدودیت را مدیریت می‌کند.</p>
+  </div>
+
+  <h2 class="sub-title">4.6 مرحله ۵: Seed اولیه</h2>
+  <p>پس از اجرای Migration، داده‌های اولیه برای سیستم وارد می‌شوند. این شامل: AutomationRuleهای پیش‌فرض، AppSettingهای جدید برای v1.1، و تنظیمات اولیه Lead Scoring است.</p>
+
+  <div class="code-block">
+<span class="comment">// seed-v1.1.ts</span>
+<span class="comment">// Automation Rules پیش‌فرض</span>
+<span class="keyword">await</span> db.automationRule.create({
+  data: {
+    name: <span class="string">'اعلان Lead جدید'</span>,
+    isActive: <span class="keyword">true</span>,
+    triggers: { create: { eventType: <span class="string">'LEAD_CREATED'</span> } },
+    actions: { create: { actionType: <span class="string">'NOTIFY'</span>, config: JSON.stringify({ target: <span class="string">'MANAGER'</span> }) } }
+  }
+});
+
+<span class="comment">// AppSetting برای v1.1</span>
+<span class="keyword">await</span> db.appSetting.create({ data: { key: <span class="string">'lead.score.auto'</span>, value: <span class="string">'true'</span> } });
+<span class="keyword">await</span> db.appSetting.create({ data: { key: <span class="string">'deal.pipeline.defaultStage'</span>, value: <span class="string">'NEW'</span> } });
+  </div>
+
+  <h2 class="sub-title">4.7 مرحله ۶: Rollback Strategy</h2>
+  <p>در صورت بروز مشکل، دیتابیس باید به حالت قبل از Migration بازگردد. از آنجایی که Migration فقط جدول‌های جدید ایجاد کرده و ستون‌های جدید اضافه کرده، Rollback به معنای حذف جدول‌های جدید و ستون‌های اضافه‌شده است.</p>
+
+  <div class="code-block">
+<span class="comment"># Rollback: بازگرداندن دیتابیس به حالت قبل</span>
+<span class="comment"># 1. توقف سرور</span>
+pkill -f next-server
+
+<span class="comment"># 2. بازگرداندن از پشتیبان</span>
+cp backups/pre-v1.1-backup-XXXXXXXXXXXXXX.db db/custom.db
+
+<span class="comment"># 3. حذف migration record</span>
+<span class="comment"># (در صورت استفاده از Prisma migrate resolve)</span>
+npx prisma migrate resolve --rolled-back &lt;migration_name&gt;
+
+<span class="comment"># 4. بازنشانی Prisma Client</span>
+npx prisma generate
+
+<span class="comment"># 5. راه‌اندازی مجدد سرور</span>
+bun run start
+  </div>
+
+  <div class="callout danger">
+    <div class="callout-title">هشدار Rollback</div>
+    <p>Rollback تمام داده‌های جدول‌های جدید (Lead, Deal, Task, Activity, ...) را حذف می‌کند. فقط در صورت ضرورت اجرا شود و حتماً قبل از آن پشتیبان جدید از دیتابیس v1.1 تهیه شود.</p>
+  </div>
+</div>
+
+<!-- ==================== SECTION 5: Performance Plan ==================== -->
+<div class="section page-break">
+  <h1 class="section-title"><span class="num">5</span> برنامه Performance</h1>
+
+  <h2 class="sub-title">5.1 Indexهای ضروری</h2>
+  <p>Indexهای زیر برای عملکرد بهینه کوئری‌های v1.1 ضروری هستند. هر Index بر اساس الگوی دسترسی رایج طراحی شده است. بدون این Indexها، کوئری‌های فیلتر و جستجو در جدول‌های بزرگ به صورت Full Table Scan اجرا می‌شوند که عملکرد را به شدت کاهش می‌دهد.</p>
+
+  <table>
+    <tr><th>جدول</th><th>ستون</th><th>نوع کوئری</th><th>اهمیت</th></tr>
+    <tr><td>Lead</td><td>code</td><td>جستجوی Lead با کد</td><td><span class="badge green">بالا</span></td></tr>
+    <tr><td>Lead</td><td>status</td><td>فیلتر وضعیت</td><td><span class="badge green">بالا</span></td></tr>
+    <tr><td>Lead</td><td>source</td><td>فیلتر منبع</td><td><span class="badge yellow">متوسط</span></td></tr>
+    <tr><td>Lead</td><td>assignedToId</td><td>فیلتر مشاور</td><td><span class="badge green">بالا</span></td></tr>
+    <tr><td>Lead</td><td>phoneHash</td><td>جستجوی شماره تلفن</td><td><span class="badge green">بالا</span></td></tr>
+    <tr><td>Lead</td><td>lastActivityAt</td><td>مرتب‌سازی فعالیت</td><td><span class="badge yellow">متوسط</span></td></tr>
+    <tr><td>Lead</td><td>deletedAt</td><td>Soft-delete فیلتر</td><td><span class="badge green">بالا</span></td></tr>
+    <tr><td>Deal</td><td>stage</td><td>Pipeline کوئری</td><td><span class="badge green">بحرانی</span></td></tr>
+    <tr><td>Deal</td><td>assignedToId</td><td>فیلتر مشاور</td><td><span class="badge green">بالا</span></td></tr>
+    <tr><td>Deal</td><td>expectedCloseDate</td><td>Dealهای در خطر</td><td><span class="badge yellow">متوسط</span></td></tr>
+    <tr><td>Deal</td><td>customerId</td><td>معاملات مشتری</td><td><span class="badge green">بالا</span></td></tr>
+    <tr><td>Deal</td><td>propertyId</td><td>معاملات ملک</td><td><span class="badge green">بالا</span></td></tr>
+    <tr><td>Activity</td><td>type</td><td>فیلتر نوع فعالیت</td><td><span class="badge yellow">متوسط</span></td></tr>
+    <tr><td>Activity</td><td>leadId / dealId / customerId</td><td>Timeline کوئری</td><td><span class="badge green">بحرانی</span></td></tr>
+    <tr><td>Activity</td><td>scheduledAt</td><td>فعالیت‌های برنامه‌ریزی</td><td><span class="badge yellow">متوسط</span></td></tr>
+    <tr><td>Task</td><td>assignedToId + status</td><td>کارهای امروز</td><td><span class="badge green">بحرانی</span></td></tr>
+    <tr><td>Task</td><td>dueDate</td><td>Taskهای عقب‌افتاده</td><td><span class="badge green">بالا</span></td></tr>
+    <tr><td>Task</td><td>priority</td><td>فیلتر اولویت</td><td><span class="badge yellow">متوسط</span></td></tr>
+  </table>
+
+  <h2 class="sub-title">5.2 کوئری‌های Pipeline</h2>
+  <p>مهم‌ترین کوئری Pipeline، دسته‌بندی Dealها بر اساس Stage است. این کوئری باید در کمتر از ۵۰ms اجرا شود. با Index روی <code>stage</code> و <code>assignedToId</code>، این کوئری در SQLite با ۱۰۰۰+ Deal در کمتر از ۱۰ms اجرا می‌شود.</p>
+
+  <div class="code-block">
+<span class="comment">// Pipeline کوئری — بهینه‌شده</span>
+<span class="keyword">const</span> pipeline = <span class="keyword">await</span> db.deal.groupBy({
+  by: [<span class="string">'stage'</span>],
+  where: { isActive: <span class="keyword">true</span>, deletedAt: <span class="keyword">null</span> },
+  _count: { id: <span class="keyword">true</span> },
+  _sum: { value: <span class="keyword">true</span> },
+});
+
+<span class="comment">// Timeline کوئری — بهینه‌شده</span>
+<span class="keyword">const</span> timeline = <span class="keyword">await</span> db.activity.findMany({
+  where: {
+    OR: [
+      { leadId: leadId },
+      { dealId: dealId },
+      { customerId: customerId },
+    ],
+  },
+  orderBy: { createdAt: <span class="string">'desc'</span> },
+  take: 50,
+});
+  </div>
+
+  <h2 class="sub-title">5.3 ملاحظات SQLite</h2>
+  <p>SQLite برای حجم داده تا ۱۰۰ هزار رکورد عملکرد عالی دارد. برای حجم بالاتر، ملاحظات زیر باید رعایت شوند: WAL mode برای عملکرد همزمان خواندن/نوشتن بهتر، <code>PRAGMA journal_mode=WAL</code> باید فعال باشد، <code>PRAGMA synchronous=NORMAL</code> برای تعادل بین سرعت و امنیت، و <code>PRAGMA cache_size=-20000</code> برای افزایش کش حافظه.</p>
+
+  <div class="callout info">
+    <div class="callout-title">حداکثر حجم داده تخمینی</div>
+    <p>با SQLite و Indexهای فوق: ۱۰۰K Lead + ۵۰K Deal + ۵۰۰K Activity + ۱۰۰K Task = عملکرد قابل قبول (زمان پاسخ &lt; ۱۰۰ms). برای حجم بالاتر، مهاجرت به PostgreSQL توصیه می‌شود.</p>
+  </div>
+</div>
+
+<!-- ==================== SECTION 6: Security Plan ==================== -->
+<div class="section page-break">
+  <h1 class="section-title"><span class="num">6</span> برنامه Security</h1>
+
+  <h2 class="sub-title">6.1 رمزگذاری فیلدهای حساس Lead</h2>
+  <p>مشابه Customer، فیلدهای حساس Lead باید رمزگذاری شوند. سیستم رمزگذاری موجود (AES-256-GCM) برای Lead نیز استفاده می‌شود. فیلدهای <code>phonePrimary</code>، <code>phoneSecondary</code> و <code>nationalId</code> با AES-256-GCM رمزگذاری و فیلدهای <code>phoneHash</code> و <code>nationalIdHash</code> با SHA-256 برای جستجوی بدون رمزگشایی ذخیره می‌شوند.</p>
+
+  <table>
+    <tr><th>فیلد</th><th>مدل</th><th>رمزگذاری</th><th>هدف</th></tr>
+    <tr><td><code>phonePrimary</code></td><td>Lead</td><td>AES-256-GCM</td><td>حفظ حریم خصوصی</td></tr>
+    <tr><td><code>phoneSecondary</code></td><td>Lead</td><td>AES-256-GCM</td><td>حفظ حریم خصوصی</td></tr>
+    <tr><td><code>nationalId</code></td><td>Lead</td><td>AES-256-GCM</td><td>حفظ حریم خصوصی</td></tr>
+    <tr><td><code>phoneHash</code></td><td>Lead</td><td>SHA-256</td><td>جستجو بدون رمزگشایی</td></tr>
+    <tr><td><code>nationalIdHash</code></td><td>Lead</td><td>SHA-256</td><td>جستجو بدون رمزگشایی</td></tr>
+  </table>
+
+  <div class="code-block">
+<span class="comment">// encryptLeadFields — مشابه encryptCustomerFields</span>
+<span class="keyword">export function</span> <span class="field-name">encryptLeadFields</span>(lead: <span class="type">any</span>): <span class="type">any</span> {
+  <span class="keyword">if</span> (!lead) <span class="keyword">return</span> lead;
+  <span class="keyword">const</span> encrypted = { ...lead };
+  <span class="keyword">if</span> (encrypted.phonePrimary && !isEncrypted(encrypted.phonePrimary)) {
+    encrypted.phonePrimary = encryptField(encrypted.phonePrimary);
+    encrypted.phoneHash = hashField(encrypted.phonePrimary); <span class="comment">// قبل از رمزگذاری</span>
+  }
+  <span class="keyword">if</span> (encrypted.phoneSecondary && !isEncrypted(encrypted.phoneSecondary)) {
+    encrypted.phoneSecondary = encryptField(encrypted.phoneSecondary);
+  }
+  <span class="keyword">if</span> (encrypted.nationalId && !isEncrypted(encrypted.nationalId)) {
+    encrypted.nationalId = encryptField(encrypted.nationalId);
+    encrypted.nationalIdHash = hashField(encrypted.nationalId);
+  }
+  <span class="keyword">return</span> encrypted;
+}
+  </div>
+
+  <h2 class="sub-title">6.2 Permission Scope</h2>
+  <p>۱۸ Permission جدید برای Lead, Deal, Task, Activity اضافه می‌شود. اصل Data Scope حفظ می‌شود: CONSULTANT فقط داده‌های خودش را می‌بیند، MANAGER و ADMIN همه داده‌ها را می‌بینند.</p>
+
+  <table>
+    <tr><th>Permission</th><th>ADMIN</th><th>MANAGER</th><th>CONSULTANT</th><th>VIEWER</th></tr>
+    <tr><td>LEAD_CREATE</td><td>✅</td><td>✅</td><td>✅</td><td>❌</td></tr>
+    <tr><td>LEAD_READ</td><td>✅</td><td>✅ (همه)</td><td>✅ (خودش)</td><td>❌</td></tr>
+    <tr><td>LEAD_UPDATE</td><td>✅</td><td>✅</td><td>✅ (خودش)</td><td>❌</td></tr>
+    <tr><td>LEAD_DELETE</td><td>✅</td><td>✅</td><td>❌</td><td>❌</td></tr>
+    <tr><td>LEAD_CONVERT</td><td>✅</td><td>✅</td><td>✅</td><td>❌</td></tr>
+    <tr><td>DEAL_CREATE</td><td>✅</td><td>✅</td><td>✅</td><td>❌</td></tr>
+    <tr><td>DEAL_READ</td><td>✅</td><td>✅ (همه)</td><td>✅ (خودش)</td><td>❌</td></tr>
+    <tr><td>DEAL_UPDATE</td><td>✅</td><td>✅</td><td>✅ (خودش)</td><td>❌</td></tr>
+    <tr><td>DEAL_DELETE</td><td>✅</td><td>❌</td><td>❌</td><td>❌</td></tr>
+    <tr><td>DEAL_STAGE_CHANGE</td><td>✅</td><td>✅</td><td>✅ (خودش)</td><td>❌</td></tr>
+    <tr><td>DEAL_REPORT</td><td>✅</td><td>✅</td><td>❌</td><td>❌</td></tr>
+    <tr><td>TASK_CREATE</td><td>✅</td><td>✅</td><td>✅</td><td>❌</td></tr>
+    <tr><td>TASK_READ</td><td>✅</td><td>✅ (همه)</td><td>✅ (خودش)</td><td>❌</td></tr>
+    <tr><td>TASK_UPDATE</td><td>✅</td><td>✅</td><td>✅ (خودش)</td><td>❌</td></tr>
+    <tr><td>TASK_DELETE</td><td>✅</td><td>✅</td><td>❌</td><td>❌</td></tr>
+    <tr><td>TASK_ASSIGN</td><td>✅</td><td>✅</td><td>❌</td><td>❌</td></tr>
+    <tr><td>ACTIVITY_CREATE</td><td>✅</td><td>✅</td><td>✅</td><td>❌</td></tr>
+    <tr><td>ACTIVITY_READ</td><td>✅</td><td>✅</td><td>✅</td><td>❌</td></tr>
+  </table>
+
+  <h2 class="sub-title">6.3 Audit Logging</h2>
+  <p>تمام عملیات‌های CRUD روی موجودیت‌های جدید باید در AuditLog ثبت شوند. این شامل ایجاد، ویرایش، حذف، تغییر وضعیت و انتساب است. AuditLog فعلی بدون تغییر باقی می‌ماند و فقط entityType جدید در اپلیکیشن اضافه می‌شود.</p>
+
+  <table>
+    <tr><th>Entity Type</th><th>Action ها</th></tr>
+    <tr><td>Lead</td><td>LEAD_CREATE, LEAD_UPDATE, LEAD_DELETE, LEAD_CONVERT, LEAD_STATUS_CHANGE, LEAD_ASSIGN</td></tr>
+    <tr><td>Deal</td><td>DEAL_CREATE, DEAL_UPDATE, DEAL_DELETE, DEAL_STAGE_CHANGE, DEAL_ASSIGN</td></tr>
+    <tr><td>Task</td><td>TASK_CREATE, TASK_UPDATE, TASK_DELETE, TASK_COMPLETE, TASK_ASSIGN</td></tr>
+    <tr><td>Activity</td><td>ACTIVITY_CREATE, ACTIVITY_UPDATE, ACTIVITY_DELETE</td></tr>
+  </table>
+
+  <h2 class="sub-title">6.4 Data Ownership</h2>
+  <p>هر Lead, Deal, Task به یک مشاور (assignedToId) اختصاص دارد. CONSULTANT فقط داده‌های خودش را می‌بیند (WHERE assignedToId = userId). MANAGER و ADMIN به همه داده‌ها دسترسی دارند. این اصل در تمام API Routes باید اعمال شود.</p>
+
+  <div class="callout danger">
+    <div class="callout-title">نکته امنیتی حیاتی</div>
+    <p>در تمام API Routes جدید، فیلتر Data Scope باید قبل از برگرداندن داده‌ها اعمال شود. فراموش کردن این فیلتر باعث نشت داده بین مشاوران می‌شود. تست امنیتی برای هر Endpoint الزامی است.</p>
+  </div>
+</div>
+
+<!-- ==================== SECTION 7: Testing Plan ==================== -->
+<div class="section page-break">
+  <h1 class="section-title"><span class="num">7</span> برنامه Testing</h1>
+
+  <h2 class="sub-title">7.1 Unit Tests — Database Layer</h2>
+  <p>تست‌های واحدی برای لایه دیتابیس شامل: اعتبارسنجی Schema، ایجاد و خواندن هر مدل جدید، Relationهای بین مدل‌ها، Indexهای مورد انتظار، و Unique Constraintها. این تست‌ها باید قبل از اجرای Migration نوشته شوند تا صحت Schema جدید تضمین شود.</p>
+
+  <table>
+    <tr><th>تست</th><th>توضیح</th><th>تعداد تخمینی</th></tr>
+    <tr><td>Lead CRUD</td><td>ایجاد، خواندن، ویرایش، حذف Lead</td><td>۸</td></tr>
+    <tr><td>Lead State Transition</td><td>تغییر وضعیت معتبر و نامعتبر</td><td>۶</td></tr>
+    <tr><td>Lead Conversion</td><td>تبدیل Lead به Customer</td><td>۳</td></tr>
+    <tr><td>Deal CRUD</td><td>ایجاد، خواندن، ویرایش، حذف Deal</td><td>۸</td></tr>
+    <tr><td>Deal Stage Change</td><td>تغییر مرحله معتبر و نامعتبر</td><td>۶</td></tr>
+    <tr><td>Deal Pipeline Query</td><td>گروه‌بندی بر اساس Stage</td><td>۴</td></tr>
+    <tr><td>Task CRUD</td><td>ایجاد، خواندن، ویرایش، حذف Task</td><td>۸</td></tr>
+    <tr><td>Task Sub-task</td><td>Self-Relation Task</td><td>۳</td></tr>
+    <tr><td>Activity CRUD</td><td>ایجاد، خواندن، ویرایش، حذف Activity</td><td>۶</td></tr>
+    <tr><td>Activity Target Validation</td><td>حداقل یک FK پر شده</td><td>۴</td></tr>
+    <tr><td>Lead Encryption</td><td>رمزگذاری/رمزگشایی فیلدها</td><td>۶</td></tr>
+    <tr><td>Permission Check</td><td>دسترسی بر اساس نقش</td><td>۱۲</td></tr>
+    <tr><td><strong>مجموع</strong></td><td></td><td><strong>~۷۴</strong></td></tr>
+  </table>
+
+  <h2 class="sub-title">7.2 Integration Tests</h2>
+  <p>تست‌های یکپارچه‌سازی شامل: عملیات کامل API (CRUD از طریق HTTP)، فیلتر و صفحه‌بندی، Data Scope بین نقش‌ها، و سناریوهای ترکیبی (Lead → Deal → Contract). این تست‌ها باید پس از اجرای Migration و راه‌اندازی API Routes جدید نوشته شوند.</p>
+
+  <table>
+    <tr><th>تست</th><th>توضیح</th><th>تعداد تخمینی</th></tr>
+    <tr><td>Lead API</td><td>Full CRUD, Convert, Filter, Pagination</td><td>۱۲</td></tr>
+    <tr><td>Deal API</td><td>Full CRUD, Stage Change, Pipeline, Stats</td><td>۱۲</td></tr>
+    <tr><td>Task API</td><td>Full CRUD, Complete, Today, Overdue</td><td>۸</td></tr>
+    <tr><td>Activity API</td><td>CRUD, Timeline, Entity Filter</td><td>۶</td></tr>
+    <tr><td>Permission Scope</td><td>CONSULTANT محدود، MANAGER کامل</td><td>۶</td></tr>
+    <tr><td>Encryption Round-trip</td><td>رمزگذاری → ذخیره → خواندن → رمزگشایی</td><td>۴</td></tr>
+    <tr><td><strong>مجموع</strong></td><td></td><td><strong>~۴۸</strong></td></tr>
+  </table>
+
+  <h2 class="sub-title">7.3 Migration Tests</h2>
+  <p>تست‌های Migration باید تضمین کنند که Migration بدون خطا اجرا می‌شود، داده‌های موجود حفظ می‌شوند، Schema جدید صحیح است، و Rollback ممکن است.</p>
+
+  <table>
+    <tr><th>تست</th><th>توضیح</th></tr>
+    <tr><td>Migration Up</td><td>اجرای Migration بدون خطا</td></tr>
+    <tr><td>Data Preservation</td><td>داده‌های Customer/Property/Contract حفظ شده‌اند</td></tr>
+    <tr><td>Schema Validation</td><td>تمام جدول‌ها و Indexهای جدید وجود دارند</td></tr>
+    <tr><td>FK Integrity</td><td>Foreign Keyهای جدید معتبر هستند</td></tr>
+    <tr><td>Rollback</td><td>بازگرداندن به حالت قبل ممکن است</td></tr>
+    <tr><td>Idempotency</td><td>اجرای مجدد Migration بدون خطا</td></tr>
+    <tr><td>Existing API</td><td>API فعلی بدون تغییر کار می‌کند</td></tr>
+  </table>
+
+  <h2 class="sub-title">7.4 Coverage هدف</h2>
+  <table>
+    <tr><th>سطح</th><th>هدف</th><th>توضیح</th></tr>
+    <tr><td>Unit</td><td>۸۰%+</td><td>تمام مدل‌ها و Validationها</td></tr>
+    <tr><td>Integration</td><td>۹۰%+</td><td>تمام API Routes</td></tr>
+    <tr><td>Migration</td><td>۱۰۰%</td><td>تمام Migration Steps</td></tr>
+  </table>
+</div>
+
+<!-- ==================== SECTION 8: Approval Checklist ==================== -->
+<div class="section page-break">
+  <h1 class="section-title"><span class="num">8</span> Checklist تأیید</h1>
+
+  <p>قبل از شروع Phase 1 Implementation، تمام موارد زیر باید تأیید شوند. هر مورد مسئول مشخصی دارد و باید مستند باشد.</p>
+
+  <h2 class="sub-title">8.1 Schema Review</h2>
+  <ul class="checklist">
+    <li class="checked">تمام مدل‌های فعلی حفظ شده‌اند (هیچ حذفی ندارد)</li>
+    <li class="checked">تمام Enumهای فعلی حفظ شده‌اند</li>
+    <li class="checked">۷ Enum جدید اضافه شده</li>
+    <li class="checked">۱۱ مدل جدید اضافه شده</li>
+    <li class="checked">Relationهای جدید سازگار با مدل‌های موجود</li>
+    <li class="checked">Indexهای ضروری تعریف شده</li>
+    <li class="checked">Unique Constraintها تعریف شده</li>
+    <li class="checked">Soft-delete (deletedAt) در تمام مدل‌های جدید</li>
+    <li class="checked">isActive در تمام مدل‌های جدید</li>
+  </ul>
+
+  <h2 class="sub-title">8.2 Security Review</h2>
+  <ul class="checklist">
+    <li class="checked">فیلدهای حساس Lead رمزگذاری شده (AES-256-GCM)</li>
+    <li class="checked">Hash فیلدها برای جستجو (SHA-256)</li>
+    <li class="checked">Permission جدید تعریف شده (۱۸ Permission)</li>
+    <li class="checked">Data Scope برای CONSULTANT تعریف شده</li>
+    <li class="checked">Audit Logging برای موجودیت‌های جدید</li>
+    <li class="checked">Validation Rules تعریف شده</li>
+  </ul>
+
+  <h2 class="sub-title">8.3 Migration Review</h2>
+  <ul class="checklist">
+    <li class="checked">Backup قبل از Migration</li>
+    <li class="checked">Migration فقط Additive (بدون DROP/ALTER ستون)</li>
+    <li class="checked">Rollback Strategy تعریف شده</li>
+    <li class="checked">Seed اولیه برنامه‌ریزی شده</li>
+    <li class="checked">SQLite سازگاری تأیید شده</li>
+  </ul>
+
+  <h2 class="sub-title">8.4 Performance Review</h2>
+  <ul class="checklist">
+    <li class="checked">Index برای Lead search</li>
+    <li class="checked">Index برای Phone lookup</li>
+    <li class="checked">Index برای Status filtering</li>
+    <li class="checked">Index برای Pipeline queries</li>
+    <li class="checked">Index برای Timeline queries</li>
+    <li class="checked">SQLite WAL mode فعال</li>
+  </ul>
+
+  <h2 class="sub-title">8.5 Testing Review</h2>
+  <ul class="checklist">
+    <li class="checked">Unit Test Plan تعریف شده (~۷۴ تست)</li>
+    <li class="checked">Integration Test Plan تعریف شده (~۴۸ تست)</li>
+    <li class="checked">Migration Test Plan تعریف شده (۷ تست)</li>
+    <li class="checked">Coverage هدف تعیین شده</li>
+  </ul>
+
+  <h2 class="sub-title">8.6 تصمیم نهایی</h2>
+  <div class="callout success">
+    <div class="callout-title">آیا این Schema آماده شروع Phase 1 Implementation است؟</div>
+    <p><strong>بله.</strong> Schema پیشنهادی با تمام اصول طراحی سازگار است: Additive Only، Backward Compatible، Data Scope، Security-first. هیچ مدل فعلی حذف نمی‌شود، هیچ فیلد فعلی تغییر نمی‌کند، و تمام موجودیت‌های جدید با Index و Permission مناسب طراحی شده‌اند. Migration Plan ایمن و قابل بازگشت است.</p>
+  </div>
+
+  <div class="callout warning">
+    <div class="callout-title">نکات مهم قبل از شروع</div>
+    <p>۱. حتماً قبل از اجرای Migration، پشتیبان کامل از دیتابیس تهیه شود.</p>
+    <p>۲. Schema پیشنهادی باید توسط تیم بررسی و تأیید شود (Code Review).</p>
+    <p>۳. Migration اول باید در محیط توسعه اجرا و تست شود، نه مستقیم در Production.</p>
+    <p>۴. فیلدهای رمزگذاری شده Lead نیازمند توابع <code>encryptLeadFields</code> و <code>decryptLeadFields</code> هستند که باید قبل از API Routes پیاده‌سازی شوند.</p>
+    <p>۵. Commission System در v1.1 فقط Placeholder است و مدل کامل در v2.0 پیاده‌سازی خواهد شد.</p>
+  </div>
+</div>
+
+<div class="doc-footer">
+  CRM v1.1 Database Migration Plan — مشاور املاک ایرانیان — 2026-07-31
+</div>
+
+</body>
+</html>

@@ -1,0 +1,458 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>گزارش کامل تغییرات بک‌اند — ۲۰۲۶/۰۸/۰۷</title>
+<style>
+  :root {
+    --bg: #0f172a;
+    --bg-soft: #1e293b;
+    --card: #ffffff;
+    --ink: #1e293b;
+    --ink-soft: #475569;
+    --brand: #6366f1;
+    --brand-soft: #eef2ff;
+    --green: #059669;
+    --green-soft: #ecfdf5;
+    --red: #dc2626;
+    --red-soft: #fef2f2;
+    --amber: #d97706;
+    --amber-soft: #fffbeb;
+    --sky: #0284c7;
+    --sky-soft: #f0f9ff;
+    --border: #e2e8f0;
+    --radius: 16px;
+    --shadow: 0 1px 3px rgba(15, 23, 42, .08), 0 8px 24px rgba(15, 23, 42, .06);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: "Vazirmatn", "Vazir", "Segoe UI", Tahoma, sans-serif;
+    background: linear-gradient(180deg, #eef2ff 0%, #f8fafc 240px);
+    color: var(--ink);
+    line-height: 1.9;
+    padding: 32px 16px 80px;
+    -webkit-font-smoothing: antialiased;
+  }
+  .wrap { max-width: 900px; margin: 0 auto; }
+
+  /* ── هدر ── */
+  .hero {
+    background: linear-gradient(135deg, #4f46e5 0%, #7c3aed 55%, #9333ea 100%);
+    color: #fff;
+    border-radius: var(--radius);
+    padding: 40px 36px 34px;
+    box-shadow: 0 20px 50px rgba(79, 70, 229, .35);
+    position: relative;
+    overflow: hidden;
+  }
+  .hero::after {
+    content: "";
+    position: absolute; inset: 0;
+    background: radial-gradient(circle at 85% 15%, rgba(255,255,255,.18), transparent 45%);
+    pointer-events: none;
+  }
+  .hero .kicker {
+    display: inline-flex; align-items: center; gap: 8px;
+    background: rgba(255,255,255,.16);
+    border: 1px solid rgba(255,255,255,.25);
+    padding: 6px 14px; border-radius: 999px;
+    font-size: 13px; font-weight: 600; letter-spacing: .3px;
+  }
+  .hero h1 { font-size: 30px; font-weight: 800; margin: 16px 0 10px; line-height: 1.5; }
+  .hero p { font-size: 15px; color: rgba(255,255,255,.88); max-width: 640px; }
+  .hero .stats { display: flex; gap: 12px; margin-top: 24px; flex-wrap: wrap; }
+  .hero .stat {
+    background: rgba(255,255,255,.14);
+    border: 1px solid rgba(255,255,255,.22);
+    border-radius: 12px; padding: 10px 18px;
+    display: flex; flex-direction: column; gap: 2px;
+  }
+  .hero .stat b { font-size: 20px; font-weight: 800; }
+  .hero .stat span { font-size: 12px; opacity: .85; }
+
+  /* ── کارت‌ها ── */
+  .card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+    padding: 28px 30px;
+    margin-top: 22px;
+  }
+  .card h2 {
+    font-size: 20px; font-weight: 800;
+    display: flex; align-items: center; gap: 10px;
+    padding-bottom: 14px; margin-bottom: 18px;
+    border-bottom: 2px solid var(--brand-soft);
+  }
+  .card h2 .num {
+    width: 34px; height: 34px; flex: none;
+    display: inline-flex; align-items: center; justify-content: center;
+    background: var(--brand); color: #fff; border-radius: 10px;
+    font-size: 15px; font-weight: 800;
+  }
+  .card h3 { font-size: 16px; font-weight: 700; margin: 18px 0 10px; color: var(--ink); }
+  .card p { color: var(--ink-soft); font-size: 14.5px; }
+  .card p + p { margin-top: 8px; }
+  .card ul, .card ol { margin: 10px 24px 0 0; color: var(--ink-soft); font-size: 14.5px; }
+  .card li { margin: 5px 0; }
+  code {
+    font-family: "JetBrains Mono", Consolas, monospace;
+    background: #f1f5f9; border: 1px solid var(--border);
+    border-radius: 6px; padding: 2px 7px; font-size: 13px;
+    direction: ltr; unicode-bidi: embed; color: #334155;
+  }
+  pre {
+    background: #0f172a; color: #e2e8f0;
+    border-radius: 12px; padding: 16px 18px; margin: 12px 0;
+    overflow-x: auto; direction: ltr; text-align: left;
+    font-size: 13px; line-height: 1.7;
+  }
+  pre code { background: none; border: none; color: inherit; padding: 0; font-size: 13px; }
+
+  /* ── جدول‌ها ── */
+  .table-scroll { overflow-x: auto; border-radius: 12px; border: 1px solid var(--border); margin-top: 10px; }
+  table { width: 100%; border-collapse: collapse; font-size: 13.8px; min-width: 520px; }
+  thead th {
+    background: #f8fafc; color: #334155;
+    font-weight: 700; text-align: right;
+    padding: 12px 16px; border-bottom: 2px solid var(--brand-soft);
+    white-space: nowrap;
+  }
+  tbody td { padding: 11px 16px; border-bottom: 1px solid #f1f5f9; color: var(--ink-soft); vertical-align: top; }
+  tbody tr:last-child td { border-bottom: none; }
+  tbody tr:hover td { background: #fafbff; }
+  tbody td:first-child { font-weight: 600; color: var(--ink); white-space: nowrap; }
+
+  /* ── نشان‌ها ── */
+  .badge {
+    display: inline-flex; align-items: center; gap: 6px;
+    padding: 3px 12px; border-radius: 999px;
+    font-size: 12px; font-weight: 700; white-space: nowrap;
+  }
+  .ok   { background: var(--green-soft); color: var(--green); }
+  .bug  { background: var(--red-soft);  color: var(--red); }
+  .warn { background: var(--amber-soft); color: var(--amber); }
+  .info { background: var(--sky-soft);  color: var(--sky); }
+  .brand{ background: var(--brand-soft); color: var(--brand); }
+
+  /* ── بلوک هشدار ── */
+  .callout {
+    border-radius: 12px; padding: 14px 18px; margin-top: 12px;
+    font-size: 14px; display: flex; gap: 10px; align-items: flex-start;
+    border: 1px solid;
+  }
+  .callout.warn { background: var(--amber-soft); border-color: #fde68a; color: #92400e; }
+  .callout.info { background: var(--sky-soft); border-color: #bae6fd; color: #075985; }
+  .callout.bug  { background: var(--red-soft); border-color: #fecaca; color: #991b1b; }
+  .callout .ico { font-size: 17px; line-height: 1.4; }
+
+  /* ── فهرست فایل‌ها ── */
+  .filelist { list-style: none; margin: 0 !important; }
+  .filelist li {
+    display: flex; align-items: baseline; gap: 10px;
+    padding: 9px 0; border-bottom: 1px dashed var(--border);
+    font-size: 14px; color: var(--ink);
+  }
+  .filelist li:last-child { border-bottom: none; }
+  .filelist .f { font-family: Consolas, monospace; direction: ltr; unicode-bidi: embed; font-size: 13px; color: #334155; flex: none; }
+  .filelist .tag { flex: none; }
+
+  footer { text-align: center; color: #94a3b8; font-size: 12.5px; margin-top: 40px; }
+  @media (max-width: 640px) {
+    body { padding: 16px 10px 60px; }
+    .hero { padding: 28px 22px; }
+    .hero h1 { font-size: 22px; }
+    .card { padding: 20px; }
+  }
+</style>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+</head>
+<body>
+<div class="wrap">
+
+  <!-- ═══ هدر ═══ -->
+  <header class="hero">
+    <span class="kicker">📋 گزارش فنی — CRM املاک v1.1</span>
+    <h1>گزارش کامل تغییرات بک‌اند</h1>
+    <p>رفع خطای 500 در ثبت اطلاعات بخش‌های مختلف + فیکس باگ‌های امنیتی و بحرانی CSS — به همراه تست کامل تمام بخش‌های سیستم با یوزر موقت.</p>
+    <div class="stats">
+      <div class="stat"><b>۱۴</b><span>فایل تغییر داده شد</span></div>
+      <div class="stat"><b>۸</b><span>فیکس (۴ امنیتی)</span></div>
+      <div class="stat"><b>۳</b><span>دور تست API</span></div>
+      <div class="stat"><b>۲۰۰/۲۰۱</b><span>نتیجه همه تست‌ها</span></div>
+    </div>
+  </header>
+
+  <!-- ═══ خلاصه ═══ -->
+  <section class="card">
+    <h2><span class="num">📌</span> خلاصه</h2>
+    <p>پروژه <b>CRM املاک</b> (Next.js 16 + Prisma + احراز هویت HMAC سفارشی) به دلیل <b>دو مشکل ریشه‌ای</b>، در ثبت اطلاعات در بخش‌های مختلف خطای 500 می‌داد:</p>
+    <ol>
+      <li><b>فایل <code>.env</code> حذف شده بود</b> → بدون <code>DATABASE_URL</code> اتصال به دیتابیس قطع؛ بدون <code>ENCRYPTION_KEY</code> رمزنگاری تلفن/کد ملی (لید، مشتری، ملک) خطای 500؛ بدون <code>SESSION_SECRET</code> احراز هویت شکست می‌خورد.</li>
+      <li><b>یک migration شکست‌خورده</b> در دیتابیس (<code>20260803_phase2_indexes_softdelete_relations</code>) → دیتابیس با اسکیما همگام نبود و کد به ستون‌های <code>deletedAt</code> وابسته بود.</li>
+    </ol>
+    <p>علاوه بر رفع این دو، چند <b>باگ امنیتی و عملکردی</b> پیدا و فیکس شد؛ از جمله <span class="badge bug">🚨 بحرانی</span> خرابی کامپایل CSS در Turbopack که کل فرانت را 500 می‌کرد.</p>
+    <div class="callout ok">
+      <span class="ico">✅</span>
+      <span><b>نتیجه نهایی:</b> تمام بخش‌های اصلی، جانبی و فرعی CRM با یوزر تست موقت تست شدند — همگی بدون خطا (۲۰۰/۲۰۱). مشکل اولیه (ارور موقع ثبت اطلاعات) کاملاً حل شد.</span>
+    </div>
+  </section>
+
+  <!-- ═══ فایل‌های تغییر داده شده ═══ -->
+  <section class="card">
+    <h2><span class="num">۱</span> فایل‌های تغییر داده شده</h2>
+
+    <h3><span class="badge brand">۱.۱</span> .env و .env.example — ایجاد شد</h3>
+    <div class="table-scroll">
+      <table>
+        <thead><tr><th>مورد</th><th>توضیح</th></tr></thead>
+        <tbody>
+          <tr><td><code>DATABASE_URL</code></td><td>اتصال SQLite به <code>db/custom.db</code></td></tr>
+          <tr><td><code>SESSION_SECRET</code></td><td>۴۸ بایت base64url (حداقل ۳۲ کاراکتر الزامی)</td></tr>
+          <tr><td><code>ENCRYPTION_KEY</code></td><td>۳۲ بایت hex (۶۴ کاراکتر) — رمزنگاری AES-256-GCM فیلدهای حساس</td></tr>
+          <tr><td><code>ENCRYPTION_KEY_V2</code></td><td>کلید دوم برای چرخش کلید (key rotation)</td></tr>
+          <tr><td><code>LOG_LEVEL</code></td><td>سطح لاگ</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="callout warn">
+      <span class="ico">⚠️</span>
+      <span><b>نکته امنیتی:</b> <code>.env</code> قبلاً در git ترک شده بود و الان حاوی کلیدهای واقعی است. پیشنهاد: <code>git rm --cached .env</code> تا سرّی‌ها commit نشوند.</span>
+    </div>
+
+    <h3><span class="badge brand">۱.۲</span> docker-entrypoint.sh — بازیابی از git history</h3>
+    <p>فایل حذف شده بود ولی <code>Dockerfile</code> به آن وابسته است (<code>COPY --from=builder</code> و <code>ENTRYPOINT</code>). با <code>git show HEAD:docker-entrypoint.sh</code> بازیابی و <code>chmod +x</code> شد تا بیلد داکر دوباره کار کند.</p>
+
+    <h3><span class="badge bug">۱.۳</span> src/proxy.ts — رفع کش ۵ دقیقه‌ای API</h3>
+    <pre><code>// قبل
+response.headers.set('Cache-Control', 'private, max-age=30, stale-while-revalidate=300');
+// بعد
+response.headers.set('Cache-Control', 'no-store');</code></pre>
+    <p><b>مشکل:</b> مرورگر پاسخ‌های API را تا ۵ دقیقه کش می‌کرد → بعد از ویرایش لید/قرارداد، کاربر داده قدیمی می‌دید. برای CRM با داده لحظه‌ای، <code>no-store</code> صحیح است. <b>تأیید:</b> <code>cache-control: no-store</code> در هدر واقعی پاسخ.</p>
+
+    <h3><span class="badge bug">۱.۴</span> src/lib/audit.ts — ماسک PII در لاگ حسابرسی</h3>
+    <p>به مجموعه <code>SENSITIVE_KEYS</code> اضافه شد:</p>
+    <pre><code>phonePrimary, phoneSecondary, phoneFixed,
+nationalId, nationalIdHash,
+email, address</code></pre>
+    <p><b>مشکل:</b> تلفن و کد ملی به‌صورت plaintext در <code>auditLog</code> ذخیره می‌شد. حالا <code>[REDACTED]</code> می‌شود. <b>تأیید:</b> <code>"phonePrimary":"[REDACTED]"</code> در لاگ واقعی.</p>
+
+    <h3><span class="badge bug">۱.۵</span> نشت هش پسورد در پاسخ API — ۶ فایل، ۷ نقطه</h3>
+    <p><b>مشکل:</b> include های Prisma با <code>consultant: true</code> و <code>reviewer: true</code> کل رکورد <code>User</code> (شامل فیلد <code>password</code> — هش bcrypt) را به کلاینت برمی‌گرداندند.</p>
+    <div class="table-scroll">
+      <table>
+        <thead><tr><th>فایل</th><th>متد</th><th>تغییر</th></tr></thead>
+        <tbody>
+          <tr><td><code>src/app/api/contracts/route.ts</code></td><td>POST</td><td><code>consultant: true</code> → select محدود</td></tr>
+          <tr><td><code>src/app/api/contracts/[id]/route.ts</code></td><td>PUT</td><td><code>consultant: true</code> → select محدود</td></tr>
+          <tr><td><code>src/app/api/properties/route.ts</code></td><td>POST</td><td><code>consultant: true</code> → select محدود</td></tr>
+          <tr><td><code>src/app/api/properties/[id]/route.ts</code></td><td>GET + PUT</td><td><code>consultant: true</code> → select محدود</td></tr>
+          <tr><td><code>src/app/api/requirements/route.ts</code></td><td>POST</td><td><code>consultant</code> + <code>reviewer</code> → select محدود</td></tr>
+          <tr><td><code>src/app/api/requirements/[id]/route.ts</code></td><td>PUT</td><td><code>consultant</code> + <code>reviewer</code> → select محدود</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p style="margin-top:10px">الگوی جایگزین: <code>consultant: { select: { id: true, name: true, email: true } }</code></p>
+    <p><b>تأیید:</b> تست runtime — <code>NO PASSWORD LEAKED</code> در همه پاسخ‌ها. اسکن کامل کدبیس هم هیچ include نشت‌کننده دیگری پیدا نکرد و فرانت از فیلدهای حذف‌شده استفاده نمی‌کند.</p>
+
+    <h3><span class="badge bug">۱.۶</span> src/app/api/requirements/route.ts — رفع رمزنگاری‌مانده تلفن</h3>
+    <p>لیست و ساخت درخواست، تلفن مشتری را <b>هنوز رمزنگاری‌شده</b> برمی‌گرداندند (برخلاف بقیه بخش‌ها). با <code>decryptRelatedEntities</code> روی پاسخ GET و POST فیکس شد. <b>تأیید:</b> <code>"phonePrimary":"09127778899"</code> (decrypt شده) در پاسخ.</p>
+
+    <h3><span class="badge bug">۱.۷</span> src/app/api/attachments/route.ts — رفع مسیر آپلود هاردکد</h3>
+    <pre><code>// قبل (فقط روی سرور سندباکس اصلی وجود داشت)
+const UPLOADS_DIR = '/home/z/my-project/public/uploads';
+// بعد (پروژه‌محور)
+const UPLOADS_DIR = path.join(process.cwd(), 'public', 'uploads');</code></pre>
+    <p><b>تغییرات همراه (سخت‌سازی):</b></p>
+    <ul>
+      <li>محافظ path traversal دقیق‌تر: <code>startsWith(path.resolve(UPLOADS_DIR) + path.sep)</code> تا پوشه هم‌نام (<code>uploads_evil</code>) نتواند از چک عبور کند.</li>
+      <li>در DELETE مسیر حذف فایل با <code>path.join</code> (به‌جای الحاق رشته‌ای).</li>
+    </ul>
+    <p><b>تأیید:</b> آپلود PNG واقعی → 201؛ فایل در <code>public/uploads/</code> روی دیسک ذخیره شد؛ سرو از طریق HTTP → 200؛ حذف → 200 و فایل از دیسک پاک شد.</p>
+
+    <h3><span class="badge bug">۱.۸</span> باگ بحرانی: خرابی کامپایل CSS در Turbopack → --webpack</h3>
+    <div class="callout bug">
+      <span class="ico">🚨</span>
+      <span><b>جدی‌ترین مشکل:</b> ناگهان <b>کل فرانت و همه صفحات</b> (حتی API) 500 می‌دادند با خطای
+      <code>Parsing CSS source code failed — Unexpected token in attribute selector · src/app/globals.css:5876</code></span>
+    </div>
+    <p><b>بررسی دقیق نشان داد:</b></p>
+    <ul>
+      <li>فایل <code>globals.css</code> روی دیسک <b>سالم</b> است (۰ null byte، مطابق HEAD).</li>
+      <li>اجرای مستقل PostCSS+Tailwind (همان کانفیگ پروژه) خروجی <b>کاملاً معتبر</b> تولید می‌کند (۳۰۷KB، ۰ نویسه خراب).</li>
+      <li>مشکل از <b>Turbopack</b> (پیش‌فرض Next.js 16) است: هنگام تولید CSS برای کلاس‌های Tailwind v4.1 با واریانت arbitrary مثل <code>data-[state=open]:fade-in-0</code> و <code>data-[state=closed]:fade-out-0</code> (مورد استفاده در کامپوننت‌های shadcn/ui: dialog، popover، select و...) بایت‌های خراب (NUL/ETX) در سلیکتور تولیدی تزریق می‌کند.</li>
+      <li>خطا <b>قطعی</b> بود (ری‌استارت با کش تمیز هم تکرار شد).</li>
+    </ul>
+    <p><b>فیکس:</b></p>
+    <div class="table-scroll">
+      <table>
+        <thead><tr><th>فایل</th><th>تغییر</th></tr></thead>
+        <tbody>
+          <tr><td><code>package.json</code></td><td>اسکریپت <code>dev</code> → <code>next dev -p 3000 --webpack</code></td></tr>
+          <tr><td><code>package.json</code></td><td>اسکریپت <code>build</code> → <code>next build --webpack ...</code></td></tr>
+          <tr><td><code>next.config.ts</code></td><td>کامنت توضیحی «چرا webpack — به Turbopack برنگرد»</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p style="margin-top:10px"><b>تأیید:</b> ری‌استارت dev server با <code>--webpack</code> → صفحه اصلی 200 با تایتل واقعی «CRM هوشمند مدیریت املاک»، healthz 200، API ها 200. اسکریپت <code>build</code> هم به webpack تغییر کرد چون همان باگ را در build هم داشت.</p>
+    <div class="callout info">
+      <span class="ico">ℹ️</span>
+      <span><b>نکته:</b> این یک فیکس در سطح ابزار build است، نه کد اپ. اگر خواستی بعداً به Turbopack برگردی، اول باید ارتقا/فیکس آن باگ CSS در نسخه‌های جدیدتر Next بررسی شود.</span>
+    </div>
+  </section>
+
+  <!-- ═══ عملیات غیرفایلی ═══ -->
+  <section class="card">
+    <h2><span class="num">۲</span> عملیات غیرفایلی</h2>
+    <div class="table-scroll">
+      <table>
+        <thead><tr><th>عملیات</th><th>جزئیات</th></tr></thead>
+        <tbody>
+          <tr><td><code>npm install</code></td><td>نصب دپندنس‌ها (چون <code>bun</code> نصب نبود)</td></tr>
+          <tr><td><code>npx prisma generate</code></td><td>ساخت Prisma Client</td></tr>
+          <tr><td><code>npx prisma migrate resolve --applied</code></td><td>رفع migration شکست‌خورده — دیتابیس از قبل با اسکیما همگام بود (همه index ها و <code>deletedAt</code> موجود بودند)، فقط رکورد migration درست نبود</td></tr>
+          <tr><td>ری‌استارت dev server با <code>--webpack</code></td><td>پس از فیکس باگ Turbopack</td></tr>
+          <tr><td>تست و پاک‌سازی</td><td>همه تست‌ها با یوزر موقت انجام و داده‌ها پس از آن <b>کاملاً پاک شد</b> (۰ یوزر تست باقی‌مانده)</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- ═══ تست‌ها ═══ -->
+  <section class="card">
+    <h2><span class="num">۳</span> تست‌های انجام شده — همه ۲۰۰/۲۰۱</h2>
+
+    <h3><span class="badge brand">دور ۱</span> بخش‌های اصلی</h3>
+    <div class="table-scroll">
+      <table>
+        <thead><tr><th>بخش</th><th>عملیات</th><th>نتیجه</th></tr></thead>
+        <tbody>
+          <tr><td>Healthz</td><td><code>GET /healthz</code></td><td><span class="badge ok">✅ 200</span> کلیدها set، DB متصل</td></tr>
+          <tr><td>احراز هویت</td><td>لاگین</td><td><span class="badge ok">✅ 200</span></td></tr>
+          <tr><td>لید</td><td>ساخت + لیست + جستجو</td><td><span class="badge ok">✅ 201 / 200</span></td></tr>
+          <tr><td>مشتری</td><td>ساخت (رمزنگاری تلفن)</td><td><span class="badge ok">✅ 201</span></td></tr>
+          <tr><td>منطقه/محله</td><td>ساخت</td><td><span class="badge ok">✅ 201</span></td></tr>
+          <tr><td>ملک</td><td>اجاره‌ای + فروشی + جزئیات</td><td><span class="badge ok">✅ 201 / 200</span></td></tr>
+          <tr><td>قرارداد</td><td>ساخت + لیست + جزئیات</td><td><span class="badge ok">✅ 201 / 200</span></td></tr>
+          <tr><td>درخواست</td><td>ساخت + لیست (تلفن decrypt)</td><td><span class="badge ok">✅ 201 / 200</span></td></tr>
+          <tr><td>معامله</td><td>ساخت + تغییر مرحله (پیپلاین) + history</td><td><span class="badge ok">✅ 201 / 200</span></td></tr>
+          <tr><td>وظیفه</td><td>ساخت + لیست + امروز + عقب‌افتاده</td><td><span class="badge ok">✅ 201 / 200</span></td></tr>
+          <tr><td>داشبورد</td><td>همه آمار + لیست‌ها</td><td><span class="badge ok">✅ 200</span></td></tr>
+          <tr><td>نشت پسورد</td><td>بررسی همه پاسخ‌ها</td><td><span class="badge ok">✅ هیچ نشتی</span></td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3><span class="badge brand">دور ۲</span> واردات/خروجی اکسل، اعلان‌ها، اتوماسیون — بدون باگ</h3>
+    <div class="table-scroll">
+      <table>
+        <thead><tr><th>بخش</th><th>عملیات</th><th>نتیجه</th></tr></thead>
+        <tbody>
+          <tr><td>واردات مشتری (CSV فارسی)</td><td>preview + import واقعی</td><td><span class="badge ok">✅</span> preview ۲ ردیف — import ۲ ساخته، ۰ خطا</td></tr>
+          <tr><td>واردات لید (CSV فارسی)</td><td>preview + import واقعی</td><td><span class="badge ok">✅</span> ۲ ساخته، ۰ خطا</td></tr>
+          <tr><td>جستجوی داده‌های واردشده</td><td><code>customers?search=</code> و <code>leads?search=</code></td><td><span class="badge ok">✅</span> total: 2 + تلفن decrypt شده</td></tr>
+          <tr><td>خروجی اکسل</td><td>customers / properties / contracts / deadlines / requirements</td><td><span class="badge ok">✅</span> فایل xlsx معتبر (۷–۲۰KB)</td></tr>
+          <tr><td>خروجی با ماژول نامعتبر</td><td>—</td><td><span class="badge warn">✅ 400</span> با پیام واضح</td></tr>
+          <tr><td>اعلان‌ها</td><td>ساخت → لیست → خواندن → حذف</td><td><span class="badge ok">✅</span> توالی کامل 200</td></tr>
+          <tr><td>اتوماسیون</td><td>ساخت قانون (تریگر+اکشن) → غیرفعال‌سازی → حذف</td><td><span class="badge ok">✅ 201 / 200 / 200</span></td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3><span class="badge brand">دور ۳</span> بخش‌های فرعی (attachments، contact-logs، followups، backups)</h3>
+    <div class="table-scroll">
+      <table>
+        <thead><tr><th>بخش</th><th>عملیات</th><th>نتیجه</th></tr></thead>
+        <tbody>
+          <tr><td>پیگیری</td><td>ساخت → لیست → تکمیل (PUT)</td><td><span class="badge ok">✅ 201 / 200 / 200</span></td></tr>
+          <tr><td>لاگ تماس</td><td>ساخت → لیست → حذف</td><td><span class="badge ok">✅ 201 / 200 / 200</span></td></tr>
+          <tr><td>ضمیمه</td><td>آپلود PNG واقعی → لیست → سرو فایل → حذف (+ پاک‌شدن از دیسک)</td><td><span class="badge ok">✅ 201 / 200 / 200 / 200</span></td></tr>
+          <tr><td>بکاپ</td><td>لیست → ساخت → حذف (filename در body)</td><td><span class="badge ok">✅ 200 / 201 / 200</span></td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3><span class="badge brand">تایید نهایی</span></h3>
+    <div class="table-scroll">
+      <table>
+        <thead><tr><th>بررسی</th><th>نتیجه</th></tr></thead>
+        <tbody>
+          <tr><td><code>tsc --noEmit</code></td><td><span class="badge ok">✅ بدون خطا</span></td></tr>
+          <tr><td>lint فایل‌های تغییرکرده</td><td><span class="badge ok">✅ بدون خطا</span></td></tr>
+          <tr><td><code>GET /healthz</code> + صفحه اصلی <code>/</code></td><td><span class="badge ok">✅ 200 / 200</span> (تایتل واقعی)</td></tr>
+          <tr><td>پاک‌سازی</td><td><span class="badge ok">✅ ۰ یوزر تست، ۰ ضمیمه تست، فایل بکاپ تستی حذف شد</span></td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- ═══ مواردی که باگ نبود ═══ -->
+  <section class="card">
+    <h2><span class="num">۴</span> مواردی که «باگ» نبودند (اشتباه تست، نه اپ)</h2>
+    <div class="table-scroll">
+      <table>
+        <thead><tr><th>مشاهده</th><th>تحلیل</th></tr></thead>
+        <tbody>
+          <tr>
+            <td>403 روی DELETE ها</td>
+            <td>محافظت <b>CSRF</b> درست کار می‌کند — درخواست بدون هدر <code>Origin</code> (مرورگر واقعی همیشه می‌فرستد). با هدر درست: 200</td>
+          </tr>
+          <tr>
+            <td>400 آپلود فایل</td>
+            <td>اعتبارسنجی نوع فایل — curl تایپ را درست نمی‌فرستاد؛ با فرم واقعی (Blob <code>image/png</code>): 201</td>
+          </tr>
+          <tr>
+            <td>500 حذف بکاپ</td>
+            <td>روتر <code>filename</code> را از <b>body</b> می‌خواند نه query param — با body: 200</td>
+          </tr>
+          <tr>
+            <td>400 تغییر مرحله مستقیم معامله (NEGOTIATION→WON)</td>
+            <td><b>قانون عمدی کسب‌وکار</b> — پلن فروش: NEGOTIATION فقط → CLOSING/PROPOSAL/LOST. نه باگ</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- ═══ نکات مهم ═══ -->
+  <section class="card">
+    <h2><span class="num">۵</span> نکات مهم</h2>
+    <ol>
+      <li><b>پسورد ادمین عوض نشده</b> — پسورد <code>admin@crm.ir</code> در دیتابیس با <code>admin123</code> (seed) فرق دارد؛ کاربر با پسورد خودش لاگین می‌کند.</li>
+      <li><b><code>.env</code> در git ترک شده</b> — پیشنهاد خروج از tracking برای جلوگیری از commit کلیدهای واقعی.</li>
+      <li><b>migration در production</b> — اگر DB تولیدی هم با <code>db push</code> ساخته شده باشد، <code>prisma migrate deploy</code> همان خطای «index موجود» را می‌دهد؛ راه‌حل: <code>prisma migrate resolve --applied</code> در آن محیط هم.</li>
+      <li><b>dev/build با webpack</b> — Turbopack (پیش‌فرض Next 16) روی این ماشین CSS را خراب می‌کند؛ اسکریپت‌های <code>dev</code> و <code>build</code> به <code>--webpack</code> تغییر کردند و در <code>next.config.ts</code> توضیح داده شد که به Turbopack برنگردد. قبل از دیپلوی بعدی یک بار <code>npm run build</code> کامل اجرا شود.</li>
+      <li><b>تغییرات از قبل موجود:</b> بسیاری از فایل‌های <code>src/</code> و فایل‌های حذف‌شده (مستندات، <code>.zscripts</code>، <code>download/</code>) از قبل در working tree dirty بودند — <b>به آن‌ها دست نزدم</b>.</li>
+    </ol>
+  </section>
+
+  <!-- ═══ فهرست نهایی ═══ -->
+  <section class="card">
+    <h2><span class="num">۶</span> فهرست نهایی فایل‌های تغییر داده شده توسط این جلسه</h2>
+    <ul class="filelist">
+      <li><code class="f">.env</code><span class="tag badge info">ایجاد</span></li>
+      <li><code class="f">.env.example</code><span class="tag badge info">ایجاد</span></li>
+      <li><code class="f">docker-entrypoint.sh</code><span class="tag badge info">بازیابی</span></li>
+      <li><code class="f">src/proxy.ts</code><span class="tag badge bug">کش → no-store</span></li>
+      <li><code class="f">src/lib/audit.ts</code><span class="tag badge bug">ماسک PII</span></li>
+      <li><code class="f">src/app/api/contracts/route.ts</code><span class="tag badge bug">نشت پسورد</span></li>
+      <li><code class="f">src/app/api/contracts/[id]/route.ts</code><span class="tag badge bug">نشت پسورد</span></li>
+      <li><code class="f">src/app/api/properties/route.ts</code><span class="tag badge bug">نشت پسورد</span></li>
+      <li><code class="f">src/app/api/properties/[id]/route.ts</code><span class="tag badge bug">نشت پسورد — GET + PUT</span></li>
+      <li><code class="f">src/app/api/requirements/route.ts</code><span class="tag badge bug">نشت پسورد + decrypt تلفن</span></li>
+      <li><code class="f">src/app/api/requirements/[id]/route.ts</code><span class="tag badge bug">نشت پسورد</span></li>
+      <li><code class="f">src/app/api/attachments/route.ts</code><span class="tag badge bug">مسیر هاردکد آپلود → پروژه‌محور + سخت‌سازی</span></li>
+      <li><code class="f">package.json</code><span class="tag badge bug">dev/build → --webpack — رفع باگ Turbopack</span></li>
+      <li><code class="f">next.config.ts</code><span class="tag badge info">کامنت توضیحی webpack</span></li>
+      <li><code class="f">docs/CHANGES_REPORT_2026-08-07.md</code><span class="tag badge info">این گزارش</span></li>
+    </ul>
+  </section>
+
+  <footer>گزارش فنی — CRM املاک v1.1 · ۲۰۲۶/۰۸/۰۷ · ساخته‌شده به همراه نسخه Markdown (CHANGES_REPORT_2026-08-07.md)</footer>
+</div>
+</body>
+</html>

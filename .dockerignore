@@ -1,0 +1,74 @@
+# ──────────────────────────────────────────────────────────────
+# CRM v1.1 — Docker Ignore
+# ──────────────────────────────────────────────────────────────
+
+# Dependencies
+node_modules
+npm-debug.log*
+
+# Build output
+.next
+out
+
+# Environment files
+.env
+.env.local
+.env.development.local
+.env.test.local
+.env.production.local
+
+# Database
+db/*.db
+db/*.db-shm
+db/*.db-wal
+
+# Backups
+backups/
+
+# Uploads
+public/uploads/
+
+# Tests
+tests/
+coverage/
+playwright-report/
+test-results/
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Logs
+*.log
+server.log
+dev.log
+
+# Docker
+docker-compose*.yml
+Dockerfile
+
+# Scripts (not needed in image)
+scripts/
+
+# Documentation
+README.md
+CHANGELOG.md
+PROJECT_STATUS.md
+docs/
+
+# Skills
+skills/
+
+# Tool results
+tool-results/
+
+# Misc
+download/
+worklog.md
+bun.lock

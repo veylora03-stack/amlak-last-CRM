@@ -1,0 +1,17 @@
+# ──────────────────────────────────────────────────────────────
+# CRM v1.1 — Caddy Log Rotation Configuration
+# Place at /etc/logrotate.d/caddy on the VPS
+# ──────────────────────────────────────────────────────────────
+/var/log/caddy/*.log {
+    daily
+    missingok
+    rotate 14
+    compress
+    delaycompress
+    notifempty
+    create 0644 root root
+    sharedscripts
+    postrotate
+        docker kill --signal=USR1 crm-caddy 2>/dev/null || true
+    endscript
+}

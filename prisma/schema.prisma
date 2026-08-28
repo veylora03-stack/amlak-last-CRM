@@ -1,0 +1,1536 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+// ==================== ENUMS ====================
+
+enum UserRole {
+  ADMIN
+  MANAGER
+  CONSULTANT
+  VIEWER
+}
+
+enum CustomerSource {
+  DIVAR
+  IN_PERSON
+  PREVIOUS_CUSTOMER
+  DIRECT_CALL
+  CUSTOMER_REFERRAL
+  COLLEAGUE_REFERRAL
+  SOCIAL_MEDIA
+  WEBSITE
+  OTHER
+}
+
+enum CustomerRoleType {
+  LANDLORD
+  TENANT
+  SELLER
+  BUYER
+  BUY_REQUESTER
+  RENT_REQUESTER
+  OWNER
+  REFERRER
+}
+
+enum PropertyType {
+  APARTMENT
+  VILLA
+  YARD_HOUSE
+  SHOP
+  COMMERCIAL
+  OFFICE
+  LAND
+  GARDEN
+  OLD_HOUSE
+  OTHER
+  // ── Residential Sub-types ──
+  STUDIO
+  DUPLEX
+  PENTHOUSE
+  SUITE
+  LOFT
+  MANSION
+  COTTAGE
+  BUNGALOW
+  TOWNHOUSE
+  CONDOMINIUM
+  PENTHOUSE_APARTMENT
+  GARDEN_APARTMENT
+  BASEMENT_APARTMENT
+  ROOFTOP_APARTMENT
+  TERRACED_HOUSE
+  HALF_FLOOR
+  FULL_FLOOR
+  // ── Commercial Sub-types ──
+  STOREFRONT
+  SHOWROOM
+  WAREHOUSE
+  FACTORY
+  WORKSHOP
+  BOUTIQUE
+  KIOSK
+  MALL_SHOP
+  MARKET_STALL
+  INDUSTRIAL_UNIT
+  COLD_STORAGE
+  MINI_WAREHOUSE
+  LOGISTICS_CENTER
+  // ── Office Sub-types ──
+  COWORKING
+  EXECUTIVE_SUITE
+  MEDICAL_OFFICE
+  CLINIC
+  DENTAL_OFFICE
+  CONSULTING_ROOM
+  // ── Land Sub-types ──
+  AGRICULTURAL_LAND
+  RESIDENTIAL_LAND
+  COMMERCIAL_LAND
+  INDUSTRIAL_LAND
+  VACANT_LOT
+  ORCHARD
+  VINEYARD
+  FARM
+  RANCH
+  // ── Garden/Recreation ──
+  RECREATIONAL
+  RESORT
+  HOTEL
+  MOTEL
+  GUESTHOUSE
+  // ── Special Purpose ──
+  EDUCATIONAL
+  RELIGIOUS
+  HEALTHCARE
+  GOVERNMENT
+  PARKING_LOT
+  PARKING_GARAGE
+  SWIMMING_POOL
+  SPORTS_COMPLEX
+  CINEMA
+  THEATER
+  RESTAURANT
+  CAFE
+  BAKERY
+  GYM
+  BEAUTY_SALON
+  BARBERSHOP
+  PHARMACY
+  LABORATORY
+  DATA_CENTER
+  GREENHOUSE
+  POULTRY_FARM
+  DAIRY_FARM
+  STABLE
+  KENNEL
+  NURSERY
+  KINDERGARTEN
+  // ── Mixed Use ──
+  MIXED_USE_RESIDENTIAL_COMMERCIAL
+  MIXED_USE_OFFICE_COMMERCIAL
+  MIXED_USE_HOTEL_COMMERCIAL
+  // ── More Residential ──
+  SERVICED_APARTMENT
+  ASSISTED_LIVING
+  NURSING_HOME
+  DORMITORY
+  HOSTEL
+  STUDENT_HOUSING
+  MILITARY_HOUSING
+  STAFF_HOUSING
+  LABOR_CAMP
+  // ── More Commercial ──
+  SUPERMARKET
+  HYPERMARKET
+  CONVENIENCE_STORE
+  AUTO_DEALER
+  GAS_STATION
+  CAR_WASH
+  SERVICE_STATION
+  LAUNDROMAT
+  DRY_CLEANER
+  PRINTING_SHOP
+  PHOTO_STUDIO
+  TAILOR_SHOP
+  JEWELRY_SHOP
+  ELECTRONICS_SHOP
+  FURNITURE_SHOP
+  CARPET_SHOP
+  HARDWARE_STORE
+  BUILDING_MATERIALS
+  WHOLESALE
+  DISTRIBUTION_CENTER
+  // ── More Industrial ──
+  STEEL_MILL
+  CEMENT_PLANT
+  FOOD_PROCESSING
+  TEXTILE_FACTORY
+  CARPET_FACTORY
+  CERAMIC_FACTORY
+  GLASS_FACTORY
+  WOODWORKING
+  METALWORKING
+  PLASTIC_FACTORY
+  CHEMICAL_PLANT
+  PHARMACEUTICAL_FACTORY
+  PAINT_FACTORY
+  // ── Agricultural ──
+  RICE_FIELD
+  WHEAT_FIELD
+  COTTON_FIELD
+  SUGARCANE_FIELD
+  TEA_GARDEN
+  SAFFRON_FARM
+  PISTACHIO_ORCHARD
+  WALNUT_ORCHARD
+  ALMOND_ORCHARD
+  DATE_ORCHARD
+  CITRUS_ORCHARD
+  APPLE_ORCHARD
+  GRAPE_ORCHARD
+  OLIVE_ORCHARD
+  POMEGRANATE_ORCHARD
+  FIG_ORCHARD
+  CHERRY_ORCHARD
+  PEACH_ORCHARD
+  APRICOT_ORCHARD
+  // ── Special Real Estate ──
+  TIMESHARE
+  VACATION_HOME
+  BEACH_HOUSE
+  MOUNTAIN_CABIN
+  LAKE_HOUSE
+  ISLAND_PROPERTY
+  HERITAGE_BUILDING
+  HISTORIC_PROPERTY
+  MONUMENT
+  RUINS
+  // ── Underground ──
+  BASEMENT
+  CELLAR
+  UNDERGROUND_STORAGE
+  TUNNEL
+  // ── Construction ──
+  UNDER_CONSTRUCTION
+  PRE_SALE
+  OFF_PLAN
+  READY_TO_USE
+  RENOVATED
+  NEEDS_RENOVATION
+  DEMOLITION_CANDIDATE
+  // ── Infrastructure ──
+  TRANSIT_STATION
+  TELECOM_TOWER
+  POWER_SUBSTATION
+  WATER_TREATMENT
+  WASTE_MANAGEMENT
+  SOLAR_FARM
+  WIND_FARM
+  // ── More ──
+  EVENT_VENUE
+  CONFERENCE_CENTER
+  EXHIBITION_HALL
+  CONVENTION_CENTER
+  BANQUET_HALL
+  WEDDING_HALL
+  NIGHTCLUB
+  LOUNGE
+  CLUB
+  SPORTS_CLUB
+  FITNESS_CENTER
+  YOGA_STUDIO
+  MARTIAL_ARTS_STUDIO
+  DANCE_STUDIO
+  MUSIC_STUDIO
+  RECORDING_STUDIO
+  ART_STUDIO
+  GALLERY
+  MUSEUM
+  LIBRARY
+  ARCHIVE
+  RESEARCH_CENTER
+  INNOVATION_HUB
+  ACCELERATOR
+  INCUBATOR
+  TECH_PARK
+  BUSINESS_PARK
+  INDUSTRIAL_PARK
+  FREE_ZONE
+  SPECIAL_ECONOMIC_ZONE
+  CO_WORKING_SPACE
+  VIRTUAL_OFFICE
+  EXECUTIVE_CENTER
+  BUSINESS_CENTER
+  TRADE_CENTER
+  FINANCIAL_CENTER
+  BANK_BRANCH
+  INSURANCE_OFFICE
+  REAL_ESTATE_OFFICE
+  TRAVEL_AGENCY
+  EMPLOYMENT_AGENCY
+  NOTARY_OFFICE
+  LAW_FIRM
+  ACCOUNTING_FIRM
+  CONSULTING_FIRM
+  ADVERTISING_AGENCY
+  DESIGN_STUDIO
+  IT_COMPANY
+  SOFTWARE_COMPANY
+  STARTUP_OFFICE
+  // ── More Residential Types ──
+  ATTIC_APARTMENT
+  GARDEN_LEVEL
+  SPLIT_LEVEL
+  BI_LEVEL
+  TRIPLEX
+  QUADPLEX
+  MICRO_APARTMENT
+  CO_LIVING
+  CO_HOUSING
+  INTENTIONAL_COMMUNITY
+  ECO_VILLAGE
+  TINY_HOUSE
+  CONTAINER_HOME
+  MODULAR_HOME
+  PREFAB_HOME
+  MOBILE_HOME
+  HOUSEBOAT
+  YURT
+  CABIN
+  CHALET
+  LODGE
+  HUT
+  SHELTER
+}
+
+enum PropertyDirection {
+  NORTH
+  SOUTH
+  EAST
+  WEST
+  NORTH_SOUTH
+  MULTI_DIRECTION
+  CORNER
+  OTHER
+}
+
+enum OccupancyStatus {
+  EMPTY
+  OWNER_OCCUPIED
+  TENANT_OCCUPIED
+  BEING_EVACUATED
+  UNKNOWN
+}
+
+enum RentalTransferType {
+  FULL_MORTGAGE
+  MORTGAGE_AND_RENT
+}
+
+enum PaymentMethod {
+  CASH
+  BANK_TRANSFER
+  CARD
+  CHECK
+  BANK_DRAFT
+  OTHER
+}
+
+enum RentalFileStatus {
+  AVAILABLE
+  UNDER_REVIEW
+  RESERVED
+  NEGOTIATING
+  RENTED_BY_US
+  RENTED_BY_OTHERS
+  OWNER_WITHDRAWN
+  AD_EXPIRED
+  INACTIVE
+  ARCHIVED
+}
+
+enum SaleFileStatus {
+  AVAILABLE
+  UNDER_REVIEW
+  RESERVED
+  NEGOTIATING
+  SOLD_BY_US
+  SOLD_BY_OTHERS
+  OWNER_WITHDRAWN
+  INACTIVE
+  ARCHIVED
+}
+
+enum DeedType {
+  SINGLE_PAGE_UNIQUE
+  SINGLE_PAGE_NO_UNIQUE
+  BOOKLET
+  SALE_CONTRACT
+  POWER_OF_ATTORNEY
+  PROMISSORY
+  SIX_DANG
+  JOINT
+  OTHER
+}
+
+enum RequirementType {
+  BUY
+  RENT
+}
+
+enum RequirementStatus {
+  NEW
+  UNREVIEWED
+  UNDER_REVIEW
+  MATCH_FOUND
+  NO_MATCH
+  OPTION_PROPOSED
+  CUSTOMER_CONTACTED
+  VISIT_ARRANGED
+  AWAITING_DECISION
+  DEAL_DONE
+  CANCELLED
+  DEADLINE_EXPIRED
+  ARCHIVED
+}
+
+enum ContactType {
+  INBOUND_CALL
+  OUTBOUND_CALL
+  SMS
+  IN_PERSON
+  MESSENGER
+  OTHER
+}
+
+enum ContractStatus {
+  ACTIVE
+  NEAR_END
+  EXPIRED
+  EXTENDED
+  NOT_EXTENDED
+  DEFINITE_EVACUATION
+  TERMINATED
+  ARCHIVED
+}
+
+enum RenewalResult {
+  WILL_RENEW
+  WILL_NOT_RENEW
+  TENANT_EVACUATING
+  OWNER_SELLING
+  NEW_PRICE_PROPOSED
+  AWAITING_DECISION
+  NO_RESPONSE
+  NEEDS_FOLLOWUP
+}
+
+enum NotificationType {
+  CONTRACT_NEAR_END
+  REQUEST_NEAR_DEADLINE
+  REQUEST_EXPIRED
+  FOLLOWUP_TODAY
+  FOLLOWUP_OVERDUE
+  DIVAR_UNCONTACTED
+  PROPERTY_MATCHED
+  STATUS_CHANGED
+  CONTRACT_NOT_EXTENDED
+}
+
+// ==================== v1.1 ENUMS ====================
+
+enum LeadStatus {
+  NEW
+  CONTACTED
+  QUALIFIED
+  VISIT_SCHEDULED
+  NEGOTIATION
+  WON
+  LOST
+  ARCHIVED
+}
+
+enum LeadSource {
+  WEBSITE
+  REFERRAL
+  DIVAR
+  SOCIAL_MEDIA
+  DIRECT_CALL
+  IN_PERSON
+  COLD_CALL
+  EMAIL
+  ADVERTISEMENT
+  OTHER
+}
+
+enum DealStage {
+  QUALIFICATION
+  PROPOSAL
+  NEGOTIATION
+  CLOSING
+  WON
+  LOST
+}
+
+enum ActivityType {
+  CALL
+  SMS
+  EMAIL
+  VISIT
+  MEETING
+  NOTE
+  FOLLOWUP
+  TASK_COMPLETED
+  DEAL_UPDATED
+  LEAD_UPDATED
+  OTHER
+}
+
+enum TaskStatus {
+  TODO
+  IN_PROGRESS
+  DONE
+  CANCELLED
+}
+
+enum TaskPriority {
+  LOW
+  MEDIUM
+  HIGH
+  URGENT
+}
+
+enum AutomationTriggerType {
+  LEAD_CREATED
+  LEAD_STATUS_CHANGED
+  DEAL_STAGE_CHANGED
+  TASK_OVERDUE
+  ACTIVITY_CREATED
+  SCHEDULED
+}
+
+enum AutomationActionType {
+  UPDATE_LEAD_STATUS
+  CREATE_TASK
+  SEND_NOTIFICATION
+  ASSIGN_LEAD
+  ADD_TAG
+  UPDATE_DEAL_STAGE
+}
+
+// ==================== MODELS ====================
+
+model User {
+  id                String   @id @default(cuid())
+  email             String   @unique
+  password          String
+  name              String
+  role              UserRole @default(CONSULTANT)
+  isActive          Boolean  @default(true)
+  mustChangePassword Boolean @default(true)  // Phase 11: Force password change on first login
+  createdAt         DateTime @default(now())
+  updatedAt         DateTime @updatedAt
+  deletedAt         DateTime?
+
+  customers     Customer[]      @relation("UserCustomers")
+  properties    Property[]      @relation("UserPropertyConsultant")
+  createdProperties Property[]  @relation("UserPropertyCreator")
+  contactLogs   ContactLog[]    @relation("UserContactLogs")
+  followUps     FollowUp[]      @relation("UserFollowUps")
+  contracts     RentalContract[] @relation("UserContractConsultant")
+  createdContracts RentalContract[] @relation("UserContractCreator")
+  requirements  CustomerRequirement[] @relation("UserReqConsultant")
+  reviewedRequirements CustomerRequirement[] @relation("UserReqReviewer")
+  auditLogs     AuditLog[]      @relation("UserAuditLogs")
+  notifications Notification[]
+  savedFilters  SavedFilter[]
+
+  // ── v1.1 relations ──
+  leads         Lead[]
+  deals         Deal[]
+  activities    Activity[]
+  tasks         Task[]          @relation("TaskAssignee")
+  createdTasks  Task[]          @relation("TaskCreator")
+  divarInfos    DivarCustomerInfo[]  @relation("DivarConsultant")
+  internalInfos InternalCustomerInfo[] @relation("InternalConsultant")
+  statusHistories    PropertyStatusHistory[] @relation("StatusChangedBy")
+  dealStageHistories DealStageHistory[]     @relation("DealStageChangedBy")
+
+  // ── B5 FIX: Removed @@index([email]) — already covered by @unique ──
+  @@index([role])
+  @@index([deletedAt])
+  @@index([isActive])
+}
+
+model Region {
+  id          String   @id @default(cuid())
+  city        String   @default("اصفهان")
+  name        String
+  isActive    Boolean  @default(true)
+  sortOrder   Int      @default(0)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+  deletedAt   DateTime?  // B4 FIX: Soft-delete support for consistency
+
+  neighborhoods Neighborhood[]
+  properties    Property[]
+  requirements  RequirementRegion[]
+  customers     Customer[]
+  leads         Lead[]
+
+  @@unique([city, name])
+  @@index([isActive])
+  @@index([deletedAt])
+}
+
+model Neighborhood {
+  id          String   @id @default(cuid())
+  regionId    String
+  name        String
+  subNeighborhood String?
+  isActive    Boolean  @default(true)
+  sortOrder   Int      @default(0)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+  deletedAt   DateTime?  // B4 FIX: Soft-delete support for consistency
+
+  region      Region   @relation(fields: [regionId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+  properties  Property[]
+  requirements RequirementNeighborhood[]
+
+  @@unique([regionId, name])
+  @@index([isActive])
+  @@index([deletedAt])
+}
+
+model Customer {
+  id              String   @id @default(cuid())
+  code            String   @unique
+  firstName       String
+  lastName        String
+  fullName        String
+  phonePrimary    String
+  phoneSecondary  String?
+  phoneFixed      String?
+  phoneHash       String?   // SHA-256 of normalized raw phone (for lookup before decryption)
+  nationalId      String?
+  nationalIdHash  String?   // SHA-256 of raw nationalId (for lookup before decryption)
+  address         String?
+  regionId        String?
+  birthDate       DateTime?
+  gender          String?
+  description     String?
+  isActive        Boolean  @default(true)
+  importance      Int      @default(0)
+  cooperationStatus String?
+  lastContactDate DateTime?
+  nextFollowUpDate DateTime?
+  deletedAt       DateTime?
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+  createdById     String?
+
+  createdBy       User?    @relation("UserCustomers", fields: [createdById], references: [id], onDelete: SetNull, onUpdate: Cascade)
+  region          Region?  @relation(fields: [regionId], references: [id], onDelete: SetNull, onUpdate: Cascade)
+  roles           CustomerRole[]
+  tags            CustomerTag[]
+  source          CustomerSourceRecord?
+  divarInfo       DivarCustomerInfo?
+  internalInfo    InternalCustomerInfo?
+  contactLogs     ContactLog[]
+  followUps       FollowUp[]
+  requirements    CustomerRequirement[]
+  landlordContracts RentalContract[] @relation("LandlordContracts")
+  tenantContracts   RentalContract[]  @relation("TenantContracts")
+  landlordProperties Property[]       @relation("PropertyLandlord")
+  attachments     Attachment[]
+
+  // ── v1.1 relations ──
+  leads           Lead[]
+  deals           Deal[]
+  activities      Activity[]
+  tasks           Task[]
+
+  // ── B2 FIX: Removed @@index([phonePrimary]) — encrypted field, useless for search ──
+  // ── B1 FIX: Added @@index([createdById]) for FK join performance ──
+  // ── Phase8 FIX: Removed @@index([code]) — already covered by @unique ──
+  @@index([regionId])
+  @@index([fullName])
+  @@index([cooperationStatus])
+  @@index([deletedAt])
+  @@index([isActive])
+  @@index([phoneHash])
+  @@index([nationalIdHash])
+  @@index([createdById])
+}
+
+model CustomerRole {
+  id         String           @id @default(cuid())
+  customerId String
+  role       CustomerRoleType
+  createdAt  DateTime         @default(now())
+  updatedAt  DateTime         @default(now()) @updatedAt
+
+  customer   Customer         @relation(fields: [customerId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+
+  @@unique([customerId, role])
+}
+
+model CustomerTag {
+  id         String   @id @default(cuid())
+  customerId String
+  tag        String
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @default(now()) @updatedAt
+
+  customer   Customer @relation(fields: [customerId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+
+  @@unique([customerId, tag])
+}
+
+model CustomerSourceRecord {
+  id         String         @id @default(cuid())
+  customerId String         @unique
+  source     CustomerSource @default(DIRECT_CALL)
+  createdAt  DateTime       @default(now())
+  updatedAt  DateTime       @default(now()) @updatedAt
+
+  customer   Customer       @relation(fields: [customerId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+}
+
+model DivarCustomerInfo {
+  id                    String   @id @default(cuid())
+  customerId            String   @unique
+  divarAdCode           String?
+  divarAdLink           String?
+  divarAdTitle          String?
+  divarViewDate         DateTime?
+  entryDate             DateTime?
+  contacted             Boolean  @default(false)
+  smsSent               Boolean  @default(false)
+  firstContactMethod    String?   // تماس تلفنی / پیامک / هر دو / هنوز ارتباط برقرار نشده
+  cooperationOffered    Boolean  @default(false)
+  cooperationResult     String?   // پذیرفت / نپذیرفت / پاسخ نداد / نیازمند پیگیری / فعلاً تصمیم ندارد / شماره اشتباه
+  cooperationType       String?   // فروش / اجاره / هر دو
+  conversationResult    String?
+  nextFollowUpDate      DateTime?
+  consultantId          String?   // مشاور مسئول (spec §8)
+
+  customer              Customer @relation(fields: [customerId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+  consultant            User?    @relation("DivarConsultant", fields: [consultantId], references: [id], onDelete: SetNull, onUpdate: Cascade)
+
+  createdAt           DateTime         @default(now())
+  updatedAt           DateTime         @default(now()) @updatedAt
+  deletedAt           DateTime?
+
+  @@index([consultantId])
+  @@index([deletedAt])
+}
+
+model InternalCustomerInfo {
+  id               String   @id @default(cuid())
+  customerId       String   @unique
+  visitReason      String?    // علت مراجعه (spec §8)
+  visitResult      String?    // نتیجه مراجعه
+  visitDate        DateTime?    // تاریخ مراجعه یا تماس
+  nextFollowUpDate DateTime?    // پیگیری بعدی (spec §8)
+  consultantId     String?    // مشاور مسئول (spec §8)
+
+  customer         Customer @relation(fields: [customerId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+  consultant       User?    @relation("InternalConsultant", fields: [consultantId], references: [id], onDelete: SetNull, onUpdate: Cascade)
+
+  createdAt           DateTime         @default(now())
+  updatedAt           DateTime         @default(now()) @updatedAt
+  deletedAt           DateTime?
+
+  @@index([consultantId])
+  @@index([deletedAt])
+}
+
+model ContactLog {
+  id              String      @id @default(cuid())
+  customerId      String
+  date            DateTime    @default(now())
+  contactType     ContactType
+  answered        Boolean     @default(false)
+  contactedPerson String?
+  summary         String?
+  customerResponse String?
+  result          String?
+  cooperationStatus String?
+  nextAction      String?
+  nextFollowUpDate DateTime?
+  userId          String?
+
+  // ── H7 FIX: Soft-delete fields ──
+  isActive         Boolean   @default(true)
+  deletedAt        DateTime?
+
+  customer        Customer    @relation(fields: [customerId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+  user            User?       @relation("UserContactLogs", fields: [userId], references: [id], onDelete: SetNull, onUpdate: Cascade)
+  attachments     Attachment[]
+
+  // ── B1 FIX: Added @@index([userId]) for FK join performance ──
+  @@index([customerId])
+  @@index([userId])
+  @@index([date])
+  @@index([deletedAt])
+}
+
+model FollowUp {
+  id              String   @id @default(cuid())
+  customerId      String?
+  contractId      String?
+  propertyId      String?
+  type            String
+  description     String?
+  dueDate         DateTime
+  completed       Boolean  @default(false)
+  completedAt     DateTime?
+  userId          String?
+  // Contract follow-up specific fields (spec §22)
+  contactedPerson String?   // موجر یا مستأجر
+  wasAnswered     Boolean  @default(false)
+  callResult      String?   // RenewalResult enum values
+  callSummary     String?
+  nextFollowUpDate DateTime?
+
+  // ── H7 FIX: Soft-delete fields ──
+  isActive         Boolean   @default(true)
+  deletedAt        DateTime?
+
+  customer        Customer? @relation(fields: [customerId], references: [id], onDelete: SetNull, onUpdate: Cascade)
+  contract        RentalContract? @relation(fields: [contractId], references: [id], onDelete: SetNull, onUpdate: Cascade)
+  property        Property? @relation(fields: [propertyId], references: [id], onDelete: SetNull, onUpdate: Cascade)
+  user            User?     @relation("UserFollowUps", fields: [userId], references: [id], onDelete: SetNull, onUpdate: Cascade)
+
+  // ── B1 FIX: Added @@index([userId]) for FK join performance ──
+  @@index([customerId])
+  @@index([contractId])
+  @@index([propertyId])
+  @@index([userId])
+  @@index([dueDate])
+  @@index([completed])
+  @@index([deletedAt])
+}
+
+model Property {
+  id                String          @id @default(cuid())
+  code              String          @unique
+  title             String
+  propertyType      PropertyType
+  listingType       String          @default("rental")
+  regionId          String
+  neighborhoodId    String?
+  address           String?
+  direction         PropertyDirection?
+  yearBuilt         Int?
+  buildingFacade    String?
+  buildingArea      Int?
+  landArea          Int?
+  receptionArea     Int?
+  bedrooms          Int?
+  floor             Int?
+  totalFloors       Int?
+  unitsPerFloor     Int?
+  unitNumber        String?
+  passageWidth      String?
+  lengthBr          String?           // طول بر (spec §10)
+  landDimensions    String?
+  hasBasement       Boolean         @default(false)
+  occupancyStatus   OccupancyStatus?
+  maxOccupants      Int?
+  hasParking        Boolean         @default(false)
+  parkingCount      Int             @default(0)
+  hasElevator       Boolean         @default(false)
+  hasStorage        Boolean         @default(false)
+  storageArea       Int?
+  hasBalcony        Boolean         @default(false)
+  balconyArea       Int?
+  hasPhone          Boolean         @default(false)
+  utilities         String?
+  dishwasherPlace   String?
+  heatingType       String?
+  coolingType       String?
+  bathroomType      String?
+  hasIranianToilet  Boolean         @default(false)
+  hasWesternToilet  Boolean         @default(false)
+  kitchenType       String?
+  hasCabinet        Boolean         @default(false)
+  hasFaucets        Boolean         @default(false)
+  floorType         String?
+  hasCurtain        Boolean         @default(false)
+  hasWallpaper      Boolean         @default(false)
+  hasWallCloset     Boolean         @default(false)
+  hasVideoIntercom  Boolean         @default(false)
+  isRenovated       Boolean         @default(false)
+  otherFeatures     String?
+  internalNotes     String?
+  publicDescription String?
+  landlordId        String?
+  landlordPhonePrimary String?     // شماره تماس اصلی موجر (spec §10)
+  landlordPhoneSecondary String?   // شماره تماس دوم موجر (spec §10)
+  source            String?
+  divarLink         String?
+  consultantId      String?
+  isActive          Boolean         @default(true)
+  deletedAt         DateTime?
+  createdAt         DateTime        @default(now())
+  updatedAt         DateTime        @updatedAt
+  createdById       String?
+
+  region            Region          @relation(fields: [regionId], references: [id], onDelete: Restrict, onUpdate: Cascade)
+  neighborhood      Neighborhood?  @relation(fields: [neighborhoodId], references: [id], onDelete: SetNull, onUpdate: Cascade)
+  landlord          Customer?      @relation("PropertyLandlord", fields: [landlordId], references: [id], onDelete: SetNull, onUpdate: Cascade)
+  consultant        User?          @relation("UserPropertyConsultant", fields: [consultantId], references: [id], onDelete: SetNull, onUpdate: Cascade)
+  createdBy         User?          @relation("UserPropertyCreator", fields: [createdById], references: [id], onDelete: SetNull, onUpdate: Cascade)
+  rentalInfo        RentalInfo?
+  saleInfo          SaleInfo?
+  statusHistory     PropertyStatusHistory[]
+  contracts         RentalContract[]
+  attachments       Attachment[]
+  matches           PropertyMatch[]
+  followups         FollowUp[]
+  lastFollowUpAt    DateTime?          // زمان آخرین پیگیری
+
+  // ── v1.1 relations ──
+  deals             Deal[]
+  activities        Activity[]
+  tasks             Task[]
+
+  // ── B1 FIX: Added indexes on landlordId, consultantId, createdById ──
+  // ── Phase8 FIX: Removed @@index([code]) — already covered by @unique ──
+  @@index([regionId])
+  @@index([neighborhoodId])
+  @@index([propertyType])
+  @@index([listingType])
+  @@index([isActive])
+  @@index([deletedAt])
+  @@index([address])
+  @@index([landlordId])
+  @@index([consultantId])
+  @@index([createdById])
+}
+
+model RentalInfo {
+  id                  String           @id @default(cuid())
+  propertyId          String           @unique
+  transferType        RentalTransferType @default(MORTGAGE_AND_RENT)
+  mortgageAmount      BigInt           @default(0)
+  rentAmount          BigInt           @default(0)
+  convertible         Boolean          @default(false)
+  minMortgage         BigInt?
+  maxRent             BigInt?
+  paymentConditions   String?
+  paymentMethod       PaymentMethod?
+  onlyFamily          Boolean          @default(false)
+  singlesAllowed      Boolean          @default(false)
+  petAllowed          Boolean          @default(false)
+  businessRestriction String?
+  landlordConditions  String?
+  fileStatus          RentalFileStatus @default(AVAILABLE)
+  createdAt           DateTime         @default(now())
+  updatedAt           DateTime         @default(now()) @updatedAt
+  deletedAt           DateTime?
+
+  property            Property         @relation(fields: [propertyId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+
+  @@index([deletedAt])
+}
+
+model SaleInfo {
+  id                  String           @id @default(cuid())
+  propertyId          String           @unique
+  totalPrice          BigInt           @default(0)
+  pricePerSqm         BigInt           @default(0)
+  manualPricePerSqm   Boolean          @default(false)
+  hasLoan             Boolean          @default(false)
+  loanAmount          BigInt?
+  exchangeable        Boolean          @default(false)
+  exchangeConditions  String?
+  deedType            DeedType?
+  evacuationDate      DateTime?          // تاریخ تخلیه یا تحویل (spec §11)
+  occupancyStatus     OccupancyStatus? // وضعیت سکونت فروش (spec §11)
+  fileStatus          SaleFileStatus   @default(AVAILABLE)
+
+  createdAt           DateTime         @default(now())
+  updatedAt           DateTime         @default(now()) @updatedAt
+  deletedAt           DateTime?
+
+  property            Property         @relation(fields: [propertyId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+
+  @@index([deletedAt])
+}
+
+model PropertyStatusHistory {
+  id          String   @id @default(cuid())
+  propertyId  String
+  oldStatus   String?
+  newStatus   String
+  changedAt   DateTime @default(now())
+  changedBy   String?
+  note        String?
+
+  property      Property @relation(fields: [propertyId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+  changedByUser User?    @relation("StatusChangedBy", fields: [changedBy], references: [id], onDelete: SetNull, onUpdate: Cascade)
+
+  @@index([propertyId])
+  @@index([changedAt])
+  @@index([changedBy])
+}
+
+model CustomerRequirement {
+  id              String           @id @default(cuid())
+  code            String           @unique
+  customerId      String
+  requirementType RequirementType  @default(RENT)
+  propertyType    PropertyType?
+  minArea         Int?
+  maxArea         Int?
+  preferredArea   Int?
+  minBedrooms     Int?
+  maxBedrooms     Int?
+  preferredBedrooms Int?
+  allowedFloors   String?
+  disallowedFloors String?
+  minYearBuilt    Int?
+  maxYearBuilt    Int?
+  preferredDirections String?
+  minBuyBudget    BigInt?
+  maxBuyBudget    BigInt?
+  minMortgage     BigInt?
+  maxMortgage     BigInt?
+  minRent         BigInt?
+  maxRent         BigInt?
+  convertible     Boolean          @default(false)
+  parkingRequired Boolean          @default(false)
+  elevatorRequired Boolean         @default(false)
+  storageRequired Boolean          @default(false)
+  balconyRequired Boolean          @default(false)
+  requiredFeatures String?
+  preferredFeatures String?
+  unacceptableItems String?
+  occupantCount    Int?
+  familyOrSingle   String?
+  petAllowed       Boolean          @default(false)
+  description      String?
+  urgency          Int              @default(0)
+  deadline         DateTime?
+  deadlineReason   String?
+  status           RequirementStatus @default(NEW)
+  reviewedAt       DateTime?
+  reviewerId       String?
+  consultantId     String?
+  isActive         Boolean          @default(true)
+  // ── H7 FIX: Soft-delete field (separate from isActive business status) ──
+  deletedAt        DateTime?
+  createdAt        DateTime         @default(now())
+  updatedAt        DateTime         @updatedAt
+
+  customer         Customer         @relation(fields: [customerId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+  reviewer         User?            @relation("UserReqReviewer", fields: [reviewerId], references: [id], onDelete: SetNull, onUpdate: Cascade)
+  consultant       User?            @relation("UserReqConsultant", fields: [consultantId], references: [id], onDelete: SetNull, onUpdate: Cascade)
+  regions          RequirementRegion[]
+  neighborhoods    RequirementNeighborhood[]
+  requiredAmenities RequirementAmenity[]
+  matches          PropertyMatch[]
+  contract         RentalContract?
+
+  // ── B1 FIX: Added indexes on reviewerId, consultantId ──
+  @@index([customerId])
+  // ── Phase8 FIX: Removed @@index([code]) — already covered by @unique ──
+  @@index([status])
+  @@index([deadline])
+  @@index([requirementType])
+  @@index([isActive])
+  @@index([deletedAt])
+  @@index([reviewerId])
+  @@index([consultantId])
+}
+
+model RequirementRegion {
+  id            String   @id @default(cuid())
+  requirementId String
+  regionId      String
+
+  requirement   CustomerRequirement @relation(fields: [requirementId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+  region        Region              @relation(fields: [regionId], references: [id], onDelete: Restrict, onUpdate: Cascade)
+
+  @@unique([requirementId, regionId])
+  // ── B1 FIX: Added @@index([regionId]) for reverse lookup ──
+  @@index([regionId])
+}
+
+model RequirementNeighborhood {
+  id            String   @id @default(cuid())
+  requirementId String
+  neighborhoodId String
+
+  requirement   CustomerRequirement @relation(fields: [requirementId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+  neighborhood  Neighborhood        @relation(fields: [neighborhoodId], references: [id], onDelete: Restrict, onUpdate: Cascade)
+
+  @@unique([requirementId, neighborhoodId])
+  // ── B1 FIX: Added @@index([neighborhoodId]) for reverse lookup ──
+  @@index([neighborhoodId])
+}
+
+model RequirementAmenity {
+  id            String   @id @default(cuid())
+  requirementId String
+  amenity       String
+  isRequired    Boolean  @default(true)
+
+  requirement   CustomerRequirement @relation(fields: [requirementId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+
+  @@unique([requirementId, amenity])
+}
+
+model PropertyMatch {
+  id              String   @id @default(cuid())
+  requirementId   String
+  propertyId      String
+  matchScore      Float
+  matchedCriteria String?
+  unmatchedCriteria String?
+  matchReason     String?
+  status          String   @default("proposed")
+  proposedAt      DateTime @default(now())
+  reviewedAt      DateTime?
+  rejectedReason  String?
+  introducedResult String?
+
+  requirement     CustomerRequirement @relation(fields: [requirementId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+  property        Property            @relation(fields: [propertyId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+
+  deletedAt       DateTime?
+
+  // ── M8 FIX: Unique constraint on requirement+property pair to prevent duplicates ──
+  @@unique([requirementId, propertyId])
+  @@index([requirementId])
+  @@index([propertyId])
+  @@index([matchScore])
+  @@index([deletedAt])
+}
+
+model RentalContract {
+  id              String         @id @default(cuid())
+  code            String         @unique
+  propertyId      String
+  landlordId      String
+  tenantId        String
+  consultantId    String?
+  requirementId   String?          @unique
+  startDate       DateTime
+  endDate         DateTime
+  evacuationDate  DateTime?
+  deliveryDate    DateTime?
+  durationMonths  Int
+  mortgageAmount  BigInt         @default(0)
+  rentAmount      BigInt         @default(0)
+  paymentMethod   PaymentMethod?
+  conditions      String?
+  description     String?
+  status          ContractStatus @default(ACTIVE)
+  isExtended      Boolean        @default(false)
+  replacementContractId String?
+  replacementContract   RentalContract?  @relation("ContractReplacement", fields: [replacementContractId], references: [id], onDelete: SetNull, onUpdate: Cascade)
+  scanFile        String?
+  createdAt       DateTime       @default(now())
+  updatedAt       DateTime       @updatedAt
+  createdById     String?
+  deletedAt       DateTime?      // C3 FIX: Soft-delete support
+
+  property        Property       @relation(fields: [propertyId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+  landlord        Customer       @relation("LandlordContracts", fields: [landlordId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+  tenant          Customer       @relation("TenantContracts", fields: [tenantId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+  consultant      User?          @relation("UserContractConsultant", fields: [consultantId], references: [id], onDelete: SetNull, onUpdate: Cascade)
+  requirement     CustomerRequirement? @relation(fields: [requirementId], references: [id], onDelete: SetNull, onUpdate: Cascade)
+  createdBy       User?          @relation("UserContractCreator", fields: [createdById], references: [id], onDelete: SetNull, onUpdate: Cascade)
+  followUps       FollowUp[]
+  attachments     Attachment[]
+  replacedBy      RentalContract[] @relation("ContractReplacement")
+
+  // ── B1 FIX: Added @@index([createdById]) ──
+  @@index([propertyId])
+  @@index([landlordId])
+  @@index([tenantId])
+  @@index([status])
+  @@index([endDate])
+  @@index([consultantId])
+  @@index([createdById])
+  @@index([deletedAt])
+  @@index([replacementContractId])
+}
+
+model Notification {
+  id         String           @id @default(cuid())
+  userId     String
+  type       NotificationType
+  title      String
+  message    String
+  relatedId  String?
+  isRead     Boolean          @default(false)
+  deletedAt  DateTime?
+  createdAt  DateTime         @default(now())
+  updatedAt  DateTime         @default(now()) @updatedAt
+
+  user       User             @relation(fields: [userId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+
+  @@index([userId])
+  @@index([isRead])
+  @@index([createdAt])
+  @@index([deletedAt])
+}
+
+model Attachment {
+  id         String   @id @default(cuid())
+  fileName   String
+  filePath   String
+  fileType   String
+  fileSize   Int
+  customerId String?
+  propertyId String?
+  contractId String?
+  contactLogId String?
+  createdAt  DateTime @default(now())
+  deletedAt  DateTime?
+
+  customer   Customer?    @relation(fields: [customerId], references: [id], onDelete: SetNull, onUpdate: Cascade)
+  property   Property?    @relation(fields: [propertyId], references: [id], onDelete: SetNull, onUpdate: Cascade)
+  contract   RentalContract? @relation(fields: [contractId], references: [id], onDelete: SetNull, onUpdate: Cascade)
+  contactLog ContactLog?  @relation(fields: [contactLogId], references: [id], onDelete: SetNull, onUpdate: Cascade)
+
+  // ── B1 FIX: Added FK indexes for attachment lookups ──
+  @@index([customerId])
+  @@index([propertyId])
+  @@index([contractId])
+  @@index([contactLogId])
+  @@index([deletedAt])
+}
+
+model AuditLog {
+  id         String   @id @default(cuid())
+  userId     String
+  action     String
+  entityType String
+  entityId   String?
+  oldValue   String?
+  newValue   String?
+  ipAddress  String?
+  createdAt  DateTime @default(now())
+
+  user       User     @relation("UserAuditLogs", fields: [userId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+
+  @@index([userId])
+  @@index([entityType])
+  @@index([createdAt])
+}
+
+model SavedFilter {
+  id        String   @id @default(cuid())
+  userId    String
+  name      String
+  module    String
+  filter    String
+  createdAt DateTime @default(now())
+  updatedAt DateTime @default(now()) @updatedAt
+
+  user   User     @relation(fields: [userId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+
+  @@index([userId])
+  @@index([module])
+}
+
+model AppSetting {
+  id        String   @id @default(cuid())
+  key       String   @unique
+  value     String
+  createdAt DateTime @default(now())
+  updatedAt DateTime @default(now()) @updatedAt
+}
+
+// ==================== v1.1 MODELS ====================
+
+// ── Lead Management ──
+
+model Lead {
+  id              String     @id @default(cuid())
+  code            String     @unique
+  firstName       String
+  lastName        String
+  fullName        String
+  phonePrimary    String
+  phoneSecondary  String?
+  phoneHash       String?    // SHA-256 of normalized raw phone
+  email           String?
+  company         String?
+  title           String?    // Job title
+  source          LeadSource @default(DIRECT_CALL)
+  status          LeadStatus @default(NEW)
+  score           Int        @default(0)
+  estimatedValue  BigInt?
+  description     String?
+  regionId        String?
+  assignedUserId  String?
+  customerId      String?    // Link to existing Customer after conversion
+  isActive        Boolean    @default(true)
+  deletedAt       DateTime?
+  createdAt       DateTime   @default(now())
+  updatedAt       DateTime   @updatedAt
+
+  region          Region?    @relation(fields: [regionId], references: [id], onDelete: SetNull, onUpdate: Cascade)
+  assignedUser    User?      @relation(fields: [assignedUserId], references: [id], onDelete: SetNull, onUpdate: Cascade)
+  customer        Customer?  @relation(fields: [customerId], references: [id], onDelete: SetNull, onUpdate: Cascade)
+  tags            LeadTag[]
+  scoreHistory    LeadScoreHistory[]
+  deals           Deal[]
+  activities      Activity[]
+  tasks           Task[]
+
+  // ── B1 FIX: Added @@index on regionId, customerId ──
+  // ── B5 FIX: phoneHash is not unique (multiple leads can share phone) so keep as index only ──
+  // ── Phase8 FIX: Removed @@index([code]) — already covered by @unique ──
+  @@index([status])
+  @@index([source])
+  @@index([assignedUserId])
+  @@index([phoneHash])
+  @@index([isActive])
+  @@index([deletedAt])
+  @@index([createdAt])
+  @@index([regionId])
+  @@index([customerId])
+}
+
+model LeadTag {
+  id     String @id @default(cuid())
+  leadId String
+  tag    String
+
+  lead   Lead   @relation(fields: [leadId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+
+  @@unique([leadId, tag])
+  @@index([leadId])
+}
+
+model LeadScoreHistory {
+  id        String   @id @default(cuid())
+  leadId    String
+  oldScore  Int
+  newScore  Int
+  reason    String?
+  changedAt DateTime @default(now())
+
+  lead      Lead     @relation(fields: [leadId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+
+  @@index([leadId])
+  @@index([changedAt])
+}
+
+// ── Deal / Pipeline Management ──
+
+model Deal {
+  id              String     @id @default(cuid())
+  code            String     @unique
+  title           String
+  stage           DealStage  @default(QUALIFICATION)
+  value           BigInt     @default(0)
+  probability     Int        @default(0)   // 0-100 percentage
+  leadId          String?
+  customerId      String?
+  propertyId      String?
+  assignedUserId  String?
+  expectedCloseDate DateTime?
+  description     String?
+  isActive        Boolean    @default(true)
+  deletedAt       DateTime?
+  createdAt       DateTime   @default(now())
+  updatedAt       DateTime   @updatedAt
+
+  lead            Lead?      @relation(fields: [leadId], references: [id], onDelete: SetNull, onUpdate: Cascade)
+  customer        Customer?  @relation(fields: [customerId], references: [id], onDelete: SetNull, onUpdate: Cascade)
+  property        Property?  @relation(fields: [propertyId], references: [id], onDelete: SetNull, onUpdate: Cascade)
+  assignedUser    User?      @relation(fields: [assignedUserId], references: [id], onDelete: SetNull, onUpdate: Cascade)
+  stageHistory    DealStageHistory[]
+  activities      Activity[]
+  tasks           Task[]
+
+  // ── B1 FIX: Added @@index on propertyId ──
+  // ── Phase8 FIX: Removed @@index([code]) — already covered by @unique ──
+  @@index([stage])
+  @@index([leadId])
+  @@index([customerId])
+  @@index([assignedUserId])
+  @@index([isActive])
+  @@index([deletedAt])
+  @@index([createdAt])
+  @@index([propertyId])
+}
+
+model DealStageHistory {
+  id        String    @id @default(cuid())
+  dealId    String
+  oldStage  DealStage?
+  newStage  DealStage
+  note      String?
+  changedAt DateTime  @default(now())
+  changedBy String?
+
+  deal          Deal @relation(fields: [dealId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+  changedByUser User? @relation("DealStageChangedBy", fields: [changedBy], references: [id], onDelete: SetNull, onUpdate: Cascade)
+
+  @@index([dealId])
+  @@index([changedAt])
+  @@index([changedBy])
+}
+
+// ── Activity Tracking (Multi-FK Architecture — Option A) ──
+
+model Activity {
+  id          String       @id @default(cuid())
+  type        ActivityType
+  subject     String
+  description String?
+  startDate   DateTime     @default(now())
+  endDate     DateTime?
+  duration    Int?         // minutes
+  location    String?
+  isCompleted Boolean      @default(false)
+  completedAt DateTime?
+  userId      String       // who performed the activity
+
+  // Multi-FK: Activity can belong to Lead, Deal, Customer, or Property
+  leadId      String?
+  dealId      String?
+  customerId  String?
+  propertyId  String?
+
+  createdAt   DateTime     @default(now())
+  updatedAt   DateTime     @updatedAt
+  deletedAt   DateTime?
+
+  user        User         @relation(fields: [userId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+  lead        Lead?        @relation(fields: [leadId], references: [id], onDelete: SetNull, onUpdate: Cascade)
+  deal        Deal?        @relation(fields: [dealId], references: [id], onDelete: SetNull, onUpdate: Cascade)
+  customer    Customer?    @relation(fields: [customerId], references: [id], onDelete: SetNull, onUpdate: Cascade)
+  property    Property?    @relation(fields: [propertyId], references: [id], onDelete: SetNull, onUpdate: Cascade)
+
+  @@index([type])
+  @@index([userId])
+  @@index([leadId])
+  @@index([dealId])
+  @@index([customerId])
+  @@index([propertyId])
+  @@index([startDate])
+  @@index([isCompleted])
+  @@index([deletedAt])
+}
+
+// ── Task Management (Multi-FK Architecture) ──
+
+model Task {
+  id            String       @id @default(cuid())
+  title         String
+  description   String?
+  status        TaskStatus   @default(TODO)
+  priority      TaskPriority @default(MEDIUM)
+  dueDate       DateTime?
+  completedAt   DateTime?
+  deletedAt     DateTime?
+  assignedUserId String?
+  createdById   String?
+
+  // Multi-FK: Task can belong to Lead, Deal, Customer, or Property
+  leadId        String?
+  dealId        String?
+  customerId    String?
+  propertyId    String?
+
+  createdAt     DateTime     @default(now())
+  updatedAt     DateTime     @updatedAt
+
+  assignedUser  User?        @relation("TaskAssignee", fields: [assignedUserId], references: [id], onDelete: SetNull, onUpdate: Cascade)
+  createdBy     User?        @relation("TaskCreator", fields: [createdById], references: [id], onDelete: SetNull, onUpdate: Cascade)
+  lead          Lead?        @relation(fields: [leadId], references: [id], onDelete: SetNull, onUpdate: Cascade)
+  deal          Deal?        @relation(fields: [dealId], references: [id], onDelete: SetNull, onUpdate: Cascade)
+  customer      Customer?    @relation(fields: [customerId], references: [id], onDelete: SetNull, onUpdate: Cascade)
+  property      Property?    @relation(fields: [propertyId], references: [id], onDelete: SetNull, onUpdate: Cascade)
+
+  // ── B1 FIX: Added @@index on createdById ──
+  @@index([status])
+  @@index([priority])
+  @@index([assignedUserId])
+  @@index([createdById])
+  @@index([leadId])
+  @@index([dealId])
+  @@index([customerId])
+  @@index([propertyId])
+  @@index([dueDate])
+  @@index([deletedAt])
+}
+
+// ── Automation Rules ──
+
+model AutomationRule {
+  id          String   @id @default(cuid())
+  name        String
+  description String?
+  isActive    Boolean  @default(true)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  triggers    AutomationTrigger[]
+  actions     AutomationAction[]
+  executionLogs AutomationExecutionLog[]
+
+  @@index([isActive])
+}
+
+model AutomationTrigger {
+  id        String               @id @default(cuid())
+  ruleId    String
+  type      AutomationTriggerType
+  condition String?              // JSON condition payload
+  createdAt DateTime             @default(now())
+  updatedAt DateTime             @default(now()) @updatedAt
+
+  rule      AutomationRule       @relation(fields: [ruleId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+
+  @@index([ruleId])
+  @@index([type])
+}
+
+model AutomationAction {
+  id        String              @id @default(cuid())
+  ruleId    String
+  type      AutomationActionType
+  params    String?             // JSON action params payload
+  createdAt DateTime            @default(now())
+  updatedAt DateTime            @default(now()) @updatedAt
+
+  rule      AutomationRule      @relation(fields: [ruleId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+
+  @@index([ruleId])
+  @@index([type])
+}
+
+model AutomationExecutionLog {
+  id        String   @id @default(cuid())
+  ruleId    String
+  triggerType String
+  success   Boolean
+  error     String?
+  executedAt DateTime @default(now())
+
+  rule      AutomationRule @relation(fields: [ruleId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+
+  @@index([ruleId])
+  @@index([executedAt])
+  @@index([success])
+}

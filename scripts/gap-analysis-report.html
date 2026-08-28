@@ -1,0 +1,1307 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CRM v1.1 Commercial — Gap Analysis Report</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Vazirmatn:wght@300;400;500;600;700;800;900&display=swap');
+  
+  :root {
+    --page-bg: #f2f1f0;
+    --section-bg: #ebebe9;
+    --card-bg: #ececea;
+    --header-fill: #60583e;
+    --accent: #8a7128;
+    --accent-secondary: #735abb;
+    --border: #ccc8ba;
+    --text-primary: #171614;
+    --text-muted: #8d8b84;
+    --icon: #938047;
+    --cover-block: #8e8055;
+    --table-stripe: #f2f1ef;
+    --danger: #c0392b;
+    --warning: #d4880f;
+    --success: #27ae60;
+    --info: #2980b9;
+  }
+
+  @page {
+    size: A4;
+    margin: 20mm 18mm 20mm 18mm;
+  }
+
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+  }
+
+  html, body {
+    font-family: 'Vazirmatn', 'Noto Sans SC', system-ui, sans-serif;
+    background: var(--page-bg);
+    color: var(--text-primary);
+    line-height: 1.8;
+    font-size: 10.5pt;
+    direction: rtl;
+  }
+
+  .page {
+    width: 100%;
+    max-width: 210mm;
+    margin: 0 auto;
+    padding: 0;
+    background: white;
+  }
+
+  /* Cover Page */
+  .cover {
+    background: linear-gradient(135deg, #1a1814 0%, #2d2a22 50%, #1a1814 100%);
+    color: white;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    padding: 60px 50px;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .cover::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    right: 0;
+    width: 6px;
+    height: 100%;
+    background: var(--accent);
+  }
+
+  .cover::after {
+    content: '';
+    position: absolute;
+    bottom: 0;
+    left: 50px;
+    right: 50px;
+    height: 1px;
+    background: rgba(255,255,255,0.15);
+  }
+
+  .cover-kicker {
+    font-size: 13pt;
+    letter-spacing: 3px;
+    opacity: 0.6;
+    text-transform: uppercase;
+    margin-bottom: 20px;
+    font-weight: 400;
+  }
+
+  .cover-title {
+    font-size: 38pt;
+    font-weight: 900;
+    line-height: 1.3;
+    margin-bottom: 16px;
+    color: #f0e6c8;
+  }
+
+  .cover-subtitle {
+    font-size: 18pt;
+    font-weight: 300;
+    opacity: 0.8;
+    margin-bottom: 40px;
+    line-height: 1.6;
+  }
+
+  .cover-summary {
+    font-size: 11pt;
+    line-height: 1.8;
+    opacity: 0.7;
+    max-width: 80%;
+    margin-bottom: 40px;
+    border-right: 3px solid var(--accent);
+    padding-right: 20px;
+  }
+
+  .cover-meta {
+    font-size: 10pt;
+    opacity: 0.5;
+    margin-top: auto;
+  }
+
+  .cover-meta span {
+    display: inline-block;
+    margin-left: 30px;
+  }
+
+  /* Body Content */
+  .body-content {
+    padding: 0 5mm;
+  }
+
+  h1 {
+    font-size: 22pt;
+    font-weight: 800;
+    color: var(--header-fill);
+    margin-top: 40px;
+    margin-bottom: 16px;
+    padding-bottom: 10px;
+    border-bottom: 3px solid var(--accent);
+    page-break-after: avoid;
+  }
+
+  h2 {
+    font-size: 16pt;
+    font-weight: 700;
+    color: var(--header-fill);
+    margin-top: 30px;
+    margin-bottom: 12px;
+    padding-right: 12px;
+    border-right: 4px solid var(--accent);
+    page-break-after: avoid;
+  }
+
+  h3 {
+    font-size: 13pt;
+    font-weight: 600;
+    color: var(--cover-block);
+    margin-top: 20px;
+    margin-bottom: 8px;
+    page-break-after: avoid;
+  }
+
+  h4 {
+    font-size: 11.5pt;
+    font-weight: 600;
+    color: var(--icon);
+    margin-top: 16px;
+    margin-bottom: 6px;
+    page-break-after: avoid;
+  }
+
+  p {
+    margin-bottom: 10px;
+    text-align: justify;
+    line-height: 1.9;
+  }
+
+  ul, ol {
+    margin: 8px 20px 12px 0;
+    padding-right: 20px;
+  }
+
+  li {
+    margin-bottom: 4px;
+    line-height: 1.7;
+  }
+
+  /* Tables */
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 14px 0 18px 0;
+    font-size: 9.5pt;
+    page-break-inside: avoid;
+  }
+
+  thead th {
+    background: var(--header-fill);
+    color: white;
+    padding: 8px 10px;
+    text-align: right;
+    font-weight: 600;
+    font-size: 9pt;
+    white-space: nowrap;
+  }
+
+  tbody td {
+    padding: 6px 10px;
+    border-bottom: 1px solid var(--border);
+    vertical-align: top;
+    line-height: 1.6;
+  }
+
+  tbody tr:nth-child(even) {
+    background: var(--table-stripe);
+  }
+
+  tbody tr:hover {
+    background: var(--card-bg);
+  }
+
+  /* Status badges */
+  .badge {
+    display: inline-block;
+    padding: 2px 8px;
+    border-radius: 3px;
+    font-size: 8.5pt;
+    font-weight: 600;
+    white-space: nowrap;
+  }
+
+  .badge-exists { background: #d4edda; color: #155724; }
+  .badge-missing { background: #f8d7da; color: #721c24; }
+  .badge-partial { background: #fff3cd; color: #856404; }
+  .badge-high { background: #f8d7da; color: #721c24; }
+  .badge-medium { background: #fff3cd; color: #856404; }
+  .badge-low { background: #d4edda; color: #155724; }
+
+  /* Cards */
+  .card {
+    background: var(--card-bg);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 16px 18px;
+    margin: 12px 0;
+    page-break-inside: avoid;
+  }
+
+  .card-title {
+    font-size: 11pt;
+    font-weight: 700;
+    color: var(--accent);
+    margin-bottom: 8px;
+  }
+
+  /* Callout boxes */
+  .callout {
+    border-right: 4px solid var(--accent);
+    background: var(--section-bg);
+    padding: 12px 16px;
+    margin: 14px 0;
+    border-radius: 0 4px 4px 0;
+    page-break-inside: avoid;
+  }
+
+  .callout-danger {
+    border-right-color: var(--danger);
+    background: #fdf0ef;
+  }
+
+  .callout-warning {
+    border-right-color: var(--warning);
+    background: #fef9f0;
+  }
+
+  .callout-success {
+    border-right-color: var(--success);
+    background: #f0faf4;
+  }
+
+  .callout-info {
+    border-right-color: var(--info);
+    background: #f0f7fd;
+  }
+
+  /* Code blocks */
+  code {
+    font-family: 'Sarasa Mono SC', 'Courier New', monospace;
+    background: var(--section-bg);
+    padding: 1px 5px;
+    border-radius: 3px;
+    font-size: 9pt;
+    direction: ltr;
+    display: inline-block;
+  }
+
+  pre {
+    background: #1e1e1e;
+    color: #d4d4d4;
+    padding: 14px 18px;
+    border-radius: 6px;
+    font-size: 8.5pt;
+    line-height: 1.5;
+    overflow-x: auto;
+    margin: 12px 0;
+    direction: ltr;
+    text-align: left;
+    page-break-inside: avoid;
+  }
+
+  /* Section divider */
+  .section-divider {
+    height: 2px;
+    background: linear-gradient(to left, var(--accent), transparent);
+    margin: 30px 0;
+  }
+
+  /* Stat boxes */
+  .stat-row {
+    display: flex;
+    gap: 12px;
+    margin: 16px 0;
+    flex-wrap: wrap;
+  }
+
+  .stat-box {
+    flex: 1;
+    min-width: 120px;
+    background: var(--card-bg);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 12px 14px;
+    text-align: center;
+  }
+
+  .stat-number {
+    font-size: 22pt;
+    font-weight: 800;
+    color: var(--accent);
+    display: block;
+  }
+
+  .stat-label {
+    font-size: 8.5pt;
+    color: var(--text-muted);
+    margin-top: 4px;
+  }
+
+  /* Phase cards */
+  .phase-card {
+    background: white;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 20px;
+    margin: 16px 0;
+    page-break-inside: avoid;
+  }
+
+  .phase-header {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 14px;
+    padding-bottom: 10px;
+    border-bottom: 2px solid var(--accent);
+  }
+
+  .phase-number {
+    background: var(--accent);
+    color: white;
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 16pt;
+    font-weight: 800;
+    flex-shrink: 0;
+  }
+
+  .phase-title {
+    font-size: 15pt;
+    font-weight: 700;
+    color: var(--header-fill);
+  }
+
+  /* TOC */
+  .toc {
+    background: var(--section-bg);
+    padding: 20px 24px;
+    border-radius: 6px;
+    margin: 20px 0;
+  }
+
+  .toc-title {
+    font-size: 16pt;
+    font-weight: 700;
+    color: var(--header-fill);
+    margin-bottom: 12px;
+  }
+
+  .toc-item {
+    padding: 4px 0;
+    border-bottom: 1px dotted var(--border);
+    font-size: 10pt;
+  }
+
+  .toc-item a {
+    text-decoration: none;
+    color: var(--text-primary);
+  }
+
+  .toc-section {
+    font-weight: 700;
+    font-size: 11pt;
+    margin-top: 8px;
+  }
+
+  /* Gap analysis feature card */
+  .feature-gap {
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    margin: 16px 0;
+    overflow: hidden;
+    page-break-inside: avoid;
+  }
+
+  .feature-gap-header {
+    background: var(--header-fill);
+    color: white;
+    padding: 10px 16px;
+    font-size: 12pt;
+    font-weight: 700;
+  }
+
+  .feature-gap-body {
+    padding: 14px 16px;
+  }
+
+  .feature-gap-body table {
+    margin: 0;
+  }
+
+  .feature-gap-body td:first-child {
+    font-weight: 600;
+    white-space: nowrap;
+    width: 140px;
+    color: var(--cover-block);
+  }
+
+  /* Architecture concern */
+  .concern-card {
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 14px 16px;
+    margin: 12px 0;
+    page-break-inside: avoid;
+  }
+
+  .concern-title {
+    font-size: 11pt;
+    font-weight: 700;
+    margin-bottom: 8px;
+  }
+
+  .severity-high { border-right: 4px solid var(--danger); }
+  .severity-medium { border-right: 4px solid var(--warning); }
+  .severity-low { border-right: 4px solid var(--success); }
+
+  .page-break {
+    page-break-before: always;
+  }
+</style>
+</head>
+<body>
+
+<!-- ==================== COVER PAGE ==================== -->
+<div class="cover">
+  <div class="cover-kicker">ENGINEERING REPORT</div>
+  <div class="cover-title">CRM v1.1 Commercial<br>Gap Analysis Report</div>
+  <div class="cover-subtitle">تحلیل شکاف بین سیستم فعلی و طراحی نسخه ۱.۱ تجاری</div>
+  <div class="cover-summary">
+    این سند یک تحلیل جامع مهندسی از وضعیت فعلی سیستم CRM مشاور املاک ایرانیان و شکاف‌های موجود نسبت به Design Document نسخه ۱.۱ Commercial ارائه می‌دهد. بررسی شامل تمام لایه‌های Backend، Frontend، Prisma Schema، API Routes، Components، Permissions و Database است. برای هر قابلیت جدید، وضعیت فعلی، بخش‌های مفقوده، تغییرات لازم و اولویت‌بندی مشخص شده است.
+  </div>
+  <div class="cover-meta">
+    <span>نسخه: 1.0</span>
+    <span>تاریخ: 1405/05/10</span>
+    <span>پروژه: مشاور املاک ایرانیان</span>
+  </div>
+</div>
+
+<!-- ==================== TOC ==================== -->
+<div class="page-break"></div>
+<div class="page body-content">
+<div class="toc">
+  <div class="toc-title">فهرست مطالب</div>
+  <div class="toc-item toc-section">بخش اول: وضعیت فعلی سیستم</div>
+  <div class="toc-item">1.1 قابلیت‌های موجود</div>
+  <div class="toc-item">1.2 مدل‌های Prisma موجود</div>
+  <div class="toc-item">1.3 API های موجود</div>
+  <div class="toc-item">1.4 صفحات Frontend موجود</div>
+  <div class="toc-item">1.5 تست‌های موجود</div>
+  <div class="toc-item">1.6 سیستم امنیتی و دسترسی</div>
+  <div class="toc-item toc-section">بخش دوم: Gap Analysis</div>
+  <div class="toc-item">2.1 Lead Management</div>
+  <div class="toc-item">2.2 Deal Pipeline</div>
+  <div class="toc-item">2.3 Activity System</div>
+  <div class="toc-item">2.4 Task Management</div>
+  <div class="toc-item">2.5 Lead Scoring</div>
+  <div class="toc-item">2.6 Automation Engine</div>
+  <div class="toc-item">2.7 Matching Integration</div>
+  <div class="toc-item">2.8 Commission System</div>
+  <div class="toc-item toc-section">بخش سوم: Migration Plan</div>
+  <div class="toc-item">3.1 Phase 1: Database + Prisma</div>
+  <div class="toc-item">3.2 Phase 2: Backend API</div>
+  <div class="toc-item">3.3 Phase 3: Frontend UI</div>
+  <div class="toc-item">3.4 Phase 4: Automation</div>
+  <div class="toc-item">3.5 Phase 5: Testing</div>
+  <div class="toc-item">3.6 Phase 6: Production Deployment</div>
+  <div class="toc-item toc-section">بخش چهارم: بررسی معماری</div>
+  <div class="toc-item">4.1 Scalability</div>
+  <div class="toc-item">4.2 Database Relations</div>
+  <div class="toc-item">4.3 Performance</div>
+  <div class="toc-item">4.4 Security</div>
+  <div class="toc-item">4.5 Permission System</div>
+  <div class="toc-item">4.6 Backward Compatibility</div>
+  <div class="toc-item">4.7 نتیجه‌گیری معماری</div>
+</div>
+</div>
+
+<!-- ==================== PART 1: CURRENT STATUS ==================== -->
+<div class="page-break"></div>
+<div class="page body-content">
+
+<h1>بخش اول: وضعیت فعلی سیستم</h1>
+
+<h2>1.1 قابلیت‌های موجود</h2>
+
+<p>سیستم CRM فعلی (نسخه 1.0.0) یک سیستم مدیریت اطلاعات املاک عملیاتی است که بر روی پشته Next.js 16 + React 19 + TypeScript + Prisma + SQLite ساخته شده است. این سیستم در حال حاضر به عنوان یک Single Page Application (SPA) عمل می‌کند که تمام مسیریابی‌ها در سمت کلاینت از طریق کامپوننت <code>crm-app.tsx</code> مدیریت می‌شوند. سیستم فعلی یک ابزار مدیریت اطلاعات املاک است، نه یک سیستم مدیریت فروش. تمرکز اصلی آن بر ذخیره‌سازی و بازیابی اطلاعات املاک، مشتریان و قراردادهای اجاره است، بدون هیچ مکانیزمی برای ردیابی فرآیند فروش یا بهینه‌سازی معاملات.</p>
+
+<div class="stat-row">
+  <div class="stat-box"><span class="stat-number">26</span><span class="stat-label">مدل Prisma</span></div>
+  <div class="stat-box"><span class="stat-number">30</span><span class="stat-label">API Endpoint</span></div>
+  <div class="stat-box"><span class="stat-number">36</span><span class="stat-label">کامپوننت CRM</span></div>
+  <div class="stat-box"><span class="stat-number">18</span><span class="stat-label">ماژول کتابخانه</span></div>
+  <div class="stat-box"><span class="stat-number">1</span><span class="stat-label">Hook سفارشی</span></div>
+</div>
+
+<h3>قابلیت‌های اصلی فعلی</h3>
+
+<table>
+<thead>
+<tr><th>ماژول</th><th>وضعیت</th><th>توضیح</th></tr>
+</thead>
+<tbody>
+<tr><td>مدیریت مشتریان</td><td><span class="badge badge-exists">موجود</span></td><td>CRUD کامل با رمزگذاری فیلدهای حساس، منابع دیوار/حضوری، نقش‌های مشتری</td></tr>
+<tr><td>مدیریت املاک اجاره</td><td><span class="badge badge-exists">موجود</span></td><td>CRUD کامل با اطلاعات رهن/اجاره، وضعیت فایل، تاریخچه وضعیت</td></tr>
+<tr><td>مدیریت املاک فروش</td><td><span class="badge badge-exists">موجود</span></td><td>CRUD کامل با قیمت کل/متر، نوع سند، وضعیت تخلیه</td></tr>
+<tr><td>مدیریت درخواست‌ها</td><td><span class="badge badge-exists">موجود</span></td><td>CRUD کامل با فیلترهای پیشرفته، مناطق/محله‌ها، امکانات</td></tr>
+<tr><td>تطبیق املاک</td><td><span class="badge badge-exists">موجود</span></td><td>الگوریتم تطبیق وزنی ۵ معیاره، تأیید/رد/معرفی</td></tr>
+<tr><td>قراردادهای اجاره</td><td><span class="badge badge-exists">موجود</span></td><td>CRUD کامل، سررسید، تمدید، پیگیری</td></tr>
+<tr><td>پیگیری‌ها</td><td><span class="badge badge-exists">موجود</span></td><td>CRUD با پیگیری مشتری/قرارداد/ملک، وضعیت تکمیل</td></tr>
+<tr><td>لاگ تماس‌ها</td><td><span class="badge badge-exists">موجود</span></td><td>ثبت تماس ورودی/خروجی/SMS/حضوری با نتیجه‌گیری</td></tr>
+<tr><td>داشبورد عملیاتی</td><td><span class="badge badge-exists">موجود</span></td><td>آمار کلی، نمودارها، سررسیدها، پیگیری‌های عقب‌افتاده</td></tr>
+<tr><td>جستجوی هوشمند</td><td><span class="badge badge-exists">موجود</span></td><td>جستجوی یکپارچه در تمام موجودیت‌ها</td></tr>
+<tr><td>مدیریت کاربران</td><td><span class="badge badge-exists">موجود</span></td><td>CRUD با ۴ نقش، فعال/غیرفعال</td></tr>
+<tr><td>مناطق و محله‌ها</td><td><span class="badge badge-exists">موجود</span></td><td>مدیریت سلسله‌مراتبی منطقه/محله</td></tr>
+<tr><td>گزارش‌ها</td><td><span class="badge badge-exists">موجود</span></td><td>نمودارهای Recharts، آمار مالی</td></tr>
+<tr><td>خروجی اکسل</td><td><span class="badge badge-exists">موجود</span></td><td>خروجی Excel از املاک و مشتریان</td></tr>
+<tr><td>حسابرسی</td><td><span class="badge badge-exists">موجود</span></td><td>Audit Log کامل تمام عملیات</td></tr>
+<tr><td>پشتیبان‌گیری</td><td><span class="badge badge-exists">موجود</span></td><td>پشتیبان‌گیری خودکار و دستی SQLite</td></tr>
+</tbody>
+</table>
+
+<h2>1.2 مدل‌های Prisma موجود</h2>
+
+<p>در حال حاضر ۲۶ مدل Prisma و ۱۳ Enum در schema.prisma تعریف شده است. این مدل‌ها تمام ساختار داده‌ای فعلی سیستم را تشکیل می‌دهند. نکته مهم این است که هیچ مدل مربوط به Lead، Deal، Task یا Activity در schema فعلی وجود ندارد. سیستم فعلی فقط مدل‌های مرتبط با مدیریت اطلاعات املاک و قراردادهای اجاره را دارد.</p>
+
+<table>
+<thead>
+<tr><th>مدل</th><th>فیلدها</th><th>توضیح</th><th>وضعیت در v1.1</th></tr>
+</thead>
+<tbody>
+<tr><td>User</td><td>11</td><td>کاربران سیستم با ۴ نقش</td><td>فقط Relation جدید اضافه می‌شود</td></tr>
+<tr><td>Region</td><td>7</td><td>مناطق شهری</td><td>بدون تغییر</td></tr>
+<tr><td>Neighborhood</td><td>8</td><td>محله‌ها</td><td>بدون تغییر</td></tr>
+<tr><td>Customer</td><td>22</td><td>مشتریان (رمزگذاری شده)</td><td>Relation جدید اضافه می‌شود</td></tr>
+<tr><td>CustomerRole</td><td>3</td><td>نقش مشتری</td><td>بدون تغییر</td></tr>
+<tr><td>CustomerTag</td><td>3</td><td>برچسب مشتری</td><td>بدون تغییر</td></tr>
+<tr><td>CustomerSourceRecord</td><td>3</td><td>منبع مشتری</td><td>بدون تغییر</td></tr>
+<tr><td>DivarCustomerInfo</td><td>12</td><td>اطلاعات مشتری دیوار</td><td>بدون تغییر</td></tr>
+<tr><td>InternalCustomerInfo</td><td>6</td><td>اطلاعات مشتری حضوری</td><td>بدون تغییر</td></tr>
+<tr><td>ContactLog</td><td>14</td><td>لاگ تماس‌ها</td><td>بدون تغییر (همزیستی با Activity)</td></tr>
+<tr><td>FollowUp</td><td>15</td><td>پیگیری‌ها</td><td>بدون تغییر (همزیستی با Task)</td></tr>
+<tr><td>Property</td><td>52</td><td>املاک (فروش + اجاره)</td><td>Relation جدید اضافه می‌شود</td></tr>
+<tr><td>RentalInfo</td><td>14</td><td>اطلاعات اجاره</td><td>بدون تغییر</td></tr>
+<tr><td>SaleInfo</td><td>11</td><td>اطلاعات فروش</td><td>بدون تغییر</td></tr>
+<tr><td>PropertyStatusHistory</td><td>6</td><td>تاریخچه وضعیت ملک</td><td>بدون تغییر</td></tr>
+<tr><td>CustomerRequirement</td><td>34</td><td>تقاضای مشتری</td><td>Relation جدید اضافه می‌شود</td></tr>
+<tr><td>RequirementRegion</td><td>3</td><td>مناطق تقاضا</td><td>بدون تغییر</td></tr>
+<tr><td>RequirementNeighborhood</td><td>3</td><td>محله‌های تقاضا</td><td>بدون تغییر</td></tr>
+<tr><td>RequirementAmenity</td><td>4</td><td>امکانات تقاضا</td><td>بدون تغییر</td></tr>
+<tr><td>PropertyMatch</td><td>10</td><td>تطبیق املاک</td><td>نیاز به اتصال به Deal</td></tr>
+<tr><td>RentalContract</td><td>16</td><td>قرارداد اجاره</td><td>بدون تغییر</td></tr>
+<tr><td>Notification</td><td>7</td><td>اعلان‌ها</td><td>انواع جدید اضافه می‌شود</td></tr>
+<tr><td>Attachment</td><td>8</td><td>فایل‌های پیوست</td><td>FK جدید اضافه می‌شود</td></tr>
+<tr><td>AuditLog</td><td>8</td><td>لاگ حسابرسی</td><td>entityType جدید اضافه می‌شود</td></tr>
+<tr><td>SavedFilter</td><td>5</td><td>فیلترهای ذخیره شده</td><td>بدون تغییر</td></tr>
+<tr><td>AppSetting</td><td>3</td><td>تنظیمات برنامه</td><td>بدون تغییر</td></tr>
+</tbody>
+</table>
+
+<h2>1.3 API های موجود</h2>
+
+<p>سیستم فعلی ۳۰ API Endpoint در ۱۵ گروه منابع دارد. تمام API Routes از الگوی یکسانی پیروی می‌کنند: احراز هویت از طریق <code>requireAuth</code> یا <code>requirePermission</code>، فیلتر بر اساس نقش (CONSULTANT فقط داده‌های خودش را می‌بیند)، لاگ حسابرسی، و سریال‌سازی BigInt. هیچ API برای Lead، Deal، Task یا Activity وجود ندارد.</p>
+
+<table>
+<thead>
+<tr><th>ماژول</th><th>Endpoint</th><th>متدها</th><th>وضعیت در v1.1</th></tr>
+</thead>
+<tbody>
+<tr><td>Auth</td><td>2</td><td>POST, DELETE</td><td>بدون تغییر</td></tr>
+<tr><td>Dashboard</td><td>1</td><td>GET</td><td>گسترش با KPI فروش</td></tr>
+<tr><td>Customers</td><td>3</td><td>GET, POST, PUT, DELETE</td><td>بدون تغییر</td></tr>
+<tr><td>Properties</td><td>3</td><td>GET, POST, PUT, DELETE</td><td>بدون تغییر</td></tr>
+<tr><td>Requirements</td><td>3</td><td>GET, POST, PUT, DELETE</td><td>بدون تغییر</td></tr>
+<tr><td>Matches</td><td>2</td><td>GET, PATCH</td><td>گسترش با اتصال به Deal</td></tr>
+<tr><td>Contracts</td><td>3</td><td>GET, POST, PUT, DELETE</td><td>بدون تغییر</td></tr>
+<tr><td>Followups</td><td>2</td><td>GET, POST, PUT, DELETE</td><td>بدون تغییر</td></tr>
+<tr><td>Contact Logs</td><td>2</td><td>GET, POST, PUT, DELETE</td><td>بدون تغییر</td></tr>
+<tr><td>Users</td><td>2</td><td>GET, POST, PUT, DELETE</td><td>بدون تغییر</td></tr>
+<tr><td>Regions</td><td>1</td><td>GET, POST, PUT</td><td>بدون تغییر</td></tr>
+<tr><td>Audit Logs</td><td>1</td><td>GET</td><td>entityType جدید</td></tr>
+<tr><td>Search</td><td>1</td><td>GET</td><td>جستجو در Lead/Deal</td></tr>
+<tr><td>Notifications</td><td>1</td><td>GET, PUT, DELETE</td><td>انواع جدید</td></tr>
+<tr><td>Settings</td><td>1</td><td>GET, PUT</td><td>بدون تغییر</td></tr>
+<tr><td>Excel</td><td>1</td><td>POST</td><td>خروجی گزارش فروش</td></tr>
+<tr><td>Backups</td><td>1</td><td>GET, POST, PUT, DELETE</td><td>بدون تغییر</td></tr>
+<tr><td>Attachments</td><td>1</td><td>GET, POST, DELETE</td><td>پشتیبانی از Lead/Deal</td></tr>
+<tr><td style="color:var(--danger);font-weight:700">Leads</td><td style="color:var(--danger)">0</td><td>-</td><td><span class="badge badge-missing">جديد</span></td></tr>
+<tr><td style="color:var(--danger);font-weight:700">Deals</td><td style="color:var(--danger)">0</td><td>-</td><td><span class="badge badge-missing">جديد</span></td></tr>
+<tr><td style="color:var(--danger);font-weight:700">Tasks</td><td style="color:var(--danger)">0</td><td>-</td><td><span class="badge badge-missing">جديد</span></td></tr>
+<tr><td style="color:var(--danger);font-weight:700">Activities</td><td style="color:var(--danger)">0</td><td>-</td><td><span class="badge badge-missing">جديد</span></td></tr>
+<tr><td style="color:var(--danger);font-weight:700">Sales Dashboard</td><td style="color:var(--danger)">0</td><td>-</td><td><span class="badge badge-missing">جديد</span></td></tr>
+</tbody>
+</table>
+
+<h2>1.4 صفحات Frontend موجود</h2>
+
+<p>سیستم فعلی یک SPA با ۱۸ آیتم منو در ۷ گروه است. تمام مسیریابی از طریق <code>switch/case</code> در <code>crm-app.tsx</code> انجام می‌شود. هیچ صفحه‌ای برای Lead، Deal، Pipeline یا Task وجود ندارد. داشبورد فعلی یک داشبورد عملیاتی است (آمار املاک، مشتریان، قراردادها) نه یک داشبورد فروش.</p>
+
+<table>
+<thead>
+<tr><th>گروه منو</th><th>آیتم‌ها</th><th>وضعیت</th></tr>
+</thead>
+<tbody>
+<tr><td>اصلی</td><td>داشبورد</td><td>موجود - نیاز به بازطراحی</td></tr>
+<tr><td>املاک</td><td>املاک اجاره، املاک فروش</td><td>موجود - بدون تغییر</td></tr>
+<tr><td>اشخاص</td><td>مشتریان، مشتریان دیوار، مشتریان داخلی</td><td>موجود - بدون تغییر</td></tr>
+<tr><td>درخواست‌ها</td><td>درخواست‌ها، پیشنهادهای ملک</td><td>موجود - گسترش</td></tr>
+<tr><td>قراردادها</td><td>قراردادهای اجاره، سررسیدها</td><td>موجود - بدون تغییر</td></tr>
+<tr><td>پیگیری</td><td>پیگیری‌ها</td><td>موجود - بدون تغییر</td></tr>
+<tr><td>مدیریت</td><td>مناطق، گزارش‌ها، خروجی‌ها، کاربران، تنظیمات، بایگانی، لاگ</td><td>موجود - بدون تغییر</td></tr>
+<tr><td style="color:var(--danger);font-weight:700">فروش</td><td style="color:var(--danger)">Leadها، Pipeline، Dealها</td><td><span class="badge badge-missing">جديد</span></td></tr>
+<tr><td style="color:var(--danger);font-weight:700">وظایف</td><td style="color:var(--danger)">وظایف، کارهای امروز</td><td><span class="badge badge-missing">جديد</span></td></tr>
+</tbody>
+</table>
+
+<h2>1.5 تست‌های موجود</h2>
+
+<div class="callout callout-danger">
+  <strong>هشدار:</strong> هیچ تست فرمال (Jest/Vitest) در پروژه وجود ندارد. تمام تست‌ها اسکریپت‌های Python/Shell مستقل هستند که API ها را به صورت HTTP فراخوانی می‌کنند. هیچ تست واحد، تست یکپارچگی یا تست E2E خودکاری در فرآیند CI/CD وجود ندارد. این یک ریسک جدی برای توسعه v1.1 است.
+</div>
+
+<p>در مجموع ۱۶ اسکریپت تست در پوشه <code>scripts/</code> وجود دارد. این اسکریپت‌ها از Python و JavaScript برای تست HTTP API استفاده می‌کنند. هیچ فایل <code>.test.ts</code> یا <code>.spec.ts</code> در پروژه یافت نشد. این وضعیت به معنای آن است که هر تغییر جدید در v1.1 بدون پوشش تست خودکار خواهد بود و باید یک فریمورک تست فرمال از ابتدا راه‌اندازی شود.</p>
+
+<h2>1.6 سیستم امنیتی و دسترسی</h2>
+
+<p>سیستم امنیتی فعلی شامل احراز هویت HMAC-SHA256، رمزگذاری AES-256-GCM برای فیلدهای حساس، محدودیت نرخ درخواست، محافظت CSRF، و هدرهای امنیتی است. سیستم Permission مبتنی بر ماتریس نقش-عملیات است با ۳۰+ Permission تعریف شده. این سیستم باید برای v1.1 گسترش یابد اما نه تغییر کند.</p>
+
+<table>
+<thead>
+<tr><th>مکانیزم امنیتی</th><th>وضعیت</th><th>توضیح</th></tr>
+</thead>
+<tbody>
+<tr><td>HMAC-SHA256 Session Token</td><td><span class="badge badge-exists">موجود</span></td><td>فرمت: userId:role:timestamp:signature</td></tr>
+<tr><td>AES-256-GCM Encryption</td><td><span class="badge badge-exists">موجود</span></td><td>فیلدهای حساس مشتری (شماره تلفن، کد ملی)</td></tr>
+<tr><td>SHA-256 Hashing</td><td><span class="badge badge-exists">موجود</span></td><td>جستجوی فیلدهای رمزگذاری شده</td></tr>
+<tr><td>Rate Limiting</td><td><span class="badge badge-exists">موجود</span></td><td>Auth: 5/15min, General: 300/min</td></tr>
+<tr><td>CSRF Protection</td><td><span class="badge badge-exists">موجود</span></td><td>Origin validation + SameSite cookie</td></tr>
+<tr><td>CSP Headers</td><td><span class="badge badge-exists">موجود</span></td><td>Content Security Policy</td></tr>
+<tr><td>Session Rotation</td><td><span class="badge badge-exists">موجود</span></td><td>چرخش توکن هر ۱ ساعت</td></tr>
+<tr><td>Data Scope (CONSULTANT)</td><td><span class="badge badge-exists">موجود</span></td><td>مشاور فقط داده‌های خودش را می‌بیند</td></tr>
+<tr><td>Permission Matrix</td><td><span class="badge badge-exists">موجود</span></td><td>۳۰+ Permission در ۴ نقش</td></tr>
+<tr><td>Lead/Deal Permission</td><td><span class="badge badge-missing">مفقود</span></td><td>۱۸ Permission جدید برای v1.1</td></tr>
+<tr><td>Lead Encryption</td><td><span class="badge badge-missing">مفقود</span></td><td>رمزگذاری فیلدهای حساس Lead</td></tr>
+</tbody>
+</table>
+
+</div>
+
+<!-- ==================== PART 2: GAP ANALYSIS ==================== -->
+<div class="page-break"></div>
+<div class="page body-content">
+
+<h1>بخش دوم: Gap Analysis</h1>
+
+<p>در این بخش، هر قابلیت نسخه 1.1 به صورت جداگانه بررسی می‌شود. برای هر قابلیت، وضعیت فعلی، بخش‌های مفقوده، تغییرات لازم در هر لایه، و اولویت‌بندی مشخص شده است. این تحلیل بر اساس مقایسه مستقیم بین کد منبع فعلی و Design Document نسخه 1.1 انجام شده است.</p>
+
+<!-- 2.1 Lead Management -->
+<div class="feature-gap">
+  <div class="feature-gap-header">2.1 Lead Management</div>
+  <div class="feature-gap-body">
+    <table>
+      <tr><td>وضعیت فعلی</td><td><span class="badge badge-missing">مفقود کامل</span> — مشتریان مستقیماً ثبت می‌شوند بدون مرحله جذب. هیچ مدل Lead، API یا صفحه‌ای وجود ندارد.</td></tr>
+      <tr><td>بخش‌های مفقود</td><td>مدل Lead، LeadTag، Lead API (11 endpoint)، صفحه لیست Lead، جزئیات Lead، فرم Lead، تبدیل Lead به Customer، Lead Status Flow، جستجو در Lead، رمزگذاری فیلدهای Lead</td></tr>
+      <tr><td>تغییرات Backend</td><td>ایجاد <code>src/app/api/leads/route.ts</code> و <code>src/app/api/leads/[id]/route.ts</code> و <code>src/app/api/leads/[id]/convert/route.ts</code> و <code>src/app/api/leads/[id]/status/route.ts</code> و <code>src/app/api/leads/[id]/activities/route.ts</code> و <code>src/app/api/leads/[id]/deals/route.ts</code> و <code>src/app/api/leads/[id]/tags/route.ts</code> — در مجموع 8 فایل API جدید</td></tr>
+      <tr><td>تغییرات Frontend</td><td>ایجاد <code>leads.tsx</code> و <code>lead-detail.tsx</code> و <code>lead-form.tsx</code> — اضافه‌کردن آیتم منو «Leadها» — اضافه‌کردن tab در <code>crm-app.tsx</code></td></tr>
+      <tr><td>تغییرات Database</td><td>ایجاد جدول Lead (25 فیلد) و LeadTag (3 فیلد) — اضافه‌کردن Enum های LeadSource و LeadStatus — اضافه‌کردن Relation به User و Customer</td></tr>
+      <tr><td>تغییرات API</td><td>11 Endpoint جدید: GET/POST /api/leads, GET/PUT/DELETE /api/leads/[id], POST /api/leads/[id]/convert, POST /api/leads/[id]/status, GET /api/leads/[id]/activities, GET /api/leads/[id]/deals, POST/DELETE /api/leads/[id]/tags</td></tr>
+      <tr><td>تست‌های لازم</td><td>15 Unit Test (CRUD, State Transition, Conversion, Validation) + 12 Integration Test (API)</td></tr>
+      <tr><td>اولویت</td><td><span class="badge badge-high">بالا</span> — هسته اصلی تبدیل CRM به سیستم فروش</td></tr>
+    </table>
+  </div>
+</div>
+
+<h3>تحلیل جزئی Lead Management</h3>
+
+<p><strong>مدل Lead:</strong> هیچ مدلی به نام Lead در schema.prisma وجود ندارد. در حال حاضر مشتریان مستقیماً از طریق <code>Customer</code> مدل ثبت می‌شوند که فیلدهای اجباری مانند نام، کد و شماره تلفن دارد. مدل Lead باید اجازه ثبت اطلاعات ناقص (فقط شماره تلفن) را بدهد. Design Document مدل Lead را با ۲۵ فیلد، ۸ ایندکس و ۶ Relation مشخص کرده است.</p>
+
+<p><strong>تبدیل Lead به Customer:</strong> هیچ مکانیزمی برای تبدیل یک Lead واجد شرایط به مشتری وجود ندارد. Design Document یک API اختصاصی (<code>POST /api/leads/[id]/convert</code>) تعریف کرده که باید یک Transaction اتمیک برای ایجاد Customer از Lead و به‌روزرسانی وضعیت Lead به CONVERTED انجام دهد.</p>
+
+<p><strong>Lead Status Flow:</strong> Design Document یک State Machine کامل با ۹ وضعیت (NEW, CONTACTED, QUALIFIED, UNQUALIFIED, PROPOSAL_SENT, NEGOTIATION, CONVERTED, LOST, RECYCLED) و قوانین انتقال مشخص تعریف کرده است. هیچ یک از این وضعیت‌ها یا انتقال‌ها در سیستم فعلی وجود ندارد.</p>
+
+<p><strong>رمزگذاری:</strong> فیلدهای حساس Lead (phonePrimary, phoneSecondary, nationalId) باید با AES-256-GCM رمزگذاری شوند و SHA-256 Hash برای جستجو ذخیره شود. الگوی فعلی در <code>field-encryption.ts</code> فقط برای Customer و Property پیاده‌سازی شده و باید برای Lead نیز گسترش یابد.</p>
+
+<!-- 2.2 Deal Pipeline -->
+<div class="feature-gap">
+  <div class="feature-gap-header">2.2 Deal Pipeline</div>
+  <div class="feature-gap-body">
+    <table>
+      <tr><td>وضعیت فعلی</td><td><span class="badge badge-missing">مفقود کامل</span> — فقط RentalContract وجود دارد. هیچ مدل Deal، Pipeline یا Stage Management وجود ندارد.</td></tr>
+      <tr><td>بخش‌های مفقود</td><td>مدل Deal، DealStageHistory، Deal API (10 endpoint)، صفحه Pipeline Kanban، صفحه لیست Deal، جزئیات Deal، فرم Deal، Stage Transition، Pipeline Dashboard</td></tr>
+      <tr><td>تغییرات Backend</td><td>ایجاد <code>src/app/api/deals/route.ts</code> و <code>src/app/api/deals/[id]/route.ts</code> و <code>src/app/api/deals/[id]/stage/route.ts</code> و <code>src/app/api/deals/[id]/history/route.ts</code> و <code>src/app/api/deals/[id]/activities/route.ts</code> و <code>src/app/api/deals/pipeline/route.ts</code> و <code>src/app/api/deals/stats/route.ts</code> — در مجموع 7 فایل API جدید</td></tr>
+      <tr><td>تغییرات Frontend</td><td>ایجاد <code>sales-pipeline.tsx</code> (Kanban با Drag & Drop) و <code>pipeline-card.tsx</code> و <code>deals.tsx</code> و <code>deal-detail.tsx</code> و <code>deal-form.tsx</code> و <code>deal-stage-badge.tsx</code> — ریسک بالا: Kanban Drag & Drop</td></tr>
+      <tr><td>تغییرات Database</td><td>ایجاد جدول Deal (25 فیلد) و DealStageHistory (6 فیلد) — اضافه‌کردن Enum های DealType و DealStage — اضافه‌کردن Relation به Lead, Customer, Property, Requirement, User</td></tr>
+      <tr><td>تغییرات API</td><td>10 Endpoint جدید: GET/POST /api/deals, GET/PUT/DELETE /api/deals/[id], POST /api/deals/[id]/stage, GET /api/deals/[id]/history, GET /api/deals/[id]/activities, GET /api/deals/pipeline, GET /api/deals/stats</td></tr>
+      <tr><td>تست‌های لازم</td><td>15 Unit Test (CRUD, Stage Change, Pipeline, State Transition) + 12 Integration Test + 3 E2E Test</td></tr>
+      <tr><td>اولویت</td><td><span class="badge badge-high">بالا</span> — هسته اصلی Sales Pipeline</td></tr>
+    </table>
+  </div>
+</div>
+
+<h3>تحلیل جزئی Deal Pipeline</h3>
+
+<p><strong>رابطه با RentalContract:</strong> Design Document تصمیم گرفته که Deal و RentalContract موجودیت‌های جداگانه‌ای باشند. RentalContract فعلی بدون تغییر حفظ می‌شود. وقتی یک Deal به مرحله CONTRACT می‌رسد، یک RentalContract می‌تواند از آن ایجاد شود. اما Design Document مشخص نکرده که این ایجاد خودکار باشد یا دستی. این یک نقطه ابهام در معماری است که باید قبل از پیاده‌سازی روشن شود.</p>
+
+<p><strong>Stage Management:</strong> Design Document یک State Machine با ۸ مرحله (NEW, CONTACTED, VISIT, NEGOTIATION, OFFER, CONTRACT, WON, LOST) تعریف کرده است. هر تغییر مرحله باید در DealStageHistory ثبت شود. قوانین انتقال اجازه بازگشت به مرحله قبل را نمی‌دهند (مگر ایجاد Deal جدید). این یک محدودیت مهم است که باید در UI به وضوح نمایش داده شود.</p>
+
+<p><strong>Kanban Drag & Drop:</strong> پیاده‌سازی نمای Kanban با Drag & Drop در React/Next.js ریسک بالایی دارد. این نیاز به یک کتابخانه DnD (مانند <code>@dnd-kit/core</code> یا <code>react-beautiful-dnd</code>) دارد. در حال حاضر هیچ وابستگی DnD در پروژه وجود ندارد.</p>
+
+<!-- 2.3 Activity System -->
+<div class="feature-gap">
+  <div class="feature-gap-header">2.3 Activity System</div>
+  <div class="feature-gap-body">
+    <table>
+      <tr><td>وضعیت فعلی</td><td><span class="badge badge-partial">جزئی</span> — ContactLog و FollowUp وجود دارند اما Activity Timeline مرکزی مفقود است</td></tr>
+      <tr><td>بخش‌های مفقود</td><td>مدل Activity، Activity API (6 endpoint)، Activity Timeline Component، ارتباط Activity با Lead/Deal/Task، فیلتر Activity بر اساس موجودیت</td></tr>
+      <tr><td>تغییرات Backend</td><td>ایجاد <code>src/app/api/activities/route.ts</code> و <code>src/app/api/activities/[id]/route.ts</code> و <code>src/app/api/activities/timeline/route.ts</code> — در مجموع 3 فایل API جدید</td></tr>
+      <tr><td>تغییرات Frontend</td><td>ایجاد <code>activity-timeline.tsx</code> و <code>activity-item.tsx</code> — ادغام در صفحات Lead Detail و Deal Detail</td></tr>
+      <tr><td>تغییرات Database</td><td>ایجاد جدول Activity (16 فیلد) — اضافه‌کردن Enum ActivityType — 5 FK اختیاری (leadId, dealId, customerId, propertyId, taskId)</td></tr>
+      <tr><td>تغییرات API</td><td>6 Endpoint جدید: GET/POST /api/activities, GET/PUT/DELETE /api/activities/[id], GET /api/activities/timeline</td></tr>
+      <tr><td>تست‌های لازم</td><td>10 Unit Test (CRUD, Timeline, Polymorphic Query) + 6 Integration Test</td></tr>
+      <tr><td>اولویت</td><td><span class="badge badge-high">بالا</span> — Timeline مرکزی برای ردیابی فعالیت‌ها</td></tr>
+    </table>
+  </div>
+</div>
+
+<h3>تحلیل جزئی Activity System</h3>
+
+<p><strong>معماری چند-FK:</strong> Design Document از رویکرد Multiple Foreign Keys برای اتصال Activity به موجودیت‌ها استفاده کرده است. این ساده‌ترین و قابل‌فهم‌ترین رویکرد برای SQLite است، اما دارای محدودیت‌هایی است: اضافه‌کردن موجودیت جدید در آینده نیاز به اضافه‌کردن FK جدید خواهد داشت. با این حال، برای محدوده v1.1 این رویکرد مناسب است.</p>
+
+<p><strong>همزیستی با ContactLog و FollowUp:</strong> Design Document تصمیم گرفته که ContactLog و FollowUp موجود حفظ شوند و Activity جدید برای ماژول‌های جدید (Lead, Deal, Task) استفاده شود. این یک تصمیم عمل‌گرایانه است که از شکستن API فعلی جلوگیری می‌کند، اما در بلندمدت (v2.0) باید Activity به عنوان مدل واحد جایگزین شود.</p>
+
+<p><strong>Validation:</strong> Design Document تعیین کرده که هر Activity باید حداقل به یک موجودیت متصل باشد (حداقل یکی از leadId/dealId/customerId/propertyId باید مقدار داشته باشد). این یک Constraint مهم است که باید در سطح API و Database اعمال شود.</p>
+
+<!-- 2.4 Task Management -->
+<div class="feature-gap">
+  <div class="feature-gap-header">2.4 Task Management</div>
+  <div class="feature-gap-body">
+    <table>
+      <tr><td>وضعیت فعلی</td><td><span class="badge badge-missing">مفقود کامل</span> — فقط FollowUp محدود وجود دارد. هیچ مدل Task اختصاصی وجود ندارد.</td></tr>
+      <tr><td>بخش‌های مفقود</td><td>مدل Task، Task API (8 endpoint)، صفحه لیست Task، صفحه کارهای امروز، فرم Task، Assignment، Reminder، Sub-task</td></tr>
+      <tr><td>تغییرات Backend</td><td>ایجاد <code>src/app/api/tasks/route.ts</code> و <code>src/app/api/tasks/[id]/route.ts</code> و <code>src/app/api/tasks/[id]/complete/route.ts</code> و <code>src/app/api/tasks/today/route.ts</code> و <code>src/app/api/tasks/overdue/route.ts</code> — در مجموع 5 فایل API جدید</td></tr>
+      <tr><td>تغییرات Frontend</td><td>ایجاد <code>tasks.tsx</code> و <code>task-form.tsx</code> — اضافه‌کردن آیتم منو «وظایف» — اضافه‌کردن tab در <code>crm-app.tsx</code></td></tr>
+      <tr><td>تغییرات Database</td><td>ایجاد جدول Task (18 فیلد) — اضافه‌کردن Enum های TaskPriority و TaskStatus — FK های assignedToId, createdById, leadId, dealId, customerId, propertyId, parentTaskId</td></tr>
+      <tr><td>تغییرات API</td><td>8 Endpoint جدید: GET/POST /api/tasks, GET/PUT/DELETE /api/tasks/[id], POST /api/tasks/[id]/complete, GET /api/tasks/today, GET /api/tasks/overdue</td></tr>
+      <tr><td>تست‌های لازم</td><td>12 Unit Test (CRUD, Complete, Assign, Overdue) + 8 Integration Test + 2 E2E Test</td></tr>
+      <tr><td>اولویت</td><td><span class="badge badge-medium">متوسط</span> — مهم اما وابسته به Lead و Deal</td></tr>
+    </table>
+  </div>
+</div>
+
+<h3>تحلیل جزئی Task Management</h3>
+
+<p><strong>تفاوت با FollowUp:</strong> FollowUp فعلی فقط به مشتری و قرارداد متصل می‌شود و فقط یک وضعیت (completed/not) دارد. Task جدید به Lead/Deal/Customer/Property متصل می‌شود، اولویت (URGENT/HIGH/MEDIUM/LOW) و وضعیت (PENDING/IN_PROGRESS/COMPLETED/CANCELLED/OVERDUE) دارد، و از Sub-task پشتیبانی می‌کند. این یک ارتقای کیفی بزرگ است.</p>
+
+<p><strong>Assignment:</strong> Design Document تعیین کرده که فقط ADMIN و MANAGER می‌توانند Task به دیگران اختصاص دهند (TASK_ASSIGN). CONSULTANT فقط می‌تواند Task برای خودش ایجاد کند. این منطق باید در API و UI پیاده‌سازی شود.</p>
+
+<!-- 2.5 Lead Scoring -->
+<div class="feature-gap">
+  <div class="feature-gap-header">2.5 Lead Scoring</div>
+  <div class="feature-gap-body">
+    <table>
+      <tr><td>وضعیت فعلی</td><td><span class="badge badge-missing">مفقود کامل</span> — هیچ سیستم امتیازدهی Lead وجود ندارد</td></tr>
+      <tr><td>بخش‌های مفقود</td><td>Score Engine، Score History، Automation Trigger، قوانین قابل تنظیم، مدل LeadScoreHistory</td></tr>
+      <tr><td>تغییرات Backend</td><td>ایجاد <code>src/lib/lead-scoring.ts</code> (الگوریتم امتیازدهی) — اضافه‌کردن <code>leadScore</code> به مدل Lead — ایجاد LeadScoreHistory (مدل جدید)</td></tr>
+      <tr><td>تغییرات Frontend</td><td>ایجاد <code>lead-score-badge.tsx</code> — نمایش امتیاز در لیست Lead و جزئیات Lead</td></tr>
+      <tr><td>تغییرات Database</td><td>فیلد <code>leadScore</code> در مدل Lead — مدل LeadScoreHistory (در صورت نیاز به تاریخچه) — جدول تنظیمات قوانین</td></tr>
+      <tr><td>تغییرات API</td><td>GET /api/leads/score-rules (تنظیمات) — PUT /api/leads/score-rules (به‌روزرسانی) — محاسبه خودکار در هنگام تغییر وضعیت</td></tr>
+      <tr><td>تست‌های لازم</td><td>8 Unit Test (محاسبه امتیاز، اعمال قوانین، به‌روزرسانی) + 4 Integration Test</td></tr>
+      <tr><td>اولویت</td><td><span class="badge badge-medium">متوسط</span> — وابسته به Lead Management</td></tr>
+    </table>
+  </div>
+</div>
+
+<h3>تحلیل جزئی Lead Scoring</h3>
+
+<p><strong>قوانین Design Document:</strong> Design Document قوانین امتیازدهی را مشخص کرده: شماره تلفن معتبر +20، بودجه مشخص +15، بازدید +30، مذاکره +40. این قوانین باید قابل تنظیم باشند (ذخیره در AppSetting یا جدول جداگانه) تا مدیر بتواند بدون تغییر کد، قوانین را اصلاح کند.</p>
+
+<p><strong>نقطه ابهام:</strong> Design Document یک مدل <code>LeadScoreHistory</code> برای ردیابی تاریخچه امتیازها تعریف نکرده، اما در بخش Automation Engine به آن اشاره کرده است. این یک شکاف در Design Document است که باید قبل از پیاده‌سازی تکمیل شود. بدون تاریخچه امتیاز، تحلیل روند امتیازدهی ممکن نخواهد بود.</p>
+
+<!-- 2.6 Automation Engine -->
+<div class="feature-gap">
+  <div class="feature-gap-header">2.6 Automation Engine</div>
+  <div class="feature-gap-body">
+    <table>
+      <tr><td>وضعیت فعلی</td><td><span class="badge badge-missing">مفقود کامل</span> — هیچ سیستم اتوماسیون رویداد-محور وجود ندارد</td></tr>
+      <tr><td>بخش‌های مفقود</td><td>مدل AutomationRule، AutomationTrigger، AutomationAction، AutomationExecutionLog، Rule Engine، Event Bus، Action Executor</td></tr>
+      <tr><td>تغییرات Backend</td><td>ایجاد <code>src/lib/automation-engine.ts</code> (هسته) — 4 مدل جدید — API مدیریت Rule ها — Hook در API Routes موجود برای فعال‌سازی Trigger</td></tr>
+      <tr><td>تغییرات Frontend</td><td>صفحه مدیریت اتوماسیون (فقط ADMIN/MANAGER) — نمایش Execution Log</td></tr>
+      <tr><td>تغییرات Database</td><td>4 جدول جدید: AutomationRule, AutomationTrigger, AutomationAction, AutomationExecutionLog</td></tr>
+      <tr><td>تغییرات API</td><td>CRUD برای AutomationRule — GET /api/automation/logs — POST /api/automation/execute/[id]</td></tr>
+      <tr><td>تست‌های لازم</td><td>12 Unit Test (Trigger evaluation, Action execution, Rule CRUD) + 8 Integration Test</td></tr>
+      <tr><td>اولویت</td><td><span class="badge badge-medium">متوسط</span> — وابسته به Lead, Deal, Task</td></tr>
+    </table>
+  </div>
+</div>
+
+<h3>تحلیل جزئی Automation Engine</h3>
+
+<p><strong>معماری Design Document:</strong> Design Document یک سیستم اتوماسیون رویداد-محور با الگوی EVENT → ACTION تعریف کرده. هر Rule شامل Trigger (شرط فعال‌سازی) و Action (عملیات اجرایی) است. این یک سیستم انعطاف‌پذیر است اما پیچیدگی پیاده‌سازی بالایی دارد.</p>
+
+<p><strong>نقطه ابهام:</strong> Design Document جزئیات فنی Automation Engine را به صورت کامل مشخص نکرده. سوالات باز شامل: مدل داده‌ای دقیق AutomationRule، نحوه ارزیابی Trigger (polling vs event-driven)، مدیریت خطا در Action Execution، و محدودیت نرخ اجرای Rule ها. این موارد باید قبل از پیاده‌سازی طراحی شوند.</p>
+
+<p><strong>ادغام با API موجود:</strong> برای فعال‌سازی Trigger، باید Hook هایی در API Routes موجود اضافه شوند. به عنوان مثال، وقتی یک Lead ایجاد می‌شود (POST /api/leads)، باید یک Event به Automation Engine ارسال شود. این نیازمند تغییر در تمام API Routes مربوطه است.</p>
+
+<!-- 2.7 Matching Integration -->
+<div class="feature-gap">
+  <div class="feature-gap-header">2.7 Matching Integration</div>
+  <div class="feature-gap-body">
+    <table>
+      <tr><td>وضعیت فعلی</td><td><span class="badge badge-partial">جزئی</span> — الگوریتم تطبیق موجود است اما اتصال به Deal مفقود است</td></tr>
+      <tr><td>بخش‌های مفقود</td><td>اتصال PropertyMatch به Deal، ایجاد Deal از Match، جریان Lead → Requirement → Match → Deal</td></tr>
+      <tr><td>تغییرات Backend</td><td>تغییر <code>src/app/api/matches/[id]/route.ts</code> — اضافه‌کردن Action جدید <code>create-deal</code> — اضافه‌کردن FK <code>dealId</code> به PropertyMatch</td></tr>
+      <tr><td>تغییرات Frontend</td><td>دکمه «ایجاد Deal از Match» در صفحه <code>property-matches.tsx</code></td></tr>
+      <tr><td>تغییرات Database</td><td>اضافه‌کردن فیلد <code>dealId</code> به PropertyMatch — Relation جدید</td></tr>
+      <tr><td>تغییرات API</td><td>PATCH /api/matches/[id] با action=create-deal — یا POST /api/matches/[id]/create-deal</td></tr>
+      <tr><td>تست‌های لازم</td><td>6 Unit Test + 4 Integration Test</td></tr>
+      <tr><td>اولویت</td><td><span class="badge badge-high">بالا</span> — پل بین سیستم موجود و سیستم جدید</td></tr>
+    </table>
+  </div>
+</div>
+
+<h3>تحلیل جزئی Matching Integration</h3>
+
+<p><strong>الگوریتم موجود:</strong> <code>match-scoring.ts</code> یک الگوریتم تطبیق وزنی ۵ معیاره دارد (نوع ملک ۳۰٪، منطقه ۲۰٪، اتاق خواب ۱۵٪، مساحت ۱۵٪، قیمت ۲۰٪) که امتیاز ۰-۱۰۰ محاسبه می‌کند. این الگوریتم باید حفظ شود و فقط یک لایه اتصال به Deal اضافه شود.</p>
+
+<p><strong>جریان کامل:</strong> Design Document جریان Lead → Customer → Requirement → Property Match → Deal را تعریف کرده. در حال حاضر، وقتی یک Match تأیید یا معرفی می‌شود، فقط وضعیت Requirement به‌روزرسانی می‌شود. در v1.1، باید امکان ایجاد Deal از Match وجود داشته باشد.</p>
+
+<!-- 2.8 Commission System -->
+<div class="feature-gap">
+  <div class="feature-gap-header">2.8 Commission System</div>
+  <div class="feature-gap-body">
+    <table>
+      <tr><td>وضعیت فعلی</td><td><span class="badge badge-missing">مفقود کامل</span> — هیچ سیستم کمیسیون وجود ندارد</td></tr>
+      <tr><td>بخش‌های مفقود</td><td>مدل Commission، محاسبه کمیسیون، گزارش کمیسیون، توزیع کمیسیون بین مشاوران</td></tr>
+      <tr><td>تغییرات Backend</td><td>فیلدهای <code>commissionAmount</code> و <code>commissionPercent</code> در مدل Deal (در Design Document تعریف شده) — API گزارش کمیسیون</td></tr>
+      <tr><td>تغییرات Frontend</td><td>نمایش کمیسیون در جزئیات Deal — گزارش کمیسیون در داشبورد فروش</td></tr>
+      <tr><td>تغییرات Database</td><td>فیلدهای <code>commissionAmount</code> و <code>commissionPercent</code> در جدول Deal — در صورت نیاز مدل Commission جداگانه</td></tr>
+      <tr><td>تغییرات API</td><td>GET /api/sales-dashboard/commission — یا ادغام در Dashboard API</td></tr>
+      <tr><td>تست‌های لازم</td><td>6 Unit Test + 4 Integration Test</td></tr>
+      <tr><td>اولویت</td><td><span class="badge badge-low">پایین</span> — وابسته به Deal Pipeline</td></tr>
+    </table>
+  </div>
+</div>
+
+<h3>تحلیل جزئی Commission System</h3>
+
+<p>Design Document فقط فیلدهای <code>commissionAmount</code> و <code>commissionPercent</code> را در مدل Deal تعریف کرده است. یک سیستم کمیسیون کامل نیاز به مدل جداگانه برای توزیع کمیسیون بین مشاوران (در صورت همکاری)، تاریخچه پرداخت، و قوانین محاسبه دارد. این سطح از جزئیات در Design Document وجود ندارد و باید در مرحله طراحی تکمیلی مشخص شود.</p>
+
+</div>
+
+<!-- ==================== PART 3: MIGRATION PLAN ==================== -->
+<div class="page-break"></div>
+<div class="page body-content">
+
+<h1>بخش سوم: Migration Plan</h1>
+
+<p>برنامه توسعه مرحله‌ای زیر بر اساس تحلیل Gap Analysis و با در نظر گرفتن وابستگی‌های بین ماژول‌ها و ریسک‌های هر مرحله تهیه شده است. هر Phase شامل فایل‌هایی که باید ساخته شوند، فایل‌هایی که باید تغییر کنند، ریسک‌ها و تست‌های لازم است.</p>
+
+<!-- Phase 1 -->
+<div class="phase-card">
+  <div class="phase-header">
+    <div class="phase-number">1</div>
+    <div class="phase-title">Phase 1: Database + Prisma</div>
+  </div>
+
+  <h4>فایل‌هایی که باید ساخته شوند:</h4>
+  <ul>
+    <li><code>prisma/migrations/20260801000000_add_lead_enums/migration.sql</code> — اضافه‌کردن ۷ Enum جدید</li>
+    <li><code>prisma/migrations/20260801000001_add_lead_tables/migration.sql</code> — ایجاد Lead + LeadTag</li>
+    <li><code>prisma/migrations/20260801000002_add_deal_tables/migration.sql</code> — ایجاد Deal + DealStageHistory</li>
+    <li><code>prisma/migrations/20260801000003_add_activity_table/migration.sql</code> — ایجاد Activity</li>
+    <li><code>prisma/migrations/20260801000004_add_task_table/migration.sql</code> — ایجاد Task</li>
+    <li><code>prisma/migrations/20260801000005_update_existing_models/migration.sql</code> — اضافه‌کردن فیلدها و Relation های جدید</li>
+  </ul>
+
+  <h4>فایل‌هایی که باید تغییر کنند:</h4>
+  <ul>
+    <li><code>prisma/schema.prisma</code> — اضافه‌کردن ۷ Enum + ۶ مدل جدید + Relation های جدید</li>
+  </ul>
+
+  <h4>ریسک‌ها:</h4>
+  <div class="callout callout-warning">
+    <strong>ریسک متوسط:</strong> اضافه‌کردن Relation های جدید به مدل‌های موجود (User, Customer, Property) ممکن است در SQLite با داده‌های موجود مشکلاتی ایجاد کند. باید Migration ها به صورت ترتیبی و با <code>prisma migrate resolve</code> اعمال شوند. SQLite از ALTER TABLE محدود پشتیبانی می‌کند.
+  </div>
+
+  <h4>تست‌های لازم:</h4>
+  <ul>
+    <li>اعتبارسنجی <code>prisma validate</code> بدون خطا</li>
+    <li>اجرای <code>prisma migrate dev</code> بدون از دست رفتن داده</li>
+    <li>بررسی یکپارچگی داده‌های موجود پس از Migration</li>
+    <li>تست Relation های جدید (ایجاد Lead با Customer، ایجاد Deal با Property)</li>
+  </ul>
+</div>
+
+<!-- Phase 2 -->
+<div class="phase-card">
+  <div class="phase-header">
+    <div class="phase-number">2</div>
+    <div class="phase-title">Phase 2: Backend API</div>
+  </div>
+
+  <h4>فایل‌هایی که باید ساخته شوند:</h4>
+  <ul>
+    <li><code>src/app/api/leads/route.ts</code> — GET (لیست) + POST (ایجاد)</li>
+    <li><code>src/app/api/leads/[id]/route.ts</code> — GET + PUT + DELETE</li>
+    <li><code>src/app/api/leads/[id]/convert/route.ts</code> — POST (تبدیل به Customer)</li>
+    <li><code>src/app/api/leads/[id]/status/route.ts</code> — POST (تغییر وضعیت)</li>
+    <li><code>src/app/api/leads/[id]/activities/route.ts</code> — GET</li>
+    <li><code>src/app/api/leads/[id]/deals/route.ts</code> — GET</li>
+    <li><code>src/app/api/leads/[id]/tags/route.ts</code> — POST + DELETE</li>
+    <li><code>src/app/api/deals/route.ts</code> — GET + POST</li>
+    <li><code>src/app/api/deals/[id]/route.ts</code> — GET + PUT + DELETE</li>
+    <li><code>src/app/api/deals/[id]/stage/route.ts</code> — POST (تغییر مرحله)</li>
+    <li><code>src/app/api/deals/[id]/history/route.ts</code> — GET</li>
+    <li><code>src/app/api/deals/[id]/activities/route.ts</code> — GET</li>
+    <li><code>src/app/api/deals/pipeline/route.ts</code> — GET</li>
+    <li><code>src/app/api/deals/stats/route.ts</code> — GET</li>
+    <li><code>src/app/api/tasks/route.ts</code> — GET + POST</li>
+    <li><code>src/app/api/tasks/[id]/route.ts</code> — GET + PUT + DELETE</li>
+    <li><code>src/app/api/tasks/[id]/complete/route.ts</code> — POST</li>
+    <li><code>src/app/api/tasks/today/route.ts</code> — GET</li>
+    <li><code>src/app/api/tasks/overdue/route.ts</code> — GET</li>
+    <li><code>src/app/api/activities/route.ts</code> — GET + POST</li>
+    <li><code>src/app/api/activities/[id]/route.ts</code> — GET + PUT + DELETE</li>
+    <li><code>src/app/api/activities/timeline/route.ts</code> — GET</li>
+    <li><code>src/app/api/sales-dashboard/route.ts</code> — GET</li>
+    <li><code>src/app/api/sales-dashboard/pipeline/route.ts</code> — GET</li>
+    <li><code>src/app/api/sales-dashboard/conversion/route.ts</code> — GET</li>
+    <li><code>src/app/api/sales-dashboard/performance/route.ts</code> — GET</li>
+    <li><code>src/lib/lead-scoring.ts</code> — الگوریتم امتیازدهی Lead</li>
+    <li><code>src/lib/field-encryption.ts</code> — گسترش برای Lead (encryptLeadFields/decryptLeadFields)</li>
+  </ul>
+
+  <h4>فایل‌هایی که باید تغییر کنند:</h4>
+  <ul>
+    <li><code>src/lib/auth.ts</code> — اضافه‌کردن ۱۸ Permission جدید (LEAD_*, DEAL_*, TASK_*, ACTIVITY_*)</li>
+    <li><code>src/lib/field-encryption.ts</code> — اضافه‌کردن <code>encryptLeadFields</code> و <code>decryptLeadFields</code></li>
+    <li><code>src/lib/api-helpers.ts</code> — اضافه‌کردن <code>generateNextCode</code> برای 'lead' و 'deal'</li>
+    <li><code>src/app/api/search/route.ts</code> — اضافه‌کردن جستجو در Lead و Deal</li>
+    <li><code>src/app/api/matches/[id]/route.ts</code> — اضافه‌کردن Action <code>create-deal</code></li>
+    <li><code>src/app/api/dashboard/route.ts</code> — اضافه‌کردن KPI فروش</li>
+    <li><code>src/app/api/excel/route.ts</code> — اضافه‌کردن خروجی گزارش فروش</li>
+  </ul>
+
+  <h4>ریسک‌ها:</h4>
+  <div class="callout callout-warning">
+    <strong>ریسک متوسط:</strong> State Transition Rules برای Lead و Deal باید دقیق پیاده‌سازی شود. خطا در این منطق می‌تواند منجر به وضعیت‌های نامعتبر داده شود. همچنین تبدیل Lead به Customer یک Transaction پیچیده است که باید اتمیک باشد.
+  </div>
+
+  <h4>تست‌های لازم:</h4>
+  <ul>
+    <li>Unit Test: ۵۲ تست (15 Lead + 15 Deal + 12 Task + 10 Activity)</li>
+    <li>Integration Test: ۳۸ تست (12 Lead + 12 Deal + 8 Task + 6 Activity)</li>
+    <li>Permission Test: ۱۸ Permission جدید برای هر نقش</li>
+    <li>State Transition Test: تمام انتقال‌های مجاز و غیرمجاز</li>
+  </ul>
+</div>
+
+<!-- Phase 3 -->
+<div class="phase-card">
+  <div class="phase-header">
+    <div class="phase-number">3</div>
+    <div class="phase-title">Phase 3: Frontend UI</div>
+  </div>
+
+  <h4>فایل‌هایی که باید ساخته شوند:</h4>
+  <ul>
+    <li><code>src/components/crm/leads.tsx</code> — لیست Lead با فیلتر و جستجو</li>
+    <li><code>src/components/crm/lead-detail.tsx</code> — جزئیات Lead + Activity Timeline + تبدیل</li>
+    <li><code>src/components/crm/sales-pipeline.tsx</code> — نمای Kanban با Drag & Drop</li>
+    <li><code>src/components/crm/pipeline-card.tsx</code> — کارت Deal در Pipeline</li>
+    <li><code>src/components/crm/deals.tsx</code> — لیست معاملات</li>
+    <li><code>src/components/crm/deal-detail.tsx</code> — جزئیات Deal + Stage History</li>
+    <li><code>src/components/crm/tasks.tsx</code> — لیست وظایف</li>
+    <li><code>src/components/crm/activity-timeline.tsx</code> — Timeline مرکزی</li>
+    <li><code>src/components/crm/activity-item.tsx</code> — آیتم Activity</li>
+    <li><code>src/components/crm/sales-dashboard.tsx</code> — داشبورد فروش</li>
+    <li><code>src/components/crm/lead-score-badge.tsx</code> — نمایش امتیاز Lead</li>
+    <li><code>src/components/crm/deal-stage-badge.tsx</code> — نمایش مرحله Deal</li>
+    <li><code>src/components/crm/forms/lead-form.tsx</code> — فرم ایجاد/ویرایش Lead</li>
+    <li><code>src/components/crm/forms/deal-form.tsx</code> — فرم ایجاد/ویرایش Deal</li>
+    <li><code>src/components/crm/forms/task-form.tsx</code> — فرم ایجاد/ویرایش Task</li>
+    <li><code>src/hooks/useLeads.ts</code> — Hook مدیریت Lead</li>
+    <li><code>src/hooks/useDeals.ts</code> — Hook مدیریت Deal</li>
+    <li><code>src/hooks/usePipeline.ts</code> — Hook مدیریت Pipeline</li>
+    <li><code>src/hooks/useTasks.ts</code> — Hook مدیریت Task</li>
+    <li><code>src/hooks/useActivities.ts</code> — Hook مدیریت Activity</li>
+    <li><code>src/hooks/useSalesDashboard.ts</code> — Hook داشبورد فروش</li>
+  </ul>
+
+  <h4>فایل‌هایی که باید تغییر کنند:</h4>
+  <ul>
+    <li><code>src/components/crm/crm-app.tsx</code> — اضافه‌کردن آیتم‌های منوی جدید + Dynamic Import + Tab routing</li>
+    <li><code>src/components/crm/dashboard.tsx</code> — بازطراحی با KPI فروش</li>
+    <li><code>src/components/crm/property-matches.tsx</code> — اضافه‌کردن دکمه «ایجاد Deal»</li>
+    <li><code>src/lib/store.ts</code> — اضافه‌کردن فیلدهای newFilters و pipelineView</li>
+    <li><code>src/lib/api-client.ts</code> — اضافه‌کردن متدهای جدید API</li>
+  </ul>
+
+  <h4>ریسک‌ها:</h4>
+  <div class="callout callout-danger">
+    <strong>ریسک بالا:</strong> پیاده‌سازی نمای Kanban با Drag & Drop پیچیده‌ترین بخش Frontend است. نیاز به کتابخانه DnD (مثل @dnd-kit/core) دارد که باید ارزیابی و انتخاب شود. همچنین بازطراحی Dashboard فعلی بدون شکستن عملکرد موجود ریسک دارد.
+  </div>
+
+  <h4>تست‌های لازم:</h4>
+  <ul>
+    <li>Component Test: رندر هر کامپوننت جدید بدون خطا</li>
+    <li>Integration Test: جریان Lead → Convert → Deal</li>
+    <li>E2E Test: ۱۱ سناریو (3 Lead + 3 Deal + 2 Task + 1 Dashboard + 2 Permission)</li>
+  </ul>
+</div>
+
+<!-- Phase 4 -->
+<div class="phase-card">
+  <div class="phase-header">
+    <div class="phase-number">4</div>
+    <div class="phase-title">Phase 4: Automation</div>
+  </div>
+
+  <h4>فایل‌هایی که باید ساخته شوند:</h4>
+  <ul>
+    <li><code>src/lib/automation-engine.ts</code> — هسته اتوماسیون (Rule evaluation, Action execution)</li>
+    <li><code>src/app/api/automation/rules/route.ts</code> — CRUD برای Rule ها</li>
+    <li><code>src/app/api/automation/rules/[id]/route.ts</code> — GET + PUT + DELETE</li>
+    <li><code>src/app/api/automation/logs/route.ts</code> — GET (Execution Log)</li>
+    <li><code>src/components/crm/automation-rules.tsx</code> — مدیریت Rule ها</li>
+    <li><code>prisma/migrations/20260801000006_add_automation_tables/migration.sql</code> — 4 جدول جدید</li>
+  </ul>
+
+  <h4>فایل‌هایی که باید تغییر کنند:</h4>
+  <ul>
+    <li>تمام API Routes جدید (Phase 2) — اضافه‌کردن Hook برای فعال‌سازی Trigger</li>
+    <li><code>prisma/schema.prisma</code> — اضافه‌کردن ۴ مدل Automation</li>
+    <li><code>src/lib/auth.ts</code> — اضافه‌کردن AUTOMATION_* Permission</li>
+  </ul>
+
+  <h4>ریسک‌ها:</h4>
+  <div class="callout callout-warning">
+    <strong>ریسک متوسط:</strong> Design Document جزئیات فنی Automation Engine را به صورت کامل مشخص نکرده. نیاز به طراحی تکمیلی قبل از پیاده‌سازی. همچنین Lead Scoring Algorithm نیاز به تنظیم بر اساس داده‌های واقعی دارد.
+  </div>
+
+  <h4>تست‌های لازم:</h4>
+  <ul>
+    <li>Unit Test: 12 تست (Trigger evaluation, Action execution, Rule CRUD)</li>
+    <li>Integration Test: 8 تست (End-to-end rule execution)</li>
+  </ul>
+</div>
+
+<!-- Phase 5 -->
+<div class="phase-card">
+  <div class="phase-header">
+    <div class="phase-number">5</div>
+    <div class="phase-title">Phase 5: Testing</div>
+  </div>
+
+  <h4>فایل‌هایی که باید ساخته شوند:</h4>
+  <ul>
+    <li><code>vitest.config.ts</code> — تنظیمات فریمورک تست</li>
+    <li><code>src/__tests__/lead.test.ts</code> — تست واحد Lead</li>
+    <li><code>src/__tests__/deal.test.ts</code> — تست واحد Deal</li>
+    <li><code>src/__tests__/task.test.ts</code> — تست واحد Task</li>
+    <li><code>src/__tests__/activity.test.ts</code> — تست واحد Activity</li>
+    <li><code>src/__tests__/lead-scoring.test.ts</code> — تست واحد امتیازدهی</li>
+    <li><code>src/__tests__/permissions.test.ts</code> — تست Permission</li>
+    <li><code>src/__tests__/api/lead-api.test.ts</code> — تست یکپارچگی API</li>
+    <li><code>src/__tests__/api/deal-api.test.ts</code> — تست یکپارچگی API</li>
+    <li><code>src/__tests__/api/task-api.test.ts</code> — تست یکپارچگی API</li>
+    <li><code>src/__tests__/api/activity-api.test.ts</code> — تست یکپارچگی API</li>
+    <li><code>e2e/lead-lifecycle.spec.ts</code> — تست E2E</li>
+    <li><code>e2e/deal-pipeline.spec.ts</code> — تست E2E</li>
+  </ul>
+
+  <h4>ریسک‌ها:</h4>
+  <div class="callout callout-warning">
+    <strong>ریسک متوسط:</strong> راه‌اندازی فریمورک تست از ابتدا زمان‌بر است. باید تصمیم‌گیری شود بین Vitest (سریع‌تر، سازگار با Vite) و Jest (بلوغ بیشتر). همچنین Mock کردن Prisma Client برای Unit Test نیاز به تنظیم دارد.
+  </div>
+
+  <h4>تست‌های لازم:</h4>
+  <ul>
+    <li>هدف: 75 Unit Test + 42 Integration Test + 11 E2E Test</li>
+    <li>Coverage هدف: Unit 80%+, Integration 90%+</li>
+  </ul>
+</div>
+
+<!-- Phase 6 -->
+<div class="phase-card">
+  <div class="phase-header">
+    <div class="phase-number">6</div>
+    <div class="phase-title">Phase 6: Production Deployment</div>
+  </div>
+
+  <h4>اقدامات:</h4>
+  <ul>
+    <li>بررسی تمام Migration ها روی دیتابیس Production</li>
+    <li>اجرای Seed برای داده‌های اولیه (کدهای شماره‌گذاری، تنظیمات)</li>
+    <li>تست کامل تمام API های موجود (بدون شکستن)</li>
+    <li>تست کامل تمام API های جدید</li>
+    <li>بررسی امنیتی: Permission جدید، رمزگذاری Lead، Data Scope</li>
+    <li>پشتیبان‌گیری کامل از دیتابیس قبل از Migration</li>
+    <li>نظارت بر عملکرد پس از استقرار (Performance Monitoring)</li>
+    <li>به‌روزرسانی مستندات (README, CHANGELOG)</li>
+  </ul>
+
+  <h4>ریسک‌ها:</h4>
+  <div class="callout callout-danger">
+    <strong>ریسک بالا:</strong> Migration روی دیتابیس Production با داده‌های واقعی. SQLite محدودیت‌های ALTER TABLE دارد. باید قبل از هر Migration، پشتیبان‌گیری کامل انجام شود و برنامه Rollback آماده باشد.
+  </div>
+</div>
+
+</div>
+
+<!-- ==================== PART 4: ARCHITECTURE REVIEW ==================== -->
+<div class="page-break"></div>
+<div class="page body-content">
+
+<h1>بخش چهارم: بررسی معماری</h1>
+
+<p>در این بخش، قابلیت پیاده‌سازی Design Document بدون تغییر مستقیم بررسی می‌شود. هر بعد معماری به صورت جداگانه تحلیل شده و مشکلات احتمالی شناسایی شده‌اند.</p>
+
+<!-- 4.1 Scalability -->
+<div class="concern-card severity-medium">
+  <div class="concern-title">4.1 Scalability</div>
+  <p>سیستم فعلی از SQLite استفاده می‌کند که برای محیط تک‌سرور و حجم داده‌های متوسط (تا چند صد هزار رکورد) مناسب است. Design Document v1.1 بدون تغییر SQLite را حفظ کرده که یک تصمیم عمل‌گرایانه است. اما چند نکته مهم وجود دارد:</p>
+  <ul>
+    <li><strong>Activity Timeline:</strong> با اضافه‌شدن Activity، تعداد رکوردها می‌تواند به سرعت رشد کند (هر تماس، جلسه، بازدید یک Activity ایجاد می‌کند). ایندکس‌های تعریف شده کافی هستند اما باید Query Timeline را با داده‌های واقعی تست کرد.</li>
+    <li><strong>DealStageHistory:</strong> هر تغییر مرحله یک رکورد ایجاد می‌کند. برای Dealهای متعدد، این جدول می‌تواند بزرگ شود.</li>
+    <li><strong>Multiple FK در Activity:</strong> ۵ FK اختیاری در Activity به معنای ۵ ایندکس اضافی است. این برای SQLite مشکل‌ساز نیست اما باید در Query Optimization لحاظ شود.</li>
+    <li><strong>توصیه:</strong> برای v1.1، SQLite کافی است. اما برای v2.0، باید به PostgreSQL迁移 شود اگر حجم داده‌ها از ۱ میلیون رکورد عبور کند.</li>
+  </ul>
+</div>
+
+<!-- 4.2 Database Relations -->
+<div class="concern-card severity-low">
+  <div class="concern-title">4.2 Database Relations</div>
+  <p>Design Document از Multiple Foreign Keys برای Activity استفاده کرده که تصمیم مناسبی برای SQLite است. اما چند نکته وجود دارد:</p>
+  <ul>
+    <li><strong>Circular Dependency:</strong> Deal به Lead و Lead به Deal (از طریق deals[]) ارتباط دارد. Prisma این را به درستی مدیریت می‌کند اما باید در Migration ترتیب ایجاد جدول‌ها رعایت شود.</li>
+    <li><strong>Nullable FK:</strong> ۵ FK اختیاری در Activity به معنای آن است که Validation باید در سطح Application انجام شود (حداقل یک FK باید مقدار داشته باشد). SQLite FK Enforcement به صورت پیش‌فرض فعال نیست.</li>
+    <li><strong>Deal-Customer-Property:</strong> Deal هم به Customer و هم به Property متصل است. اما در سناریوهای واقعی، یک Deal ممکن است فقط به Customer (بدون ملک مشخص) متصل باشد. Design Document این را با FK اختیاری حل کرده که صحیح است.</li>
+    <li><strong>PropertyMatch-Deal:</strong> Design Document اتصال PropertyMatch به Deal را مشخص نکرده. باید یک FK <code>dealId</code> به PropertyMatch اضافه شود.</li>
+  </ul>
+</div>
+
+<!-- 4.3 Performance -->
+<div class="concern-card severity-medium">
+  <div class="concern-title">4.3 Performance</div>
+  <p>چند نگرانی عملکردی وجود دارد:</p>
+  <ul>
+    <li><strong>Pipeline Query:</strong> <code>GET /api/deals/pipeline</code> باید تمام Dealهای باز را Group By Stage کند. با استفاده از ایندکس روی <code>stage</code>، این Query باید سریع باشد. اما اگر تعداد Dealها بالا باشد، باید از Pagination یا Virtual Scroll در Kanban استفاده شود.</li>
+    <li><strong>Activity Timeline:</strong> <code>GET /api/activities/timeline</code> باید Activityهای مرتبط با یک موجودیت را با Pagination برگرداند. ایندکس‌های تعریف شده کافی هستند.</li>
+    <li><strong>Sales Dashboard:</strong> داشبورد فعلی ۵۸۷ خط کد دارد و ۴ فاز Query اجرا می‌کند. با اضافه‌شدن KPI فروش، پیچیدگی بیشتر می‌شود. باید از Caching (LRU مثل موجود) استفاده شود.</li>
+    <li><strong>Lead Scoring:</strong> محاسبه امتیاز Lead در هر تغییر وضعیت باید سبک باشد. اگر قوانین پیچیده شوند، باید از Caching یا محاسبه Async استفاده شود.</li>
+    <li><strong>توصیه:</strong> Dashboard Cache فعلی (LRU) باید گسترش یابد. همچنین باید <code>lastActivityAt</code> در Lead به صورت Denormalized ذخیره شود.</li>
+  </ul>
+</div>
+
+<!-- 4.4 Security -->
+<div class="concern-card severity-low">
+  <div class="concern-title">4.4 Security</div>
+  <p>Design Document به خوبی امنیت Lead را لحاظ کرده:</p>
+  <ul>
+    <li><strong>رمزگذاری:</strong> فیلدهای حساس Lead (phonePrimary, phoneSecondary, nationalId) باید با AES-256-GCM رمزگذاری شوند. الگوی موجود در <code>field-encryption.ts</code> باید برای Lead گسترش یابد.</li>
+    <li><strong>Hash:</strong> SHA-256 Hash برای جستجوی فیلدهای رمزگذاری شده. الگوی موجود در Customer باید تکرار شود.</li>
+    <li><strong>State Transition:</strong> Validation قوانین انتقال وضعیت در سمت Server (API) باید پیاده‌سازی شود. Client-side Validation فقط برای UX است.</li>
+    <li><strong>نقطه ابهام:</strong> Design Document مشخص نکرده که آیا فیلد <code>budgetMin/budgetMax</code> در Lead باید رمزگذاری شود یا نه. از آنجا که بودجه اطلاعات حساس مالی نیست، رمزگذاری احتمالاً ضروری نیست.</li>
+  </ul>
+</div>
+
+<!-- 4.5 Permission System -->
+<div class="concern-card severity-low">
+  <div class="concern-title">4.5 Permission System</div>
+  <p>سیستم Permission فعلی در <code>auth.ts</code> به صورت ماتریس نقش-عملیات پیاده‌سازی شده. Design Document ۱۸ Permission جدید اضافه کرده که باید به این ماتریس اضافه شوند:</p>
+  <ul>
+    <li><strong>Lead:</strong> CREATE, READ, UPDATE, DELETE, CONVERT (5)</li>
+    <li><strong>Deal:</strong> CREATE, READ, UPDATE, DELETE, STAGE_CHANGE, REPORT (6)</li>
+    <li><strong>Task:</strong> CREATE, READ, UPDATE, DELETE, ASSIGN (5)</li>
+    <li><strong>Activity:</strong> CREATE, READ, UPDATE, DELETE (4)</li>
+  </ul>
+  <p><strong>Data Scope:</strong> CONSULTANT فقط داده‌های خودش را می‌بیند (<code>assignedToId = userId</code>). این منطق در API Routes موجود از طریق <code>requirePermission</code> + فیلتر consultant scope پیاده‌سازی شده و باید برای Lead/Deal/Task نیز تکرار شود. نکته مهم: CONSULTANT نمی‌تواند Task به دیگران اختصاص دهد (فقط ADMIN/MANAGER).</p>
+  <p><strong>نقطه ابهام:</strong> Design Document مشخص نکرده که آیا CONSULTANT باید بتواند Lead/Deal های دیگران را ببیند (READ) یا نه. در جدول Permission نوشده شده «فقط خودش» اما در برخی سازمان‌ها، مشاوران باید بتوانند Leadهای قابل تخصیص را ببینند. این باید قبل از پیاده‌سازی روشن شود.</p>
+</div>
+
+<!-- 4.6 Backward Compatibility -->
+<div class="concern-card severity-high">
+  <div class="concern-title">4.6 Backward Compatibility — ریسک اصلی</div>
+  <p>مهم‌ترین اصل Design Document این است که هیچ API یا مدل فعلی نباید بشکند. تحلیل نشان می‌دهد که:</p>
+  <ul>
+    <li><strong>API Routes موجود:</strong> هیچ API فعلی حذف یا تغییر نمی‌کند. فقط API جدید اضافه می‌شود. این صحیح است.</li>
+    <li><strong>مدل‌های Prisma موجود:</strong> فقط Relation جدید اضافه می‌شود. هیچ فیلد حذف نمی‌شود. این صحیح است اما باید دقت شود که اضافه‌کردن Relation به User و Customer ممکن است رفتار <code>include</code> در Query های موجود را تغییر ندهد.</li>
+    <li><strong>Attachment:</strong> اضافه‌کردن FK جدید (leadId, dealId, taskId, activityId) به Attachment ممکن است نیاز به Migration داشته باشد. SQLite از <code>ALTER TABLE ADD COLUMN</code> پشتیبانی می‌کند اما باید تست شود.</li>
+    <li><strong>NotificationType:</strong> اضافه‌کردن انواع جدید NotificationType به Enum. در SQLite، Enum به صورت String ذخیره می‌شود، بنابراین اضافه‌کردن مقادیر جدید بدون Migration ممکن است.</li>
+  </ul>
+  <div class="callout callout-danger">
+    <strong>ریسک اصلی:</strong> اگر در حین توسعه v1.1، API Routes موجود تغییر کنند (حتی جزئی)، سیستم Production فعلی شکسته می‌شود. باید یک CI Gate اضافه شود که قبل از هر Merge، تمام API موجود را تست کند.
+  </div>
+</div>
+
+<!-- 4.7 Architecture Conclusion -->
+<h2>4.7 نتیجه‌گیری معماری</h2>
+
+<div class="callout callout-info">
+  <strong>ارزیابی کلی:</strong> Design Document v1.1 به طور کلی قابل پیاده‌سازی است. اصول طراحی (Additive Only, Backward Compatible, Data Scope) به درستی تعریف شده‌اند. اما چند نقطه ابهام و ریسک وجود دارد که قبل از شروع توسعه باید حل شوند.
+</div>
+
+<h3>نقاط ابهام در Design Document</h3>
+
+<table>
+<thead>
+<tr><th>#</th><th>موضوع</th><th>توضیح</th><th>شدت</th></tr>
+</thead>
+<tbody>
+<tr><td>1</td><td>Deal → RentalContract</td><td>وقتی Deal به مرحله CONTRACT می‌رسد، RentalContract خودکار ایجاد می‌شود یا دستی؟</td><td><span class="badge badge-medium">متوسط</span></td></tr>
+<tr><td>2</td><td>LeadScoreHistory</td><td>مدل تاریخچه امتیاز Lead تعریف نشده اما در Automation Engine به آن اشاره شده</td><td><span class="badge badge-medium">متوسط</span></td></tr>
+<tr><td>3</td><td>Automation Engine Details</td><td>جزئیات فنی مدل داده‌ای، Trigger evaluation، و Error handling مشخص نشده</td><td><span class="badge badge-high">بالا</span></td></tr>
+<tr><td>4</td><td>PropertyMatch → Deal</td><td>FK اتصال PropertyMatch به Deal تعریف نشده</td><td><span class="badge badge-medium">متوسط</span></td></tr>
+<tr><td>5</td><td>CONSULTANT Lead Visibility</td><td>آیا مشاور می‌تواند Leadهای تخصیص‌نیافته را ببیند؟</td><td><span class="badge badge-low">پایین</span></td></tr>
+<tr><td>6</td><td>Commission System</td><td>فقط فیلدها تعریف شده، مدل و منطق توزیع کمیسیون مشخص نیست</td><td><span class="badge badge-low">پایین</span></td></tr>
+</tbody>
+</table>
+
+<h3>خلاصه ریسک‌ها</h3>
+
+<table>
+<thead>
+<tr><th>ریسک</th><th>شدت</th><th>اقدام پیشنهادی</th></tr>
+</thead>
+<tbody>
+<tr><td>شکستن API فعلی</td><td><span class="badge badge-high">بالا</span></td><td>CI Gate برای تست API موجود قبل از هر Merge</td></tr>
+<tr><td>Kanban Drag & Drop پیچیده</td><td><span class="badge badge-high">بالا</span></td><td>ارزیابی و انتخاب کتابخانه DnD قبل از شروع</td></tr>
+<tr><td>Migration SQLite محدود</td><td><span class="badge badge-medium">متوسط</span></td><td>تست Migration روی کپی دیتابیس Production</td></tr>
+<tr><td>عدم تست فرمال</td><td><span class="badge badge-medium">متوسط</span></td><td>راه‌اندازی Vitest در Phase 1 (نه Phase 5)</td></tr>
+<tr><td>اتوماسیون ناقص</td><td><span class="badge badge-medium">متوسط</span></td><td>تکمیل طراحی Automation Engine قبل از پیاده‌سازی</td></tr>
+<tr><td>داده‌های Divar موجود</td><td><span class="badge badge-low">پایین</span></td><td>اسکریپت تبدیل اختیاری DivarCustomerInfo به Lead</td></tr>
+</tbody>
+</table>
+
+<div class="callout callout-success">
+  <strong>توصیه نهایی:</strong> Design Document v1.1 با رفع ۶ نقطه ابهام فوق و اعمال ۲ اقدام زیر، آماده پیاده‌سازی خواهد بود: (۱) راه‌اندازی فریمورک تست (Vitest) در Phase 1 قبل از شروع توسعه، (۲) تکمیل طراحی Automation Engine قبل از Phase 4. با این شرایط، تخمین ۶ هفته‌ای Design Document واقع‌بینانه است.
+</div>
+
+</div>
+
+</body>
+</html>

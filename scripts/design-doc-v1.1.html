@@ -1,0 +1,1779 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CRM v1.1 Commercial — Design Document</title>
+<link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@300;400;500;600;700;800;900&family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+@page {
+    size: 794px 1123px;
+    margin: 0;
+}
+:root {
+    --c-bg: #0a0f1a;
+    --c-surface: #111827;
+    --c-surface2: #1e293b;
+    --c-border: #2d3a4f;
+    --c-text: #e2e8f0;
+    --c-text-dim: #94a3b8;
+    --c-accent: #3b82f6;
+    --c-accent2: #8b5cf6;
+    --c-green: #10b981;
+    --c-orange: #f59e0b;
+    --c-red: #ef4444;
+    --c-code-bg: #1a1f2e;
+}
+html, body {
+    margin: 0;
+    padding: 0;
+    width: 794px;
+    background: var(--c-bg);
+    color: var(--c-text);
+    font-family: 'Vazirmatn', 'Inter', sans-serif;
+    font-size: 13px;
+    line-height: 1.7;
+    direction: rtl;
+}
+@media screen {
+    html {
+        height: auto;
+        display: flex;
+        justify-content: center;
+        background: #1a1a2e;
+    }
+    body {
+        transform-origin: top center;
+        margin: 20px auto;
+    }
+}
+
+/* ===== COVER ===== */
+.cover {
+    width: 794px;
+    height: 1123px;
+    box-sizing: border-box;
+    break-after: page;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    position: relative;
+    background: linear-gradient(135deg, #0a0f1a 0%, #111827 40%, #1e1b4b 100%);
+    padding: 80px 60px;
+}
+.cover::before {
+    content: '';
+    position: absolute;
+    top: -100px;
+    right: -100px;
+    width: 400px;
+    height: 400px;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(59,130,246,0.15) 0%, transparent 70%);
+}
+.cover::after {
+    content: '';
+    position: absolute;
+    bottom: -80px;
+    left: -80px;
+    width: 350px;
+    height: 350px;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(139,92,246,0.12) 0%, transparent 70%);
+}
+.cover-badge {
+    background: rgba(59,130,246,0.15);
+    border: 1px solid rgba(59,130,246,0.3);
+    color: #60a5fa;
+    padding: 6px 20px;
+    border-radius: 20px;
+    font-size: 13px;
+    font-weight: 500;
+    margin-bottom: 30px;
+    letter-spacing: 1px;
+}
+.cover-title {
+    font-size: 42px;
+    font-weight: 900;
+    text-align: center;
+    line-height: 1.3;
+    margin-bottom: 16px;
+    background: linear-gradient(135deg, #e2e8f0 0%, #60a5fa 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+}
+.cover-subtitle {
+    font-size: 18px;
+    font-weight: 400;
+    color: var(--c-text-dim);
+    text-align: center;
+    margin-bottom: 50px;
+    line-height: 1.6;
+}
+.cover-meta {
+    display: flex;
+    gap: 30px;
+    justify-content: center;
+    margin-top: 20px;
+}
+.cover-meta-item {
+    text-align: center;
+}
+.cover-meta-label {
+    font-size: 11px;
+    color: var(--c-text-dim);
+    margin-bottom: 4px;
+}
+.cover-meta-value {
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--c-accent);
+}
+.cover-line {
+    width: 120px;
+    height: 3px;
+    background: linear-gradient(90deg, var(--c-accent), var(--c-accent2));
+    border-radius: 2px;
+    margin: 30px auto;
+}
+
+/* ===== MAIN CONTENT ===== */
+.main-content {
+    padding: 50px 55px 40px 55px;
+    max-width: 794px;
+    margin: 0 auto;
+}
+.section-tag {
+    display: inline-block;
+    background: rgba(59,130,246,0.12);
+    color: #60a5fa;
+    padding: 3px 12px;
+    border-radius: 4px;
+    font-size: 11px;
+    font-weight: 600;
+    margin-bottom: 8px;
+    letter-spacing: 0.5px;
+}
+.section-title {
+    font-size: 22px;
+    font-weight: 800;
+    color: #f1f5f9;
+    margin-bottom: 6px;
+    line-height: 1.4;
+}
+.section-subtitle {
+    font-size: 15px;
+    font-weight: 600;
+    color: #93c5fd;
+    margin-top: 20px;
+    margin-bottom: 8px;
+}
+.divider {
+    width: 60px;
+    height: 3px;
+    background: linear-gradient(90deg, var(--c-accent), var(--c-accent2));
+    border-radius: 2px;
+    margin: 8px 0 18px 0;
+}
+.body-text {
+    margin-bottom: 12px;
+    line-height: 1.8;
+    color: var(--c-text);
+}
+.body-text strong {
+    color: #f1f5f9;
+    font-weight: 600;
+}
+
+/* ===== TABLES ===== */
+.table-wrapper {
+    overflow-x: auto;
+    margin: 14px 0;
+    break-inside: avoid;
+}
+table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 12px;
+}
+th {
+    background: var(--c-surface2);
+    color: #93c5fd;
+    font-weight: 600;
+    padding: 8px 10px;
+    text-align: right;
+    border: 1px solid var(--c-border);
+    font-size: 11px;
+}
+td {
+    padding: 7px 10px;
+    border: 1px solid var(--c-border);
+    color: var(--c-text);
+    vertical-align: top;
+}
+tr:nth-child(even) td {
+    background: rgba(30,41,59,0.5);
+}
+td code, th code {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    background: var(--c-code-bg);
+    padding: 1px 5px;
+    border-radius: 3px;
+    color: #a5b4fc;
+}
+
+/* ===== CODE BLOCKS ===== */
+.code-block {
+    background: var(--c-code-bg);
+    border: 1px solid var(--c-border);
+    border-radius: 8px;
+    padding: 14px 16px;
+    margin: 12px 0;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    line-height: 1.6;
+    color: #c4b5fd;
+    direction: ltr;
+    text-align: left;
+    overflow-x: auto;
+    white-space: pre-wrap;
+    break-inside: avoid;
+}
+.code-label {
+    font-size: 10px;
+    color: var(--c-text-dim);
+    margin-bottom: 4px;
+    font-family: 'Vazirmatn', sans-serif;
+    direction: rtl;
+}
+
+/* ===== CARDS ===== */
+.card {
+    background: var(--c-surface);
+    border: 1px solid var(--c-border);
+    border-radius: 8px;
+    padding: 14px 16px;
+    margin: 10px 0;
+    break-inside: avoid;
+}
+.card-title {
+    font-size: 13px;
+    font-weight: 700;
+    color: #93c5fd;
+    margin-bottom: 6px;
+}
+.card-body {
+    font-size: 12px;
+    line-height: 1.7;
+    color: var(--c-text);
+}
+
+/* ===== BADGES ===== */
+.badge {
+    display: inline-block;
+    padding: 2px 8px;
+    border-radius: 4px;
+    font-size: 10px;
+    font-weight: 600;
+}
+.badge-green { background: rgba(16,185,129,0.15); color: #34d399; }
+.badge-blue { background: rgba(59,130,246,0.15); color: #60a5fa; }
+.badge-orange { background: rgba(245,158,11,0.15); color: #fbbf24; }
+.badge-red { background: rgba(239,68,68,0.15); color: #f87171; }
+.badge-purple { background: rgba(139,92,246,0.15); color: #a78bfa; }
+
+/* ===== FLOW DIAGRAM ===== */
+.flow-diagram {
+    background: var(--c-surface);
+    border: 1px solid var(--c-border);
+    border-radius: 8px;
+    padding: 16px;
+    margin: 12px 0;
+    text-align: center;
+    direction: ltr;
+    break-inside: avoid;
+}
+.flow-step {
+    display: inline-block;
+    background: var(--c-surface2);
+    border: 1px solid var(--c-accent);
+    color: #93c5fd;
+    padding: 6px 14px;
+    border-radius: 6px;
+    font-size: 11px;
+    font-weight: 600;
+    margin: 3px 0;
+}
+.flow-arrow {
+    display: inline-block;
+    color: var(--c-accent);
+    font-size: 16px;
+    margin: 0 6px;
+    vertical-align: middle;
+}
+
+/* ===== COMPARISON ===== */
+.comparison-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 10px;
+    margin: 12px 0;
+    break-inside: avoid;
+}
+.comparison-card {
+    background: var(--c-surface);
+    border: 1px solid var(--c-border);
+    border-radius: 8px;
+    padding: 12px;
+}
+.comparison-card.winner {
+    border-color: var(--c-green);
+    box-shadow: 0 0 12px rgba(16,185,129,0.15);
+}
+.comparison-card h4 {
+    font-size: 13px;
+    font-weight: 700;
+    margin: 0 0 8px 0;
+    color: #93c5fd;
+}
+.comparison-card.winner h4 {
+    color: #34d399;
+}
+.comparison-card ul {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+}
+.comparison-card li {
+    font-size: 11px;
+    padding: 3px 0;
+    color: var(--c-text);
+    line-height: 1.5;
+}
+.comparison-card li::before {
+    content: '';
+    margin-left: 6px;
+}
+
+/* ===== CHECKLIST ===== */
+.checklist {
+    margin: 12px 0;
+    break-inside: avoid;
+}
+.checklist-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+    padding: 6px 0;
+    font-size: 12px;
+    line-height: 1.6;
+}
+.check-icon {
+    flex-shrink: 0;
+    width: 18px;
+    height: 18px;
+    border-radius: 4px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 11px;
+    font-weight: 700;
+}
+.check-pass { background: rgba(16,185,129,0.15); color: #34d399; }
+.check-warn { background: rgba(245,158,11,0.15); color: #fbbf24; }
+.check-fail { background: rgba(239,68,68,0.15); color: #f87171; }
+
+/* ===== CHAPTER HEADER ===== */
+.chapter-header {
+    break-after: avoid;
+    break-inside: avoid;
+    margin-top: 24px;
+}
+
+/* ===== NOTE ===== */
+.note {
+    background: rgba(59,130,246,0.08);
+    border-right: 3px solid var(--c-accent);
+    border-radius: 0 6px 6px 0;
+    padding: 10px 14px;
+    margin: 10px 0;
+    font-size: 12px;
+    break-inside: avoid;
+}
+.note-warning {
+    background: rgba(245,158,11,0.08);
+    border-right-color: var(--c-orange);
+}
+
+/* ===== SCORING TABLE ===== */
+.scoring-table td:first-child {
+    font-weight: 600;
+    color: #93c5fd;
+    white-space: nowrap;
+}
+
+/* ===== ENDING ===== */
+.ending {
+    width: 794px;
+    height: 1123px;
+    box-sizing: border-box;
+    break-before: page;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    background: linear-gradient(135deg, #0a0f1a 0%, #111827 40%, #1e1b4b 100%);
+    padding: 80px 60px;
+}
+.ending-title {
+    font-size: 28px;
+    font-weight: 800;
+    color: #f1f5f9;
+    margin-bottom: 20px;
+    text-align: center;
+}
+.ending-text {
+    font-size: 15px;
+    color: var(--c-text-dim);
+    text-align: center;
+    line-height: 1.8;
+    max-width: 500px;
+}
+
+/* ===== NUMBERED LIST ===== */
+.numbered-list {
+    counter-reset: item;
+    list-style: none;
+    padding: 0;
+    margin: 10px 0;
+}
+.numbered-list li {
+    counter-increment: item;
+    padding: 4px 0 4px 0;
+    font-size: 12px;
+    line-height: 1.6;
+    position: relative;
+    padding-right: 24px;
+}
+.numbered-list li::before {
+    content: counter(item);
+    position: absolute;
+    right: 0;
+    top: 4px;
+    width: 18px;
+    height: 18px;
+    background: rgba(59,130,246,0.15);
+    color: #60a5fa;
+    border-radius: 4px;
+    font-size: 10px;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+</style>
+</head>
+<body>
+
+<!-- ========== COVER ========== -->
+<div class="cover">
+    <div class="cover-badge">IMPLEMENTATION READY</div>
+    <div class="cover-title">CRM v1.1 Commercial<br>Design Document</div>
+    <div class="cover-line"></div>
+    <div class="cover-subtitle">
+        سند معماری نهایی آماده پیاده‌سازی<br>
+        تبدیل سیستم مدیریت اطلاعات املاک به سیستم مدیریت فروش و افزایش معاملات
+    </div>
+    <div class="cover-meta">
+        <div class="cover-meta-item">
+            <div class="cover-meta-label">نسخه</div>
+            <div class="cover-meta-value">1.1.0</div>
+        </div>
+        <div class="cover-meta-item">
+            <div class="cover-meta-label">تاریخ</div>
+            <div class="cover-meta-value">۱۴۰۵/۰۵/۰۹</div>
+        </div>
+        <div class="cover-meta-item">
+            <div class="cover-meta-label">وضعیت</div>
+            <div class="cover-meta-value">Implementation Ready</div>
+        </div>
+        <div class="cover-meta-item">
+            <div class="cover-meta-label">پروژه</div>
+            <div class="cover-meta-value">مشاور املاک ایرانیان</div>
+        </div>
+    </div>
+</div>
+
+<!-- ========== MAIN CONTENT ========== -->
+<div class="main-content">
+
+<!-- ===== SECTION 1: Architecture Overview ===== -->
+<div class="chapter-header">
+    <div class="section-tag">بخش ۱</div>
+    <div class="section-title">نمای کلی معماری</div>
+    <div class="divider"></div>
+</div>
+
+<div class="body-text">
+    <strong>هدف نسخه ۱.۱:</strong> تبدیل CRM از یک سیستم مدیریت اطلاعات املاک به یک سیستم مدیریت فروش و افزایش معاملات. در نسخه ۱.۰، سیستم صرفاً داده‌های مشتریان، املاک، تقاضاها و قراردادها را ذخیره و نمایش می‌داد. نسخه ۱.۱ با اضافه کردن ماژول‌های Lead Management، Sales Pipeline، Activity Timeline، Task Management، Lead Scoring و Automation، فرآیند فروش را از ابتدا تا انتها پوشش می‌دهد.
+</div>
+
+<div class="body-text">
+    <strong>اصول طراحی اصلی:</strong> همه تغییرات به صورت Additive هستند — هیچ مدل یا API فعلی حذف نمی‌شود. تمام API Routes فعلی بدون تغییر باقی می‌مانند و APIهای جدید اضافه می‌شوند. هر مشاور فقط داده‌های خودش را می‌بیند (مگر MANAGER/ADMIN). تمام فعالیت‌ها از طریق Activity Timeline مرکزی ثبت می‌شوند و فروش از طریق Pipeline مراحل مشخص دنبال می‌شود.
+</div>
+
+<div class="flow-diagram">
+    <div style="margin-bottom:8px; font-size:11px; color:var(--c-text-dim);">Value Flow — جریان ارزش</div>
+    <div>
+        <span class="flow-step">Lead</span>
+        <span class="flow-arrow">←</span>
+        <span class="flow-step">Qualified</span>
+        <span class="flow-arrow">←</span>
+        <span class="flow-step">Customer</span>
+        <span class="flow-arrow">←</span>
+        <span class="flow-step">Requirement</span>
+        <span class="flow-arrow">←</span>
+        <span class="flow-step">Match</span>
+        <span class="flow-arrow">←</span>
+        <span class="flow-step">Deal</span>
+        <span class="flow-arrow">←</span>
+        <span class="flow-step">Contract</span>
+    </div>
+    <div style="margin-top:6px; font-size:10px; color:var(--c-text-dim);">
+        Lead ← Qualified ← Customer ← Requirement ← Property Match ← Deal ← Contract ← Commission
+    </div>
+</div>
+
+<div class="body-text">
+    <strong>تغییرات کلیدی نسبت به نسخه Draft قبلی:</strong> این سند پنج اصلاح اساسی نسبت به نسخه اولیه Draft دارد: (۱) معماری Activity از Multiple FK به Activity Target Table تغییر یافته است، (۲) اتصال Deal به Contract به صورت رسمی تعریف شده، (۳) Lead Scoring از یک فیلد ساده به یک Engine کامل با تاریخچه تبدیل شده، (۴) Automation Layer از ابتدا در معماری لحاظ شده، و (۵) Matching Engine به Sales Pipeline متصل شده است.
+</div>
+
+<!-- ===== SECTION 2: Current CRM Integration ===== -->
+<div class="chapter-header">
+    <div class="section-tag">بخش ۲</div>
+    <div class="section-title">یکپارچگی با CRM فعلی</div>
+    <div class="divider"></div>
+</div>
+
+<div class="section-subtitle">۲.۱ مدل‌های Prisma موجود (v1.0)</div>
+
+<div class="table-wrapper">
+<table>
+    <tr><th>مدل</th><th>فیلد</th><th>توضیح</th></tr>
+    <tr><td><code>User</code></td><td>۱۱</td><td>کاربران سیستم با ۴ نقش ADMIN/MANAGER/CONSULTANT/VIEWER</td></tr>
+    <tr><td><code>Customer</code></td><td>۲۲</td><td>مشتریان با فیلدهای رمزگذاری شده (phone, nationalId)</td></tr>
+    <tr><td><code>Property</code></td><td>۵۲</td><td>املاک (فروش + اجاره) با RentalInfo و SaleInfo</td></tr>
+    <tr><td><code>CustomerRequirement</code></td><td>۳۴</td><td>تقاضای مشتری (خرید/اجاره)</td></tr>
+    <tr><td><code>PropertyMatch</code></td><td>۱۰</td><td>تطبیق املاک با تقاضا</td></tr>
+    <tr><td><code>RentalContract</code></td><td>۱۶</td><td>قرارداد اجاره</td></tr>
+    <tr><td><code>ContactLog</code></td><td>۱۴</td><td>لاگ تماس‌ها</td></tr>
+    <tr><td><code>FollowUp</code></td><td>۱۵</td><td>پیگیری‌ها</td></tr>
+    <tr><td><code>Notification</code></td><td>۷</td><td>اعلان‌ها</td></tr>
+    <tr><td><code>AuditLog</code></td><td>۸</td><td>لاگ حسابرسی</td></tr>
+    <tr><td><code>Attachment</code></td><td>۸</td><td>فایل‌های پیوست</td></tr>
+</table>
+</div>
+
+<div class="section-subtitle">۲.۲ چه چیزهایی باید حفظ شوند</div>
+
+<div class="body-text">
+    تمام مدل‌های Prisma فعلی بدون تغییر باقی می‌مانند — فقط Relation جدید اضافه می‌شود. تمام API Routes فعلی بدون تغییر کار می‌کنند. سیستم Permission فعلی فقط توسعه می‌یابد. رمزگذاری AES-256-GCM، Audit Logging، Soft-delete و Auto-matching Engine بدون تغییر حفظ می‌شوند. مدل <code>RentalContract</code> هیچ تغییری نمی‌کند. مدل <code>ContactLog</code> و <code>FollowUp</code> حفظ می‌شوند و Activity جدید ماژول جداگانه است.
+</div>
+
+<div class="section-subtitle">۲.۳ Gap Analysis — شکاف تحلیلی</div>
+
+<div class="table-wrapper">
+<table>
+    <tr><th>حوزه</th><th>وضعیت فعلی</th><th>شکاف برای v1.1</th></tr>
+    <tr><td>Lead Management</td><td>مشتری مستقیم ثبت می‌شود</td><td>سیستم Lead ندارد — مشتریان بدون مرحله جذب ثبت می‌شوند</td></tr>
+    <tr><td>Sales Pipeline</td><td>فقط قرارداد اجاره</td><td>Pipeline فروش ندارد — مراحل مذاکره تا بستن قرارداد ردیابی نمی‌شود</td></tr>
+    <tr><td>Activity Timeline</td><td>ContactLog + FollowUp جداگانه</td><td>Timeline مرکزی ندارد — فعالیت‌ها پراکنده‌اند</td></tr>
+    <tr><td>Task Management</td><td>FollowUp محدود</td><td>Task اختصاصی ندارد — پیگیری‌ها فقط به مشتری/قرارداد متصل‌اند</td></tr>
+    <tr><td>Lead Scoring</td><td>وجود ندارد</td><td>سیستم امتیازدهی ندارد — اولویت‌بندی Lead دستی است</td></tr>
+    <tr><td>Automation</td><td>وجود ندارد</td><td>هیچ اتوماسیونی وجود ندارد — همه کارها دستی‌اند</td></tr>
+    <tr><td>Deal-Contract</td><td>فقط RentalContract</td><td>معاملات فروش ردیابی نمی‌شوند — اتصال Deal به Contract وجود ندارد</td></tr>
+</table>
+</div>
+
+<!-- ===== SECTION 3: Final Data Model ===== -->
+<div class="chapter-header">
+    <div class="section-tag">بخش ۳</div>
+    <div class="section-title">مدل داده نهایی</div>
+    <div class="divider"></div>
+</div>
+
+<div class="section-subtitle">۳.۱ Prisma Schema — مدل‌های جدید</div>
+
+<div class="body-text">
+    در ادامه تمام مدل‌های جدید Prisma به صورت کامل ارائه می‌شوند. این مدل‌ها به صورت Additive به schema فعلی اضافه می‌شوند. هیچ مدل فعلی حذف یا تغییر اساسی نمی‌کند.
+</div>
+
+<div class="code-label">Enum های جدید</div>
+<div class="code-block">enum LeadSource {
+  DIRECT_CALL  IN_PERSON  WEBSITE  SOCIAL_MEDIA  DIVAR
+  CUSTOMER_REFERRAL  COLLEAGUE_REFERRAL  WALK_IN
+  COLD_CALL  ADVERTISEMENT  OTHER
+}
+
+enum LeadStatus {
+  NEW  CONTACTED  QUALIFIED  UNQUALIFIED  PROPOSAL_SENT
+  NEGOTIATION  CONVERTED  LOST  RECYCLED
+}
+
+enum DealType   { SALE  RENTAL  EXCHANGE }
+enum DealStage  { NEW  CONTACTED  VISIT  NEGOTIATION  OFFER  CONTRACT  WON  LOST }
+
+enum ActivityType {
+  CALL  SMS  NOTE  MEETING  VISIT  TASK  EMAIL  WHATSAPP  SYSTEM
+}
+
+enum TaskPriority { URGENT  HIGH  MEDIUM  LOW }
+enum TaskStatus   { PENDING  IN_PROGRESS  COMPLETED  CANCELLED  OVERDUE }
+
+enum AutomationTriggerType {
+  LEAD_CREATED  LEAD_STATUS_CHANGED  LEAD_CONVERTED
+  DEAL_STAGE_CHANGED  DEAL_WON  DEAL_LOST
+  TASK_DUE_SOON  TASK_OVERDUE  TASK_COMPLETED
+  CONTRACT_NEAR_END  PROPERTY_MATCHED
+}
+
+enum AutomationActionType {
+  CREATE_TASK  SEND_NOTIFICATION  UPDATE_LEAD_SCORE
+  CHANGE_LEAD_STATUS  CHANGE_DEAL_STAGE  SEND_SMS
+  CREATE_ACTIVITY  ASSIGN_TO_USER
+}
+
+enum ScoreChangeReason {
+  PHONE_VERIFIED  BUDGET_COMPLETED  PROPERTY_VISIT
+  NEGOTIATION_STARTED  PROPOSAL_SENT  CONTRACT_SIGNED
+  INACTIVITY_DEDUCTION  MANUAL_ADJUSTMENT
+}</div>
+
+<div class="code-label">مدل Lead</div>
+<div class="code-block">model Lead {
+  id                    String     @id @default(cuid())
+  code                  String     @unique                    // L-00001
+  firstName             String
+  lastName              String
+  fullName              String
+  phonePrimary          String                                // رمزگذاری شده
+  phoneSecondary        String?
+  nationalId            String?
+  phoneHash             String?                               // SHA-256
+  nationalIdHash        String?                               // SHA-256
+  source                LeadSource  @default(DIRECT_CALL)
+  status                LeadStatus  @default(NEW)
+  leadScore             Int         @default(0)               // 0-100
+  budgetMin             BigInt?
+  budgetMax             BigInt?
+  requirementType       RequirementType?
+  propertyType          PropertyType?
+  preferredRegions      String?                               // JSON
+  description           String?
+  notes                 String?
+  assignedToId          String?
+  convertedToCustomerId String?
+  convertedAt           DateTime?
+  lastActivityAt        DateTime?
+  nextFollowUpAt        DateTime?
+  isActive              Boolean     @default(true)
+  deletedAt             DateTime?
+  createdAt             DateTime    @default(now())
+  updatedAt             DateTime    @updatedAt
+  createdById           String?
+
+  assignedTo           User?        @relation("UserLeads")
+  createdBy            User?        @relation("UserLeadCreator")
+  convertedToCustomer  Customer?    @relation("CustomerFromLead")
+  tags                 LeadTag[]
+  scoreHistory         LeadScoreHistory[]
+  activities           ActivityTarget[]
+  deals                Deal[]
+  tasks                Task[]
+  attachments          Attachment[]
+
+  @@index([code])
+  @@index([status])
+  @@index([source])
+  @@index([assignedToId])
+  @@index([phoneHash])
+  @@index([deletedAt])
+  @@index([lastActivityAt])
+}</div>
+
+<div class="code-label">مدل LeadTag</div>
+<div class="code-block">model LeadTag {
+  id     String  @id @default(cuid())
+  leadId String
+  tag    String
+  lead   Lead    @relation(fields: [leadId], references: [id])
+  @@unique([leadId, tag])
+}</div>
+
+<div class="code-label">مدل LeadScoreHistory</div>
+<div class="code-block">model LeadScoreHistory {
+  id            String            @id @default(cuid())
+  leadId        String
+  previousScore Int
+  newScore      Int
+  scoreChange   Int                            // +20, -10, ...
+  reason        ScoreChangeReason
+  source        String?                        // MANUAL, AUTO, SYSTEM
+  description   String?                        // توضیح اختیاری
+  createdById   String?
+  createdAt     DateTime          @default(now())
+
+  lead          Lead              @relation(fields: [leadId], references: [id])
+  createdBy     User?             @relation("UserScoreHistory")
+
+  @@index([leadId])
+  @@index([createdAt])
+  @@index([reason])
+}</div>
+
+<div class="code-label">مدل Deal</div>
+<div class="code-block">model Deal {
+  id                String      @id @default(cuid())
+  code              String      @unique                    // D-00001
+  title             String
+  type              DealType    @default(SALE)
+  stage             DealStage   @default(NEW)
+  previousStage     DealStage?
+  probability       Int         @default(50)               // 0-100
+  expectedCloseDate DateTime?
+  actualCloseDate   DateTime?
+  value             BigInt      @default(0)                // ریال
+  commissionAmount  BigInt?
+  commissionPercent Float?
+  lossReason        String?
+  lossReasonDetail  String?
+  description       String?
+  notes             String?
+
+  leadId            String?
+  customerId        String?
+  customerRole      String?                                // BUYER/SELLER
+  propertyId        String?
+  requirementId     String?
+  contractId        String?                                // FK → RentalContract
+  assignedToId      String?
+
+  isActive          Boolean     @default(true)
+  deletedAt         DateTime?
+  createdAt         DateTime    @default(now())
+  updatedAt         DateTime    @updatedAt
+  createdById       String?
+
+  lead              Lead?                @relation(fields: [leadId], references: [id])
+  customer          Customer?            @relation(fields: [customerId], references: [id])
+  property          Property?            @relation(fields: [propertyId], references: [id])
+  requirement       CustomerRequirement? @relation(fields: [requirementId], references: [id])
+  contract          RentalContract?      @relation(fields: [contractId], references: [id])
+  assignedTo        User?                @relation("UserDeals")
+  createdBy         User?                @relation("UserDealCreator")
+  stageHistory      DealStageHistory[]
+  activities        ActivityTarget[]
+  tasks             Task[]
+  attachments       Attachment[]
+
+  @@index([code])
+  @@index([stage])
+  @@index([type])
+  @@index([assignedToId])
+  @@index([customerId])
+  @@index([propertyId])
+  @@index([contractId])
+  @@index([expectedCloseDate])
+  @@index([deletedAt])
+  @@index([isActive])
+}</div>
+
+<div class="code-label">مدل DealStageHistory</div>
+<div class="code-block">model DealStageHistory {
+  id          String     @id @default(cuid())
+  dealId      String
+  fromStage   DealStage?
+  toStage     DealStage
+  changedAt   DateTime   @default(now())
+  changedById String?
+  note        String?
+
+  deal        Deal       @relation(fields: [dealId], references: [id])
+  changedBy   User?      @relation(fields: [changedById], references: [id])
+
+  @@index([dealId])
+  @@index([changedAt])
+}</div>
+
+<div class="code-label">مدل Activity (با Activity Target Table)</div>
+<div class="code-block">model Activity {
+  id          String       @id @default(cuid())
+  type        ActivityType
+  subject     String
+  description String?
+  duration    Int?                                  // دقیقه
+  outcome     String?
+  scheduledAt DateTime?
+  completedAt DateTime?
+  isCompleted Boolean      @default(false)
+  userId      String                                 // انجام‌دهنده
+  createdAt   DateTime     @default(now())
+  updatedAt   DateTime     @updatedAt
+
+  user        User         @relation(fields: [userId], references: [id])
+  targets     ActivityTarget[]
+
+  @@index([type])
+  @@index([userId])
+  @@index([scheduledAt])
+  @@index([completedAt])
+}
+
+model ActivityTarget {
+  id         String   @id @default(cuid())
+  activityId String
+  targetType String                             // LEAD, DEAL, CUSTOMER, PROPERTY, CONTRACT, TASK, CAMPAIGN, SUPPORT_TICKET
+  targetId   String                             // CUID موجودیت هدف
+
+  activity   Activity @relation(fields: [activityId], references: [id])
+
+  @@index([activityId])
+  @@index([targetType])
+  @@index([targetId])
+  @@index([targetType, targetId])
+}</div>
+
+<div class="code-label">مدل Task</div>
+<div class="code-block">model Task {
+  id               String       @id @default(cuid())
+  title            String
+  description      String?
+  priority         TaskPriority @default(MEDIUM)
+  status           TaskStatus   @default(PENDING)
+  dueDate          DateTime?
+  reminderAt       DateTime?
+  completedAt      DateTime?
+  estimatedMinutes Int?
+  actualMinutes    Int?
+
+  assignedToId     String
+  createdById      String
+  leadId           String?
+  dealId           String?
+  customerId       String?
+  propertyId       String?
+  parentTaskId     String?
+
+  isActive         Boolean      @default(true)
+  deletedAt        DateTime?
+  createdAt        DateTime     @default(now())
+  updatedAt        DateTime     @updatedAt
+
+  assignedTo       User         @relation("UserAssignedTasks")
+  createdBy        User         @relation("UserCreatedTasks")
+  lead             Lead?        @relation(fields: [leadId], references: [id])
+  deal             Deal?        @relation(fields: [dealId], references: [id])
+  customer         Customer?    @relation(fields: [customerId], references: [id])
+  property         Property?    @relation(fields: [propertyId], references: [id])
+  parentTask       Task?        @relation("TaskSubTasks", fields: [parentTaskId], references: [id])
+  subTasks         Task[]       @relation("TaskSubTasks")
+  activities       ActivityTarget[]
+
+  @@index([assignedToId])
+  @@index([status])
+  @@index([priority])
+  @@index([dueDate])
+  @@index([leadId])
+  @@index([dealId])
+  @@index([customerId])
+  @@index([deletedAt])
+  @@index([parentTaskId])
+}</div>
+
+<div class="code-label">مدل‌های Automation</div>
+<div class="code-block">model AutomationRule {
+  id          String   @id @default(cuid())
+  name        String
+  description String?
+  isActive    Boolean  @default(true)
+  priority    Int      @default(0)              // اولویت اجرا
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+  createdById String?
+
+  triggers    AutomationTrigger[]
+  actions     AutomationAction[]
+  executionLogs AutomationExecutionLog[]
+
+  @@index([isActive])
+  @@index([priority])
+}
+
+model AutomationTrigger {
+  id          String                @id @default(cuid())
+  ruleId      String
+  triggerType AutomationTriggerType
+  conditions  String?                            // JSON فیلتر
+  rule        AutomationRule        @relation(fields: [ruleId], references: [id])
+
+  @@index([ruleId])
+  @@index([triggerType])
+}
+
+model AutomationAction {
+  id          String               @id @default(cuid())
+  ruleId      String
+  actionType  AutomationActionType
+  parameters  String?                            // JSON پارامترها
+  rule        AutomationRule       @relation(fields: [ruleId], references: [id])
+
+  @@index([ruleId])
+  @@index([actionType])
+}
+
+model AutomationExecutionLog {
+  id         String   @id @default(cuid())
+  ruleId     String
+  triggerType AutomationTriggerType
+  entityType String
+  entityId   String
+  actionType AutomationActionType
+  result     String                  // SUCCESS, FAILED, SKIPPED
+  error      String?
+  executedAt DateTime @default(now())
+
+  rule       AutomationRule @relation(fields: [ruleId], references: [id])
+
+  @@index([ruleId])
+  @@index([executedAt])
+  @@index([result])
+}</div>
+
+<div class="section-subtitle">۳.۲ تغییرات مدل‌های موجود</div>
+
+<div class="table-wrapper">
+<table>
+    <tr><th>مدل</th><th>تغییر</th><th>جزئیات</th></tr>
+    <tr><td><code>User</code></td><td>Relation جدید</td><td>leads, createdLeads, deals, createdDeals, assignedTasks, createdTasks, activities, scoreHistoryEntries</td></tr>
+    <tr><td><code>Customer</code></td><td>Relation جدید</td><td>leads (fromLead), deals, tasks, activities</td></tr>
+    <tr><td><code>Property</code></td><td>Relation جدید</td><td>deals, tasks, activities</td></tr>
+    <tr><td><code>CustomerRequirement</code></td><td>Relation جدید</td><td>deals</td></tr>
+    <tr><td><code>Attachment</code></td><td>FK جدید</td><td>leadId, dealId, taskId, activityId</td></tr>
+    <tr><td><code>NotificationType</code></td><td>Enum اضافه</td><td>LEAD_ASSIGNED, LEAD_STATUS_CHANGED, DEAL_STAGE_CHANGED, DEAL_WON, DEAL_LOST, TASK_ASSIGNED, TASK_DUE_SOON, TASK_OVERDUE, AUTOMATION_EXECUTED</td></tr>
+    <tr><td><code>PropertyMatch</code></td><td>FK جدید</td><td>dealId (nullable) — اتصال Match به Deal</td></tr>
+    <tr><td><code>RentalContract</code></td><td>Relation جدید</td><td>deals (یک Contract می‌تواند چند Deal داشته باشد)</td></tr>
+</table>
+</div>
+
+<div class="section-subtitle">۳.۳ خلاصه تغییرات Schema</div>
+
+<div class="table-wrapper">
+<table>
+    <tr><th>نوع تغییر</th><th>تعداد</th></tr>
+    <tr><td>Enum جدید</td><td>۹</td></tr>
+    <tr><td>مدل جدید</td><td>۱۱ (Lead, LeadTag, LeadScoreHistory, Deal, DealStageHistory, Activity, ActivityTarget, Task, AutomationRule, AutomationTrigger, AutomationAction, AutomationExecutionLog)</td></tr>
+    <tr><td>فیلد جدید در مدل‌های موجود</td><td>~۲۰</td></tr>
+    <tr><td>Relation جدید</td><td>~۱۵</td></tr>
+    <tr><td>Index جدید</td><td>~۳۰</td></tr>
+</table>
+</div>
+
+<!-- ===== SECTION 4: Lead Management ===== -->
+<div class="chapter-header">
+    <div class="section-tag">بخش ۴</div>
+    <div class="section-title">مدیریت Lead</div>
+    <div class="divider"></div>
+</div>
+
+<div class="body-text">
+    Lead یک سرنخ فروش است — شخصی که تماس گرفته یا نشان علاقه نشان داده اما هنوز تبدیل به مشتری نشده. در نسخه ۱.۰، هر تماس‌کننده مستقیماً به عنوان Customer ثبت می‌شد. این رویکرد مشکل‌ساز بود زیرا بسیاری از تماس‌گیرندگان هرگز تبدیل به مشتری نمی‌شوند و داده‌های ناقصی دارند. در نسخه ۱.۱، Lead یک مدل جداگانه با چرخه حیات مستقل است.
+</div>
+
+<div class="section-subtitle">۴.۱ تصمیم‌گیری: مدل جدا یا توسعه Customer؟</div>
+
+<div class="body-text">
+    <strong>تصمیم: مدل جدا (Lead)</strong> — Lead و Customer موجودیت‌های متفاوت‌اند. Lead ممکن است فقط شماره تلفن داشته باشد و فیلدهای اجباری Customer را ندارد. چرخه حیات Lead (NEW → CONTACTED → QUALIFIED → CONVERTED) مستقل از Customer است. Conversion Rate به صورت دقیق محاسبه می‌شود. تبدیل Lead به Customer یک عملیات صریح و قابل ردیابی است که در AuditLog ثبت می‌شود.
+</div>
+
+<div class="section-subtitle">۴.۲ State Transition Rules</div>
+
+<div class="code-block">
+NEW ──→ CONTACTED ──→ QUALIFIED ──→ CONVERTED
+  │          │            │
+  │          │            ├─→ NEGOTIATION ──→ CONVERTED
+  │          │            └─→ UNQUALIFIED
+  │          ├─→ PROPOSAL_SENT ──→ NEGOTIATION
+  │          └─→ LOST ──→ RECYCLED ──→ NEW
+  └─→ LOST
+
+قوانین:
+- NEW فقط به CONTACTED یا LOST
+- CONTACTED فقط به QUALIFIED, PROPOSAL_SENT, LOST
+- QUALIFIED فقط به NEGOTIATION, CONVERTED, UNQUALIFIED
+- LOST می‌تواند به RECYCLED برود
+- RECYCLED فقط به NEW برمی‌گردد
+- CONVERTED و UNQUALIFIED حالت نهایی هستند</div>
+
+<div class="section-subtitle">۴.۳ قوانین اعتبارسنجی</div>
+
+<div class="table-wrapper">
+<table>
+    <tr><th>فیلد</th><th>قانون</th><th>سطح</th></tr>
+    <tr><td><code>phonePrimary</code></td><td>الزامی، فرمت ۱۱ رقمی ایرانی</td><td>Error</td></tr>
+    <tr><td><code>firstName</code></td><td>الزامی، حداقل ۲ کاراکتر</td><td>Error</td></tr>
+    <tr><td><code>lastName</code></td><td>الزامی، حداقل ۲ کاراکتر</td><td>Error</td></tr>
+    <tr><td><code>code</code></td><td>خودکار، فرمت L-XXXXX</td><td>System</td></tr>
+    <tr><td><code>leadScore</code></td><td>۰ تا ۱۰۰</td><td>Warning</td></tr>
+    <tr><td><code>budgetMin &lt; budgetMax</code></td><td>اگر هر دو تنظیم شده باشند</td><td>Error</td></tr>
+</table>
+</div>
+
+<!-- ===== SECTION 5: Deal Pipeline ===== -->
+<div class="chapter-header">
+    <div class="section-tag">بخش ۵</div>
+    <div class="section-title">Pipeline معاملات</div>
+    <div class="divider"></div>
+</div>
+
+<div class="body-text">
+    Deal یک فرصت فروش/اجاره است که در Pipeline مراحل مشخصی را طی می‌کند. هر Deal می‌تواند از یک Lead، یک Customer، یک Property یا یک Requirement منشأ بگیرد. Pipeline شامل هشت مرحله است: NEW → CONTACTED → VISIT → NEGOTIATION → OFFER → CONTRACT → WON → LOST. هر تغییر مرحله در DealStageHistory ثبت می‌شود.
+</div>
+
+<div class="section-subtitle">۵.۱ State Transition Rules</div>
+
+<div class="code-block">
+NEW ──→ CONTACTED ──→ VISIT ──→ NEGOTIATION ──→ OFFER ──→ CONTRACT ──→ WON
+  │        │            │           │             │          │
+  │        │            │           │             │          └─→ LOST
+  │        │            │           │             └─→ LOST
+  │        │            │           └─→ LOST
+  │        │            └─→ LOST
+  │        └─→ LOST
+  └─→ LOST
+
+قوانین:
+- هر مرحله فقط به مرحله بعدی یا LOST
+- بازگشت به مرحله قبل مجاز نیست (مگر ایجاد Deal جدید)
+- WON و LOST حالت نهایی هستند
+- هر تغییر مرحله باید در DealStageHistory ثبت شود</div>
+
+<div class="section-subtitle">۵.۲ Permission Rules</div>
+
+<div class="table-wrapper">
+<table>
+    <tr><th>عملیات</th><th>ADMIN</th><th>MANAGER</th><th>CONSULTANT</th><th>VIEWER</th></tr>
+    <tr><td>DEAL_CREATE</td><td>✅</td><td>✅</td><td>✅</td><td>❌</td></tr>
+    <tr><td>DEAL_READ</td><td>✅</td><td>✅ (همه)</td><td>✅ (فقط خودش)</td><td>❌</td></tr>
+    <tr><td>DEAL_UPDATE</td><td>✅</td><td>✅</td><td>✅ (فقط خودش)</td><td>❌</td></tr>
+    <tr><td>DEAL_DELETE</td><td>✅</td><td>❌</td><td>❌</td><td>❌</td></tr>
+    <tr><td>DEAL_STAGE_CHANGE</td><td>✅</td><td>✅</td><td>✅ (فقط خودش)</td><td>❌</td></tr>
+    <tr><td>DEAL_REPORT</td><td>✅</td><td>✅</td><td>❌</td><td>❌</td></tr>
+</table>
+</div>
+
+<!-- ===== SECTION 6: Contract Integration ===== -->
+<div class="chapter-header">
+    <div class="section-tag">بخش ۶</div>
+    <div class="section-title">یکپارچگی قرارداد</div>
+    <div class="divider"></div>
+</div>
+
+<div class="body-text">
+    <strong>Flow کامل:</strong> یک Deal از Lead منشأ می‌گیرد، از مراحل Pipeline عبور می‌کند و در نهایت به یک Contract ختم می‌شود. در نسخه ۱.۰ فقط RentalContract وجود داشت. در نسخه ۱.۱، Deal از طریق یک FK اختیاری <code>contractId</code> به RentalContract متصل می‌شود. این رابطه One-to-One اختیاری است — یک Deal ممکن است بدون Contract شروع شود و بعداً به Contract متصل شود.
+</div>
+
+<div class="section-subtitle">۶.۱ Relation بین Deal و Contract</div>
+
+<div class="table-wrapper">
+<table>
+    <tr><th>ویژگی</th><th>توضیح</th></tr>
+    <tr><td>نوع رابطه</td><td>Deal → RentalContract (اختیاری، One-to-One از طرف Deal)</td></tr>
+    <tr><td>FK در Deal</td><td><code>contractId String?</code> — nullable، بعداً پر می‌شود</td></tr>
+    <tr><td>Relation معکوس</td><td><code>RentalContract.deals Deal[]</code> — یک Contract می‌تواند چند Deal داشته باشد</td></tr>
+    <tr><td>زمان اتصال</td><td>وقتی Deal به مرحله CONTRACT یا WON برسد</td></tr>
+    <tr><td>حذف Cascade</td><td>خیر — حذف Contract باعث حذف Deal نمی‌شود</td></tr>
+</table>
+</div>
+
+<div class="note">
+    <strong>نکته مهم:</strong> RentalContract فعلی بدون تغییر باقی می‌ماند. فقط Relation جدید اضافه می‌شود. در آینده (v2.0) می‌توان SaleContract نیز اضافه کرد.
+</div>
+
+<div class="section-subtitle">۶.۲ Commission — کمیسیون</div>
+
+<div class="body-text">
+    فیلدهای <code>commissionAmount</code> و <code>commissionPercent</code> در مدل Deal تعریف شده‌اند. Commission زمانی نهایی می‌شود که Deal به مرحله WON برسد. در مرحله CONTRACT، Commission بر اساس توافق اولیه ثبت می‌شود. در Dashboard فروش، مجموع Commission‌های Dealهای WON به عنوان Revenue نمایش داده می‌شود.
+</div>
+
+<!-- ===== SECTION 7: Activity System ===== -->
+<div class="chapter-header">
+    <div class="section-tag">بخش ۷</div>
+    <div class="section-title">سیستم Activity</div>
+    <div class="divider"></div>
+</div>
+
+<div class="section-subtitle">۷.۱ مقایسه سه گزینه معماری Activity</div>
+
+<div class="body-text">
+    در نسخه Draft قبلی، Activity با Multiple Foreign Keys طراحی شده بود. در این بخش سه گزینه مقایسه شده و بهترین گزینه انتخاب می‌شود.
+</div>
+
+<div class="comparison-grid">
+    <div class="comparison-card">
+        <h4>Option A: Multiple FK</h4>
+        <ul>
+            <li>✅ ساده‌ترین پیاده‌سازی</li>
+            <li>✅ Prisma Relation بومی</li>
+            <li>❌ هر موجودیت جدید = FK جدید</li>
+            <li>❌ جدول عریض (nullable FK زیاد)</li>
+            <li>❌ اسکیل‌پذیر نیست</li>
+        </ul>
+    </div>
+    <div class="comparison-card">
+        <h4>Option B: Polymorphic Ref</h4>
+        <ul>
+            <li>✅ بدون FK جدید</li>
+            <li>✅ انعطاف‌پذیر</li>
+            <li>❌ بدون Referential Integrity</li>
+            <li>❌ بدون Prisma Relation</li>
+            <li>❌ جستجوی پیچیده</li>
+        </ul>
+    </div>
+    <div class="comparison-card winner">
+        <h4>✅ Option C: Target Table</h4>
+        <ul>
+            <li>✅ Referential Integrity حفظ</li>
+            <li>✅ هر موجودیت جدید فقط targetType</li>
+            <li>✅ یک Activity به چندین موجودیت</li>
+            <li>✅ Prisma Relation بومی</li>
+            <li>✅ اسکیل‌پذیر برای Campaign/Ticket</li>
+        </ul>
+    </div>
+</div>
+
+<div class="section-subtitle">۷.۲ دلیل فنی انتخاب Option C</div>
+
+<div class="body-text">
+    <strong>Option C: Activity Target Table</strong> بهترین گزینه است زیرا: (۱) یک Activity می‌تواند به چندین موجودیت متصل شود — مثلاً یک تماس هم به Lead و هم به Customer مربوط می‌شود. (۲) اضافه کردن موجودیت‌های جدید (Campaign, Support Ticket, etc.) فقط نیاز به اضافه کردن یک مقدار جدید به <code>targetType</code> دارد — بدون تغییر Schema. (۳) Referential Integrity در سطح Activity حفظ می‌شود — Activity همیشه وجود دارد و Targetها همیشه به یک Activity معتبر اشاره می‌کنند. (۴) Index روی <code>(targetType, targetId)</code> امکان جستجوی سریع فعالیت‌های یک موجودیت خاص را فراهم می‌کند.
+</div>
+
+<div class="note">
+    <strong>نکته:</strong> Option B (Polymorphic) مشکل اساسی دارد: Prisma نمی‌تواند Relation معکوس بسازد. یعنی <code>Lead.activities</code> به صورت بومی قابل تعریف نیست. در Option C، از طریق <code>ActivityTarget</code> می‌توان این را حل کرد.
+</div>
+
+<div class="section-subtitle">۷.۳ موجودیت‌های پشتیبانی شده</div>
+
+<div class="table-wrapper">
+<table>
+    <tr><th>targetType</th><th>موجودیت</th><th>وضعیت</th></tr>
+    <tr><td>LEAD</td><td>Lead</td><td><span class="badge badge-green">v1.1</span></td></tr>
+    <tr><td>DEAL</td><td>Deal</td><td><span class="badge badge-green">v1.1</span></td></tr>
+    <tr><td>CUSTOMER</td><td>Customer</td><td><span class="badge badge-green">v1.1</span></td></tr>
+    <tr><td>PROPERTY</td><td>Property</td><td><span class="badge badge-green">v1.1</span></td></tr>
+    <tr><td>CONTRACT</td><td>RentalContract</td><td><span class="badge badge-green">v1.1</span></td></tr>
+    <tr><td>TASK</td><td>Task</td><td><span class="badge badge-green">v1.1</span></td></tr>
+    <tr><td>CAMPAIGN</td><td>Campaign (آینده)</td><td><span class="badge badge-blue">v2.0</span></td></tr>
+    <tr><td>SUPPORT_TICKET</td><td>SupportTicket (آینده)</td><td><span class="badge badge-blue">v2.0</span></td></tr>
+</table>
+</div>
+
+<!-- ===== SECTION 8: Task System ===== -->
+<div class="chapter-header">
+    <div class="section-tag">بخش ۸</div>
+    <div class="section-title">سیستم وظایف</div>
+    <div class="divider"></div>
+</div>
+
+<div class="body-text">
+    Task یک واحد کار مستقل است که می‌تواند به یک Lead، Deal، Customer یا Property اختصاص یابد. برخلاف FollowUp موجود که فقط پیگیری‌های ساده را پوشش می‌دهد، Task شامل اولویت‌بندی، موعد انجام، یادآوری، تخمین زمان و زیروظیفه است. FollowUp موجود بدون تغییر باقی می‌ماند — Task جدید ماژول جداگانه‌ای است.
+</div>
+
+<div class="section-subtitle">۸.۱ ویژگی‌های اصلی Task</div>
+
+<div class="table-wrapper">
+<table>
+    <tr><th>ویژگی</th><th>توضیح</th></tr>
+    <tr><td>Priority</td><td>URGENT, HIGH, MEDIUM, LOW — اولویت‌بندی وظایف</td></tr>
+    <tr><td>Status</td><td>PENDING, IN_PROGRESS, COMPLETED, CANCELLED, OVERDUE</td></tr>
+    <tr><td>Due Date</td><td>موعد انجام — وظایف سررسید گذشته خودکار به OVERDUE تغییر وضعیت می‌دهند</td></tr>
+    <tr><td>Reminder</td><td>یادآوری قبل از موعد — از طریق Notification</td></tr>
+    <tr><td>Sub-tasks</td><td>parentTaskId — امکان ایجاد زیروظیفه</td></tr>
+    <tr><td>Time Tracking</td><td>estimatedMinutes و actualMinutes — ردیابی زمان</td></tr>
+    <tr><td>Assignment</td><td>assignedToId و createdById — اختصاص به مشاور</td></tr>
+</table>
+</div>
+
+<div class="section-subtitle">۸.۲ رابطه با FollowUp موجود</div>
+
+<div class="note">
+    <strong>استراتژی همزیستی:</strong> FollowUp موجود بدون تغییر باقی می‌ماند. Task جدید برای ماژول‌های Lead, Deal و Activity استفاده می‌شود. در آینده (v2.0) ممکن است FollowUp به Task ادغام شود.
+</div>
+
+<!-- ===== SECTION 9: Lead Scoring Engine ===== -->
+<div class="chapter-header">
+    <div class="section-tag">بخش ۹</div>
+    <div class="section-title">موتور امتیازدهی Lead</div>
+    <div class="divider"></div>
+</div>
+
+<div class="body-text">
+    در نسخه Draft قبلی، Lead فقط یک فیلد ساده <code>leadScore Int</code> داشت. در نسخه نهایی، یک Lead Scoring Engine کامل با تاریخچه تغییرات طراحی شده است. هر تغییر امتیاز در LeadScoreHistory ثبت می‌شود — شامل امتیاز قبلی، امتیاز جدید، دلیل تغییر و منبع تغییر.
+</div>
+
+<div class="section-subtitle">۹.۱ قوانین افزایش امتیاز</div>
+
+<div class="table-wrapper scoring-table">
+<table>
+    <tr><th>رویداد</th><th>تغییر</th><th>reason</th><th>source</th></tr>
+    <tr><td>ثبت شماره معتبر</td><td><span class="badge badge-green">+20</span></td><td>PHONE_VERIFIED</td><td>AUTO</td></tr>
+    <tr><td>تکمیل بودجه</td><td><span class="badge badge-green">+15</span></td><td>BUDGET_COMPLETED</td><td>AUTO</td></tr>
+    <tr><td>بازدید ملک</td><td><span class="badge badge-green">+30</span></td><td>PROPERTY_VISIT</td><td>AUTO</td></tr>
+    <tr><td>شروع مذاکره</td><td><span class="badge badge-green">+40</span></td><td>NEGOTIATION_STARTED</td><td>AUTO</td></tr>
+    <tr><td>ارسال پیشنهاد</td><td><span class="badge badge-green">+25</span></td><td>PROPOSAL_SENT</td><td>AUTO</td></tr>
+    <tr><td>امضای قرارداد</td><td><span class="badge badge-green">+50</span></td><td>CONTRACT_SIGNED</td><td>AUTO</td></tr>
+    <tr><td>عدم فعالیت ۷ روز</td><td><span class="badge badge-red">-10</span></td><td>INACTIVITY_DEDUCTION</td><td>AUTO</td></tr>
+    <tr><td>تنظیم دستی</td><td><span class="badge badge-orange">±N</span></td><td>MANUAL_ADJUSTMENT</td><td>MANUAL</td></tr>
+</table>
+</div>
+
+<div class="section-subtitle">۹.۲ LeadScoreHistory</div>
+
+<div class="body-text">
+    هر تغییر امتیاز در LeadScoreHistory ثبت می‌شود. این جدول شامل فیلدهای <code>previousScore</code>, <code>newScore</code>, <code>scoreChange</code>, <code>reason</code>, <code>source</code>, <code>description</code> و <code>createdById</code> است. Source نشان می‌دهد که تغییر خودکار (AUTO) بوده یا دستی (MANUAL). این تاریخچه امکان تحلیل الگوهای امتیازدهی و بهینه‌سازی قوانین را فراهم می‌کند.
+</div>
+
+<div class="section-subtitle">۹.۳ محاسبه خودکار</div>
+
+<div class="body-text">
+    Lead Scoring Engine به صورت خودکار از طریق Automation Layer اجرا می‌شود. وقتی یک Activity از نوع VISIT ثبت شود، Automation Rule مربوطه امتیاز Lead را +۳۰ می‌کند و یک رکورد در LeadScoreHistory ایجاد می‌کند. امتیاز Lead هرگز از ۰ کمتر و از ۱۰۰ بیشتر نمی‌شود. این محدودیت در سطح Application اعمال می‌شود.
+</div>
+
+<!-- ===== SECTION 10: Automation Engine ===== -->
+<div class="chapter-header">
+    <div class="section-tag">بخش ۱۰</div>
+    <div class="section-title">موتور اتوماسیون</div>
+    <div class="divider"></div>
+</div>
+
+<div class="body-text">
+    Automation Engine از ابتدا در معماری لحاظ شده است. این سیستم شامل چهار مدل است: AutomationRule, AutomationTrigger, AutomationAction و AutomationExecutionLog. هر Rule می‌تواند چند Trigger و چند Action داشته باشد. وقتی یک Trigger فعال شود، تمام Actionهای مربوطه اجرا می‌شوند و نتیجه در ExecutionLog ثبت می‌شود.
+</div>
+
+<div class="section-subtitle">۱۰.۱ نمونه‌های Automation Rule</div>
+
+<div class="table-wrapper">
+<table>
+    <tr><th>Rule</th><th>Trigger</th><th>Action</th></tr>
+    <tr><td>New Lead Auto-Task</td><td>LEAD_CREATED</td><td>CREATE_TASK (پیگیری اولیه)</td></tr>
+    <tr><td>Lead Score on Visit</td><td>LEAD_STATUS_CHANGED (→VISIT)</td><td>UPDATE_LEAD_SCORE (+30)</td></tr>
+    <tr><td>Deal Won Notification</td><td>DEAL_WON</td><td>SEND_NOTIFICATION (به مدیر)</td></tr>
+    <tr><td>Task Reminder</td><td>TASK_DUE_SOON</td><td>SEND_NOTIFICATION (به مسئول)</td></tr>
+    <tr><td>Overdue Task Alert</td><td>TASK_OVERDUE</td><td>SEND_NOTIFICATION + CHANGE_LEAD_STATUS</td></tr>
+    <tr><td>Contract Near End</td><td>CONTRACT_NEAR_END</td><td>CREATE_TASK (تمدید)</td></tr>
+    <tr><td>Match to Deal</td><td>PROPERTY_MATCHED</td><td>CREATE_ACTIVITY + SEND_NOTIFICATION</td></tr>
+</table>
+</div>
+
+<div class="section-subtitle">۱۰.۲ نحوه اجرا</div>
+
+<div class="body-text">
+    Automation Engine به صورت Event-driven کار می‌کند. در هر API Route که یک تغییر ایجاد می‌کند (مثلاً ایجاد Lead، تغییر Stage Deal)، یک Event منتشر می‌شود. Automation Processor تمام Ruleهای فعال را بررسی می‌کند و Triggerهای منطبق را شناسایی می‌کند. سپس Actionهای مربوطه را به ترتیب Priority اجرا می‌کند. هر اجرا در AutomationExecutionLog ثبت می‌شود — شامل نتیجه (SUCCESS/FAILED/SKIPPED) و خطای احتمالی.
+</div>
+
+<div class="note">
+    <strong>نکته مهم:</strong> Automation Engine در Phase ۱ به صورت پایه‌ای پیاده‌سازی می‌شود (فقط Ruleهای از پیش تعریف شده). در Phase ۳، UI مدیریت Ruleها اضافه می‌شود.
+</div>
+
+<!-- ===== SECTION 11: Matching Integration ===== -->
+<div class="chapter-header">
+    <div class="section-tag">بخش ۱۱</div>
+    <div class="section-title">یکپارچگی Matching Engine</div>
+    <div class="divider"></div>
+</div>
+
+<div class="body-text">
+    در نسخه ۱.۰، سیستم Matching فقط PropertyMatch را تولید می‌کند — بدون اتصال به Sales Pipeline. در نسخه ۱.۱، PropertyMatch به Deal Pipeline متصل می‌شود. وقتی یک PropertyMatch با امتیاز بالا پیشنهاد می‌شود، مشاور می‌تواند مستقیماً یک Deal از آن ایجاد کند.
+</div>
+
+<div class="section-subtitle">۱۱.۱ Flow کامل</div>
+
+<div class="flow-diagram">
+    <div style="margin-bottom:8px; font-size:11px; color:var(--c-text-dim);">Matching to Deal Pipeline</div>
+    <div>
+        <span class="flow-step">Lead</span>
+        <span class="flow-arrow">←</span>
+        <span class="flow-step">Requirement</span>
+        <span class="flow-arrow">←</span>
+        <span class="flow-step">Matching Engine</span>
+        <span class="flow-arrow">←</span>
+        <span class="flow-step">Suggested Properties</span>
+        <span class="flow-arrow">←</span>
+        <span class="flow-step">Deal Creation</span>
+    </div>
+</div>
+
+<div class="section-subtitle">۱۱.۲ تغییرات PropertyMatch</div>
+
+<div class="table-wrapper">
+<table>
+    <tr><th>تغییر</th><th>توضیح</th></tr>
+    <tr><td>FK جدید: <code>dealId String?</code></td><td>اتصال Match به Deal — وقتی Match به Deal تبدیل شود</td></tr>
+    <tr><td>مقداردهی خودکار</td><td>وقتی Deal از Match ایجاد شود، <code>dealId</code> خودکار تنظیم می‌شود</td></tr>
+</table>
+</div>
+
+<div class="section-subtitle">۱۱.۳ API های لازم</div>
+
+<div class="table-wrapper">
+<table>
+    <tr><th>Method</th><th>Endpoint</th><th>توضیح</th></tr>
+    <tr><td>POST</td><td><code>/api/matches/[id]/create-deal</code></td><td>ایجاد Deal از PropertyMatch</td></tr>
+    <tr><td>GET</td><td><code>/api/matches/suggested</code></td><td>لیست Matchهای پیشنهادی با امتیاز بالا</td></tr>
+    <tr><td>PATCH</td><td><code>/api/matches/[id]/introduce</code></td><td>معرفی ملک به مشتری (تغییر status)</td></tr>
+</table>
+</div>
+
+<!-- ===== SECTION 12: API Specification ===== -->
+<div class="chapter-header">
+    <div class="section-tag">بخش ۱۲</div>
+    <div class="section-title">مشخصات API</div>
+    <div class="divider"></div>
+</div>
+
+<div class="section-subtitle">۱۲.۱ Lead API</div>
+
+<div class="table-wrapper">
+<table>
+    <tr><th>Method</th><th>Endpoint</th><th>توضیح</th><th>Permission</th></tr>
+    <tr><td>GET</td><td><code>/api/leads</code></td><td>لیست Leadها (صفحه‌بندی، فیلتر، جستجو)</td><td>LEAD_READ</td></tr>
+    <tr><td>POST</td><td><code>/api/leads</code></td><td>ایجاد Lead جدید</td><td>LEAD_CREATE</td></tr>
+    <tr><td>GET</td><td><code>/api/leads/[id]</code></td><td>جزئیات Lead</td><td>LEAD_READ</td></tr>
+    <tr><td>PUT</td><td><code>/api/leads/[id]</code></td><td>ویرایش Lead</td><td>LEAD_UPDATE</td></tr>
+    <tr><td>DELETE</td><td><code>/api/leads/[id]</code></td><td>حذف Lead (soft)</td><td>LEAD_DELETE</td></tr>
+    <tr><td>POST</td><td><code>/api/leads/[id]/convert</code></td><td>تبدیل Lead به Customer</td><td>LEAD_CONVERT</td></tr>
+    <tr><td>POST</td><td><code>/api/leads/[id]/status</code></td><td>تغییر وضعیت Lead</td><td>LEAD_UPDATE</td></tr>
+    <tr><td>GET</td><td><code>/api/leads/[id]/activities</code></td><td>فعالیت‌های Lead</td><td>LEAD_READ</td></tr>
+    <tr><td>GET</td><td><code>/api/leads/[id]/deals</code></td><td>معاملات Lead</td><td>LEAD_READ</td></tr>
+    <tr><td>GET</td><td><code>/api/leads/[id]/score-history</code></td><td>تاریخچه امتیاز</td><td>LEAD_READ</td></tr>
+</table>
+</div>
+
+<div class="section-subtitle">۱۲.۲ Deal API</div>
+
+<div class="table-wrapper">
+<table>
+    <tr><th>Method</th><th>Endpoint</th><th>توضیح</th><th>Permission</th></tr>
+    <tr><td>GET</td><td><code>/api/deals</code></td><td>لیست Dealها</td><td>DEAL_READ</td></tr>
+    <tr><td>POST</td><td><code>/api/deals</code></td><td>ایجاد Deal</td><td>DEAL_CREATE</td></tr>
+    <tr><td>GET</td><td><code>/api/deals/[id]</code></td><td>جزئیات Deal</td><td>DEAL_READ</td></tr>
+    <tr><td>PUT</td><td><code>/api/deals/[id]</code></td><td>ویرایش Deal</td><td>DEAL_UPDATE</td></tr>
+    <tr><td>DELETE</td><td><code>/api/deals/[id]</code></td><td>حذف Deal (soft)</td><td>DEAL_DELETE</td></tr>
+    <tr><td>POST</td><td><code>/api/deals/[id]/stage</code></td><td>تغییر مرحله Pipeline</td><td>DEAL_STAGE_CHANGE</td></tr>
+    <tr><td>GET</td><td><code>/api/deals/[id]/history</code></td><td>تاریخچه مراحل</td><td>DEAL_READ</td></tr>
+    <tr><td>GET</td><td><code>/api/deals/pipeline</code></td><td>نمای Pipeline</td><td>DEAL_READ</td></tr>
+    <tr><td>GET</td><td><code>/api/deals/stats</code></td><td>آمار Pipeline</td><td>DEAL_REPORT</td></tr>
+</table>
+</div>
+
+<div class="section-subtitle">۱۲.۳ Task API</div>
+
+<div class="table-wrapper">
+<table>
+    <tr><th>Method</th><th>Endpoint</th><th>توضیح</th><th>Permission</th></tr>
+    <tr><td>GET</td><td><code>/api/tasks</code></td><td>لیست Taskها</td><td>TASK_READ</td></tr>
+    <tr><td>POST</td><td><code>/api/tasks</code></td><td>ایجاد Task</td><td>TASK_CREATE</td></tr>
+    <tr><td>GET</td><td><code>/api/tasks/[id]</code></td><td>جزئیات Task</td><td>TASK_READ</td></tr>
+    <tr><td>PUT</td><td><code>/api/tasks/[id]</code></td><td>ویرایش Task</td><td>TASK_UPDATE</td></tr>
+    <tr><td>DELETE</td><td><code>/api/tasks/[id]</code></td><td>حذف Task (soft)</td><td>TASK_DELETE</td></tr>
+    <tr><td>POST</td><td><code>/api/tasks/[id]/complete</code></td><td>تکمیل Task</td><td>TASK_UPDATE</td></tr>
+    <tr><td>GET</td><td><code>/api/tasks/today</code></td><td>کارهای امروز</td><td>TASK_READ</td></tr>
+    <tr><td>GET</td><td><code>/api/tasks/overdue</code></td><td>کارهای عقب‌افتاده</td><td>TASK_READ</td></tr>
+</table>
+</div>
+
+<div class="section-subtitle">۱۲.۴ Activity API</div>
+
+<div class="table-wrapper">
+<table>
+    <tr><th>Method</th><th>Endpoint</th><th>توضیح</th><th>Permission</th></tr>
+    <tr><td>GET</td><td><code>/api/activities</code></td><td>لیست Activityها</td><td>ACTIVITY_READ</td></tr>
+    <tr><td>POST</td><td><code>/api/activities</code></td><td>ثبت Activity</td><td>ACTIVITY_CREATE</td></tr>
+    <tr><td>GET</td><td><code>/api/activities/[id]</code></td><td>جزئیات Activity</td><td>ACTIVITY_READ</td></tr>
+    <tr><td>PUT</td><td><code>/api/activities/[id]</code></td><td>ویرایش Activity</td><td>ACTIVITY_UPDATE</td></tr>
+    <tr><td>DELETE</td><td><code>/api/activities/[id]</code></td><td>حذف Activity</td><td>ACTIVITY_DELETE</td></tr>
+    <tr><td>GET</td><td><code>/api/activities/timeline</code></td><td>Timeline مرکزی</td><td>ACTIVITY_READ</td></tr>
+</table>
+</div>
+
+<div class="section-subtitle">۱۲.۵ Sales Dashboard API</div>
+
+<div class="table-wrapper">
+<table>
+    <tr><th>Method</th><th>Endpoint</th><th>توضیح</th><th>Permission</th></tr>
+    <tr><td>GET</td><td><code>/api/sales-dashboard</code></td><td>KPIهای فروش</td><td>DEAL_REPORT</td></tr>
+    <tr><td>GET</td><td><code>/api/sales-dashboard/pipeline</code></td><td>آمار Pipeline</td><td>DEAL_REPORT</td></tr>
+    <tr><td>GET</td><td><code>/api/sales-dashboard/conversion</code></td><td>نرخ تبدیل</td><td>DEAL_REPORT</td></tr>
+    <tr><td>GET</td><td><code>/api/sales-dashboard/performance</code></td><td>عملکرد مشاوران</td><td>DEAL_REPORT</td></tr>
+</table>
+</div>
+
+<!-- ===== SECTION 13: Frontend Architecture ===== -->
+<div class="chapter-header">
+    <div class="section-tag">بخش ۱۳</div>
+    <div class="section-title">معماری Frontend</div>
+    <div class="divider"></div>
+</div>
+
+<div class="section-subtitle">۱۳.۱ صفحات جدید</div>
+
+<div class="table-wrapper">
+<table>
+    <tr><th>مسیر</th><th>کامپوننت</th><th>توضیح</th></tr>
+    <tr><td><code>/leads</code></td><td>Leads</td><td>لیست Leadها با فیلتر و جستجو</td></tr>
+    <tr><td><code>/leads/[id]</code></td><td>LeadDetail</td><td>جزئیات Lead + Activity Timeline + Score History</td></tr>
+    <tr><td><code>/pipeline</code></td><td>SalesPipeline</td><td>نمای Kanban Pipeline</td></tr>
+    <tr><td><code>/deals</code></td><td>Deals</td><td>لیست معاملات</td></tr>
+    <tr><td><code>/deals/[id]</code></td><td>DealDetail</td><td>جزئیات Deal + Stage History</td></tr>
+    <tr><td><code>/tasks</code></td><td>Tasks</td><td>لیست وظایف</td></tr>
+    <tr><td><code>/tasks/today</code></td><td>TodayTasks</td><td>کارهای امروز</td></tr>
+</table>
+</div>
+
+<div class="section-subtitle">۱۳.۲ کامپوننت‌های جدید</div>
+
+<div class="table-wrapper">
+<table>
+    <tr><th>کامپوننت</th><th>توضیح</th></tr>
+    <tr><td>leads.tsx</td><td>لیست Lead با فیلتر وضعیت/منبع/مشاور</td></tr>
+    <tr><td>lead-detail.tsx</td><td>جزئیات Lead + Timeline + تبدیل به مشتری</td></tr>
+    <tr><td>lead-form.tsx</td><td>فرم ایجاد/ویرایش Lead</td></tr>
+    <tr><td>sales-pipeline.tsx</td><td>نمای Kanban با Drag & Drop</td></tr>
+    <tr><td>pipeline-card.tsx</td><td>کارت Deal در Pipeline</td></tr>
+    <tr><td>deal-detail.tsx</td><td>جزئیات Deal + Stage History</td></tr>
+    <tr><td>deal-form.tsx</td><td>فرم ایجاد/ویرایش Deal</td></tr>
+    <tr><td>tasks.tsx</td><td>لیست وظایف با فیلتر اولویت/وضعیت</td></tr>
+    <tr><td>task-form.tsx</td><td>فرم ایجاد/ویرایش Task</td></tr>
+    <tr><td>activity-timeline.tsx</td><td>Timeline مرکزی</td></tr>
+    <tr><td>sales-dashboard.tsx</td><td>داشبورد فروش</td></tr>
+    <tr><td>lead-score-badge.tsx</td><td>نمایش امتیاز Lead</td></tr>
+    <tr><td>score-history-chart.tsx</td><td>نمودار تاریخچه امتیاز</td></tr>
+</table>
+</div>
+
+<div class="section-subtitle">۱۳.۳ Hooks جدید</div>
+
+<div class="table-wrapper">
+<table>
+    <tr><th>Hook</th><th>توضیح</th></tr>
+    <tr><td>useLeads(filters)</td><td>دریافت و کش Leadها</td></tr>
+    <tr><td>useLead(id)</td><td>دریافت یک Lead</td></tr>
+    <tr><td>useDeals(filters)</td><td>دریافت و کش Dealها</td></tr>
+    <tr><td>usePipeline()</td><td>دریافت نمای Pipeline</td></tr>
+    <tr><td>useTasks(filters)</td><td>دریافت و کش Taskها</td></tr>
+    <tr><td>useActivities(entityType, entityId)</td><td>دریافت Activity Timeline</td></tr>
+    <tr><td>useSalesDashboard()</td><td>دریافت KPI فروش</td></tr>
+    <tr><td>useLeadScoreHistory(leadId)</td><td>دریافت تاریخچه امتیاز</td></tr>
+</table>
+</div>
+
+<!-- ===== SECTION 14: Security Design ===== -->
+<div class="chapter-header">
+    <div class="section-tag">بخش ۱۴</div>
+    <div class="section-title">طراحی امنیت</div>
+    <div class="divider"></div>
+</div>
+
+<div class="section-subtitle">۱۴.۱ Permission جدید</div>
+
+<div class="table-wrapper">
+<table>
+    <tr><th>Permission</th><th>ADMIN</th><th>MANAGER</th><th>CONSULTANT</th><th>VIEWER</th></tr>
+    <tr><td>LEAD_CREATE/READ/UPDATE/DELETE/CONVERT</td><td>✅</td><td>✅</td><td>✅ (خودش)</td><td>❌</td></tr>
+    <tr><td>DEAL_CREATE/READ/UPDATE/DELETE/STAGE_CHANGE/REPORT</td><td>✅</td><td>✅</td><td>✅ (خودش)</td><td>❌</td></tr>
+    <tr><td>TASK_CREATE/READ/UPDATE/DELETE/ASSIGN</td><td>✅</td><td>✅</td><td>✅ (خودش)</td><td>❌</td></tr>
+    <tr><td>ACTIVITY_CREATE/READ/UPDATE/DELETE</td><td>✅</td><td>✅</td><td>✅</td><td>❌</td></tr>
+    <tr><td>AUTOMATION_RULE_MANAGE</td><td>✅</td><td>✅</td><td>❌</td><td>❌</td></tr>
+</table>
+</div>
+
+<div class="section-subtitle">۱۴.۲ رمزگذاری فیلدهای Lead</div>
+
+<div class="table-wrapper">
+<table>
+    <tr><th>فیلد</th><th>مدل</th><th>رمزگذاری</th></tr>
+    <tr><td>phonePrimary</td><td>Lead</td><td>AES-256-GCM (مشابه Customer)</td></tr>
+    <tr><td>phoneSecondary</td><td>Lead</td><td>AES-256-GCM</td></tr>
+    <tr><td>nationalId</td><td>Lead</td><td>AES-256-GCM</td></tr>
+    <tr><td>phoneHash</td><td>Lead</td><td>SHA-256 (برای جستجو)</td></tr>
+    <tr><td>nationalIdHash</td><td>Lead</td><td>SHA-256 (برای جستجو)</td></tr>
+</table>
+</div>
+
+<div class="section-subtitle">۱۴.۳ Audit Log Entity Types جدید</div>
+
+<div class="table-wrapper">
+<table>
+    <tr><th>Entity Type</th><th>Action ها</th></tr>
+    <tr><td>Lead</td><td>LEAD_CREATE, LEAD_UPDATE, LEAD_DELETE, LEAD_CONVERT, LEAD_STATUS_CHANGE, LEAD_ASSIGN, LEAD_SCORE_CHANGE</td></tr>
+    <tr><td>Deal</td><td>DEAL_CREATE, DEAL_UPDATE, DEAL_DELETE, DEAL_STAGE_CHANGE, DEAL_ASSIGN, DEAL_CONTRACT_LINK</td></tr>
+    <tr><td>Task</td><td>TASK_CREATE, TASK_UPDATE, TASK_DELETE, TASK_COMPLETE, TASK_ASSIGN</td></tr>
+    <tr><td>Activity</td><td>ACTIVITY_CREATE, ACTIVITY_UPDATE, ACTIVITY_DELETE</td></tr>
+    <tr><td>Automation</td><td>AUTOMATION_RULE_CREATE, AUTOMATION_RULE_UPDATE, AUTOMATION_RULE_DELETE, AUTOMATION_EXECUTED</td></tr>
+</table>
+</div>
+
+<!-- ===== SECTION 15: Migration Strategy ===== -->
+<div class="chapter-header">
+    <div class="section-tag">بخش ۱۵</div>
+    <div class="section-title">استراتژی Migration</div>
+    <div class="divider"></div>
+</div>
+
+<div class="section-subtitle">۱۵.۱ اصول Migration</div>
+
+<div class="table-wrapper">
+<table>
+    <tr><th>اصل</th><th>توضیح</th></tr>
+    <tr><td>Zero Downtime</td><td>هیچ داده‌ای از بین نمی‌رود — فقط اضافه شدن</td></tr>
+    <tr><td>Additive Only</td><td>فقط اضافه شدن، بدون حذف یا تغییر فیلدهای موجود</td></tr>
+    <tr><td>Backward Compatible</td><td>API فعلی بدون تغییر کار می‌کند</td></tr>
+    <tr><td>Rollback</td><td>هر Migration قابل بازگشت است (دروپ جدول‌های جدید)</td></tr>
+</table>
+</div>
+
+<div class="section-subtitle">۱۵.۲ مراحل Migration</div>
+
+<div class="table-wrapper">
+<table>
+    <tr><th>Migration</th><th>توضیح</th><th>ریسک</th></tr>
+    <tr><td>M1: Add Enums</td><td>اضافه شدن ۹ Enum جدید</td><td>کم</td></tr>
+    <tr><td>M2: Lead Tables</td><td>ایجاد Lead, LeadTag, LeadScoreHistory</td><td>کم</td></tr>
+    <tr><td>M3: Deal Tables</td><td>ایجاد Deal, DealStageHistory</td><td>کم</td></tr>
+    <tr><td>M4: Activity Tables</td><td>ایجاد Activity, ActivityTarget</td><td>متوسط</td></tr>
+    <tr><td>M5: Task Tables</td><td>ایجاد Task</td><td>کم</td></tr>
+    <tr><td>M6: Automation Tables</td><td>ایجاد AutomationRule, Trigger, Action, ExecutionLog</td><td>متوسط</td></tr>
+    <tr><td>M7: Update Existing</td><td>FK جدید به PropertyMatch, RentalContract, Attachment</td><td>کم</td></tr>
+    <tr><td>M8: Seed Automation</td><td>درج Automation Ruleهای پیش‌فرض</td><td>کم</td></tr>
+</table>
+</div>
+
+<div class="section-subtitle">۱۵.۳ حفظ داده‌های موجود</div>
+
+<div class="body-text">
+    تمام مدل‌های فعلی بدون تغییر باقی می‌مانند. فقط Relation جدید اضافه می‌شود. مشتریان دیوار موجود (DivarCustomerInfo) می‌توانند به صورت اختیاری به Lead تبدیل شوند — اسکریپت تبدیل در Phase ۱ پیاده‌سازی می‌شود. هیچ داده‌ای حذف نمی‌شود.
+</div>
+
+<!-- ===== SECTION 16: Testing Strategy ===== -->
+<div class="chapter-header">
+    <div class="section-tag">بخش ۱۶</div>
+    <div class="section-title">استراتژی تست</div>
+    <div class="divider"></div>
+</div>
+
+<div class="section-subtitle">۱۶.۱ Unit Tests</div>
+
+<div class="table-wrapper">
+<table>
+    <tr><th>ماژول</th><th>تعداد تخمینی</th><th>موارد کلیدی</th></tr>
+    <tr><td>Lead Service</td><td>۱۵</td><td>CRUD, State Transition, Conversion, Validation, Encryption</td></tr>
+    <tr><td>Deal Service</td><td>۱۵</td><td>CRUD, Stage Change, Pipeline, State Transition, Commission</td></tr>
+    <tr><td>Task Service</td><td>۱۲</td><td>CRUD, Complete, Assign, Overdue Detection, Sub-tasks</td></tr>
+    <tr><td>Activity Service</td><td>۱۲</td><td>CRUD, Timeline, Multi-target, Target Type Validation</td></tr>
+    <tr><td>Lead Scoring</td><td>۱۰</td><td>Score Calculation, History, Rules, Bounds (0-100)</td></tr>
+    <tr><td>Automation Engine</td><td>۱۲</td><td>Trigger Matching, Action Execution, Priority, Execution Log</td></tr>
+    <tr><td>Permission Check</td><td>۱۵</td><td>Lead/Deal/Task/Activity/Automation per Role</td></tr>
+    <tr><td><strong>مجموع</strong></td><td><strong>~۹۱</strong></td><td></td></tr>
+</table>
+</div>
+
+<div class="section-subtitle">۱۶.۲ Integration Tests</div>
+
+<div class="table-wrapper">
+<table>
+    <tr><th>ماژول</th><th>تعداد تخمینی</th><th>موارد کلیدی</th></tr>
+    <tr><td>Lead API</td><td>۱۲</td><td>Full CRUD, Convert, Filter, Pagination, Score History</td></tr>
+    <tr><td>Deal API</td><td>۱۲</td><td>Full CRUD, Stage Change, Pipeline, Stats, Contract Link</td></tr>
+    <tr><td>Task API</td><td>۸</td><td>Full CRUD, Complete, Today, Overdue</td></tr>
+    <tr><td>Activity API</td><td>۸</td><td>CRUD, Timeline, Multi-target Filter</td></tr>
+    <tr><td>Automation API</td><td>۶</td><td>Rule CRUD, Trigger, Execution</td></tr>
+    <tr><td>Matching API</td><td>۴</td><td>Create Deal from Match, Suggested</td></tr>
+    <tr><td>Sales Dashboard</td><td>۴</td><td>KPI, Pipeline Stats, Conversion</td></tr>
+    <tr><td><strong>مجموع</strong></td><td><strong>~۵۴</strong></td><td></td></tr>
+</table>
+</div>
+
+<div class="section-subtitle">۱۶.۳ E2E Tests</div>
+
+<div class="table-wrapper">
+<table>
+    <tr><th>سناریو</th><th>تعداد</th><th>توضیح</th></tr>
+    <tr><td>Lead Lifecycle</td><td>۳</td><td>Create → Contact → Qualify → Convert</td></tr>
+    <tr><td>Deal Pipeline</td><td>۳</td><td>Create → Stage transitions → Won/Lost</td></tr>
+    <tr><td>Task Management</td><td>۲</td><td>Create → Assign → Complete</td></tr>
+    <tr><td>Lead Scoring</td><td>۲</td><td>Activity → Score Change → History</td></tr>
+    <tr><td>Automation</td><td>۲</td><td>Trigger → Action → Execution Log</td></tr>
+    <tr><td>Matching to Deal</td><td>۱</td><td>Match → Create Deal → Stage Change</td></tr>
+    <tr><td>Permission</td><td>۲</td><td>Consultant limited access, Admin full access</td></tr>
+    <tr><td><strong>مجموع</strong></td><td><strong>~۱۵</strong></td><td></td></tr>
+</table>
+</div>
+
+<!-- ===== SECTION 17: Implementation Roadmap ===== -->
+<div class="chapter-header">
+    <div class="section-tag">بخش ۱۷</div>
+    <div class="section-title">نقشه راه پیاده‌سازی</div>
+    <div class="divider"></div>
+</div>
+
+<div class="section-subtitle">Phase 1: Database + Backend (۲ هفته)</div>
+
+<div class="table-wrapper">
+<table>
+    <tr><th>هفته</th><th>تسک</th><th>ریسک</th></tr>
+    <tr><td>۱</td><td>Prisma Migration + ۹ Enum جدید</td><td>کم</td></tr>
+    <tr><td>۱</td><td>Lead Model + CRUD API + Encryption + Score</td><td>کم</td></tr>
+    <tr><td>۱</td><td>Deal Model + CRUD API + Pipeline + StageHistory</td><td>متوسط</td></tr>
+    <tr><td>۲</td><td>Activity + ActivityTarget + Timeline API</td><td>متوسط</td></tr>
+    <tr><td>۲</td><td>Task Model + CRUD API</td><td>کم</td></tr>
+    <tr><td>۲</td><td>Automation Engine (پایه) + Ruleهای پیش‌فرض</td><td>متوسط</td></tr>
+    <tr><td>۲</td><td>Permission جدید + Data Scope</td><td>متوسط</td></tr>
+</table>
+</div>
+
+<div class="section-subtitle">Phase 2: Frontend (۲ هفته)</div>
+
+<div class="table-wrapper">
+<table>
+    <tr><th>هفته</th><th>تسک</th><th>ریسک</th></tr>
+    <tr><td>۳</td><td>Leads Page + Lead Detail + Lead Form + Score History</td><td>کم</td></tr>
+    <tr><td>۳</td><td>Sales Pipeline (Kanban) + Drag & Drop</td><td>بالا</td></tr>
+    <tr><td>۴</td><td>Deals Page + Deal Detail + Deal Form</td><td>کم</td></tr>
+    <tr><td>۴</td><td>Tasks Page + Task Form + Today Tasks</td><td>کم</td></tr>
+    <tr><td>۴</td><td>Activity Timeline Component</td><td>متوسط</td></tr>
+    <tr><td>۴</td><td>Sales Dashboard + Charts</td><td>متوسط</td></tr>
+</table>
+</div>
+
+<div class="section-subtitle">Phase 3: Automation + Integration (۱ هفته)</div>
+
+<div class="table-wrapper">
+<table>
+    <tr><th>هفته</th><th>تسک</th><th>ریسک</th></tr>
+    <tr><td>۵</td><td>Lead Scoring Automation (اتصال به Activity)</td><td>متوسط</td></tr>
+    <tr><td>۵</td><td>Task Reminder (Notification)</td><td>کم</td></tr>
+    <tr><td>۵</td><td>Matching → Deal Integration</td><td>متوسط</td></tr>
+    <tr><td>۵</td><td>Deal → Contract Link</td><td>کم</td></tr>
+</table>
+</div>
+
+<div class="section-subtitle">Phase 4: Analytics + Polish (۱ هفته)</div>
+
+<div class="table-wrapper">
+<table>
+    <tr><th>هفته</th><th>تسک</th><th>ریسک</th></tr>
+    <tr><td>۶</td><td>Sales Dashboard KPI + Charts</td><td>متوسط</td></tr>
+    <tr><td>۶</td><td>Conversion Funnel + Lead Source Analysis</td><td>کم</td></tr>
+    <tr><td>۶</td><td>Consultant Performance Report</td><td>متوسط</td></tr>
+    <tr><td>۶</td><td>Export Sales Reports (Excel)</td><td>کم</td></tr>
+</table>
+</div>
+
+<div class="section-subtitle">زمان‌بندی کل</div>
+
+<div class="table-wrapper">
+<table>
+    <tr><th>Phase</th><th>مدت</th><th>شروع</th><th>پایان</th></tr>
+    <tr><td>Phase 1: Database + Backend</td><td>۲ هفته</td><td>هفته ۱</td><td>هفته ۲</td></tr>
+    <tr><td>Phase 2: Frontend</td><td>۲ هفته</td><td>هفته ۳</td><td>هفته ۴</td></tr>
+    <tr><td>Phase 3: Automation + Integration</td><td>۱ هفته</td><td>هفته ۵</td><td>هفته ۵</td></tr>
+    <tr><td>Phase 4: Analytics + Polish</td><td>۱ هفته</td><td>هفته ۶</td><td>هفته ۶</td></tr>
+    <tr><td><strong>مجموع</strong></td><td><strong>۶ هفته</strong></td><td></td><td></td></tr>
+</table>
+</div>
+
+<!-- ===== IMPLEMENTATION READINESS CHECKLIST ===== -->
+<div class="chapter-header">
+    <div class="section-tag">چک‌لیست</div>
+    <div class="section-title">آیا این معماری آماده شروع کدنویسی است؟</div>
+    <div class="divider"></div>
+</div>
+
+<div class="checklist">
+    <div class="checklist-item">
+        <div class="check-icon check-pass">✓</div>
+        <div><strong>با CRM فعلی سازگار است:</strong> تمام مدل‌ها و API فعلی بدون تغییر حفظ می‌شوند — فقط مدل و Relation جدید اضافه می‌شود.</div>
+    </div>
+    <div class="checklist-item">
+        <div class="check-icon check-pass">✓</div>
+        <div><strong>Migration امن دارد:</strong> ۸ Migration همه Additive — بدون حذف یا تغییر فیلدهای موجود. هر Migration قابل Rollback.</div>
+    </div>
+    <div class="checklist-item">
+        <div class="check-icon check-pass">✓</div>
+        <div><strong>API فعلی را خراب نمی‌کند:</strong> ۳۰+ Endpoint فعلی بدون تغییر — فقط Endpoint جدید اضافه می‌شود.</div>
+    </div>
+    <div class="checklist-item">
+        <div class="check-icon check-pass">✓</div>
+        <div><strong>قابل توسعه برای AI است:</strong> ActivityTarget Table با targetType پویا، Automation Engine با Trigger/Action قابل تعریف، Lead Scoring با قوانین قابل تنظیم.</div>
+    </div>
+    <div class="checklist-item">
+        <div class="check-icon check-pass">✓</div>
+        <div><strong>چند مشاور و چند شعبه:</strong> Data Scope بر اساس assignedToId — CONSULTANT فقط داده‌های خودش را می‌بیند، MANAGER همه را.</div>
+    </div>
+    <div class="checklist-item">
+        <div class="check-icon check-pass">✓</div>
+        <div><strong>Production Scale:</strong> ۳۰+ Index جدید، رمزگذاری AES-256-GCM، Rate Limiting، Audit Log برای همه عملیات.</div>
+    </div>
+    <div class="checklist-item">
+        <div class="check-icon check-pass">✓</div>
+        <div><strong>Activity Architecture مقیاس‌پذیر:</strong> Option C (Activity Target Table) اجازه اضافه کردن Campaign و Support Ticket در آینده را بدون تغییر Schema می‌دهد.</div>
+    </div>
+    <div class="checklist-item">
+        <div class="check-icon check-pass">✓</div>
+        <div><strong>Deal-Contract اتصال واضح:</strong> FK اختیاری contractId در Deal — اتصال زمان CONTRACT/WON stage.</div>
+    </div>
+    <div class="checklist-item">
+        <div class="check-icon check-pass">✓</div>
+        <div><strong>Lead Scoring Engine کامل:</strong> LeadScoreHistory + قوانین خودکار + Automation-driven.</div>
+    </div>
+    <div class="checklist-item">
+        <div class="check-icon check-pass">✓</div>
+        <div><strong>Automation Layer در معماری:</strong> ۴ مدل + Execution Log + پیش‌فرض Ruleها.</div>
+    </div>
+    <div class="checklist-item">
+        <div class="check-icon check-pass">✓</div>
+        <div><strong>Matching به Pipeline متصل:</strong> PropertyMatch.dealId + API ایجاد Deal از Match.</div>
+    </div>
+    <div class="checklist-item">
+        <div class="check-icon check-warn">!</div>
+        <div><strong>ریسک: Kanban Drag & Drop:</strong> پیاده‌سازی Pipeline Kanban با Drag & Drop در Frontend ریسک بالایی دارد. پیشنهاد: استفاده از @dnd-kit/sortable.</div>
+    </div>
+    <div class="checklist-item">
+        <div class="check-icon check-warn">!</div>
+        <div><strong>ریسک: Lead Scoring Tuning:</strong> قوانین امتیازدهی نیاز به تنظیم بر اساس داده‌های واقعی دارند. پیشنهاد: شروع با قوانین محافظه‌کارانه و تنظیم تدریجی.</div>
+    </div>
+</div>
+
+<div class="note">
+    <strong>نتیجه:</strong> این معماری آماده شروع کدنویسی است. دو ریسک شناسایی شده (Kanban D&D و Scoring Tuning) با ریسک متوسط قابل مدیریت هستند. هیچ مانع فنی وجود ندارد.
+</div>
+
+</div>
+
+<!-- ========== ENDING ========== -->
+<div class="ending">
+    <div class="ending-title">CRM v1.1 Commercial</div>
+    <div style="width:80px; height:3px; background:linear-gradient(90deg, var(--c-accent), var(--c-accent2)); border-radius:2px; margin:20px auto;"></div>
+    <div class="ending-text">
+        Design Document — Implementation Ready<br>
+        مشاور املاک ایرانیان<br>
+        نسخه ۱.۱.۰ — ۱۴۰۵/۰۵/۰۹
+    </div>
+</div>
+
+</body>
+</html>
