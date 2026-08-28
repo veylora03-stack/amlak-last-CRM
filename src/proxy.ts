@@ -185,7 +185,6 @@ function getCSPPolicy(nonce?: string): string {
       "img-src 'self' data: blob:",
       "font-src 'self' data:",
       "connect-src 'self'",
-      "frame-ancestors 'none'",
       "base-uri 'self'",
       "form-action 'self'",
     ].join('; ');
@@ -199,7 +198,6 @@ function getCSPPolicy(nonce?: string): string {
     "img-src 'self' data: blob:",
     "font-src 'self' data:",
     "connect-src 'self' ws: wss:",  // Allow WebSocket for HMR
-    "frame-ancestors 'none'",
     "base-uri 'self'",
     "form-action 'self'",
   ].join('; ');
@@ -407,7 +405,8 @@ export async function proxy(request: NextRequest) {
 // ── Helper: add all security headers to a response ──
 function addSecurityHeaders(response: NextResponse, cspNonce?: string): void {
   response.headers.set('X-Content-Type-Options', 'nosniff');
-  response.headers.set('X-Frame-Options', 'DENY');
+  // X-Frame-Options intentionally omitted — local-only app, preview panel
+  // embeds the UI in an iframe and DENY would blank the preview.
   response.headers.set('X-XSS-Protection', '0');
   response.headers.set('Referrer-Policy', 'strict-origin-when-cross-origin');
   response.headers.set('Permissions-Policy', 'camera=(), microphone=(), geolocation=()');

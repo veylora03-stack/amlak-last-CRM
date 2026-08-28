@@ -22,7 +22,7 @@ const supervisor = spawn('bash', [
   `while true; do
     if ! curl -s -o /dev/null --max-time 3 http://127.0.0.1:3000/ ; then
       echo "[amlak-keepalive-marker] (re)starting next dev at $(date)" >> /home/z/my-project/keepalive.log
-      cd /home/z/my-project && bunx next dev -p 3000 >> /home/z/my-project/dev.log 2>&1 < /dev/null
+      cd /home/z/my-project && bunx next dev -p 3000 --webpack >> /home/z/my-project/dev.log 2>&1 < /dev/null
       echo "[amlak-keepalive-marker] server exited at $(date)" >> /home/z/my-project/keepalive.log
     fi
     sleep 3

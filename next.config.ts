@@ -43,13 +43,15 @@ const nextConfig: NextConfig = {
      CSP, CORS, CSRF, and other security headers are set in middleware
      to ensure they apply consistently to all API routes with proper
      Edge Runtime compatibility. The next.config.ts headers() function
-     is kept as a fallback for non-API routes only. */
+     is kept as a fallback for non-API routes only.
+     NOTE: X-Frame-Options / frame-ancestors intentionally REMOVED —
+     this app is local-only and the preview panel embeds it in an
+     iframe; DENY would blank the preview. */
   headers: async () => [
     {
       source: '/(.*)',
       headers: [
         { key: 'X-Content-Type-Options', value: 'nosniff' },
-        { key: 'X-Frame-Options', value: 'DENY' },
         { key: 'X-XSS-Protection', value: '0' },
         { key: 'Referrer-Policy', value: 'strict-origin-when-cross-origin' },
         { key: 'Permissions-Policy', value: 'camera=(), microphone=(), geolocation=()' },
