@@ -108,3 +108,65 @@ Stage Summary:
 - علت «رمز اشتباه است»: دیتابیس کاملاً خالی بود (هیچ کاربری وجود نداشت) — با seed بازسازی شد؛ ادمین: admin@crm.ir / admin123 بدون تغییر اجباری رمز
 - علت «خطا در دریافت اطلاعات» روی صفحه لاگین: کوکی session قدیمی بعد از بازسازی DB → 401 → toast کلی؛ حالا روی انقضای نشست toast بی‌صدا است و پیام‌های خطای واقعی نمایش داده می‌شوند
 - نکته برای آینده: بعد از هر re-seed، کوکی‌های مرورگر کاربر کهنه می‌شوند؛ اپ باید logout خودکار بی‌سروصدا انجام دهد (الان همین‌طور است)
+
+---
+Task ID: 6-a
+Agent: main (Z.ai Code)
+Task: فیلترهای پیشرفته املاک/درخواست‌ها/مشتریان — بخش بک‌اند (schema + APIها + ثابت‌های مشترک)
+
+Work Log:
+- schema.prisma: Property += storageCount, passageWidthMeters (عددی برای فیلتر معبر؛ String قبلی حفظ شد)؛ CustomerRequirement += minFloor/maxFloor, minUnitsPerFloor/maxUnitsPerFloor, bathroomType, floorType, renovatedRequired, minStorageCount, minStorageArea/maxStorageArea, minBalconyArea/maxBalconyArea, minPassageWidth/maxPassageWidth → prisma db push + generate ✓
+- utils-crm.ts: BATHROOM_TYPES (WESTERN/IRANIAN/BOTH/OTHER) و FLOOR_TYPES (CERAMIC/WOOD_PARQUET/PVC/LAMINATE/STONE/CARPET/MOSAIC/OTHER دستی) به‌صورت shared export اضافه شد
+- api/properties GET: فیلترهای جدید — minFloor/maxFloor, minUnitsPerFloor/maxUnitsPerFloor, minStorageCount/maxStorageCount, minStorageArea/maxStorageArea, minBalconyArea/maxBalconyArea, minPassageWidth/maxPassageWidth (روی passageWidthMeters), bathroomType (WESTERN→OR bathroomType/hasWesternToilet, BOTH→OR bathroomType/AND هر دو توالت — با andExtra که با AND به search-OR می‌چسبد نه OR!), floorType (کلید دقیق یا OTHER:<متن> شامل contains), isRenovated=true/false؛ نکته مهم: شرایط OR-محور در andExtra جمع و آخر کار در where.AND ادغام می‌شوند تا با سرچ قاطی نشوند
+- api/properties POST/PUT: storageCount و passageWidthMeters (اگر passageWidth رشته عددی باشد خودکار مشتق می‌شود) اضافه شد؛ allowedFields در [id]/route.ts آپدیت شد
+- api/requirements GET: همان فیلترها + storageRequired/balconyRequired/renovatedRequired سوییچی؛ معناشناسی بازه برای درخواست overlap است (مثلاً minFloor فیلتر ⇒ where.maxFloor.gte)؛ minYearBuilt/maxYearBuilt هم وصل شد
+- api/requirements POST + [id] PUT: فیلدهای جدید در data/allowedFields
+- api/customers GET: تمام فیلترهای بالا با پیشوند req* از طریق where.requirements = { some: { deletedAt: null, isActive: true, ... } } — یعنی «مشتریانی که حداقل یک درخواست فعالِ منطبق دارند»
+- tsc --noEmit: فایل‌های تغییرکرده بدون خطا (خطاهای موجود به ui های استفاده‌نشده shadcn مربوط است)
+
+Stage Summary:
+- قرارداد نام پارامترها برای UI: properties/requirements بدون پیشوند، customers با پیشوند req*
+- floorType در فیلتر: مقدار کلید استاندارد یا OTHER:<متن دستی>
+- سرویس (bathroomType): WESTERN/IRANIAN/BOTH — منطق OR دوتایی برای سازگاری با داده‌های bool قدیمی
+
+---
+Task ID: 6-b
+Agent: frontend-styling-expert
+Task: فیلترهای پیشرفته املاک/درخواست‌ها/مشتریان — بخش فرانت‌اند (کامپوننت مشترک + یکپارچه‌سازی ۴ ماژول + آپدیت ۳ فرم)
+
+Work Log:
+- کامپوننت مشترک src/components/crm/filters/property-attribute-filters.tsx ساخته شد ('use client'): گرید responsive با کلاس‌های موجود اپ (crm-input / crm-select-trigger / کانتینر سوییچ)، تیتر بخش «فیلترهای ویژه املاک / درخواست» + آیکون، mode='property'|'requirement' و prefix (کلیدها به‌صورت <prefix+Key>؛ مثلا reqMinFloor). قرارداد: عددی‌ها رشته خام (حتی '') → حذفِ خالی‌ها با Caller؛ سلکت‌ها '' = پاک (sentinel '__all__' برای Radix)؛ سوییچ‌ها boolean؛ floorType مقدار resolved (OTHER:<متن> یا کلید استاندارد) + کلید UI-Only <prefix>floorTypeCustom
+- rental-properties.tsx: پارام‌های جدید در fetchProperties (بدون تکرار direction/hasStorage/hasBalcony موجود) + رندر کامپوننت در پنل فیلتر بعد از سوییچ آسانسور داخل col-span-full با جداکننده border-t؛ setPage(1) در onChange
+- sale-properties.tsx: همان کار (بدون تکرار direction/minYearBuilt/maxYearBuilt/hasStorage/hasBalcony موجود)؛ کامپوننت در انتهای گرید دوم (col-span-full)
+- requirements.tsx: ۱۸ کلید جدید در fetchData با همان سبک if (filters.x) (سه سوییچ → 'true')؛ کامپوننت mode="requirement" در انتهای پنل فیلتر
+- customers.tsx: فیلترهای جدید داخل همان advFilters (ریست پاک‌کردن با setAdvFilters({}) خودکار شاملشان می‌شود)؛ در fetch با پیشوند req* (سوییچ‌ها فقط true → 'true')؛ کامپوننت mode="requirement" prefix="req" در پنل «فیلتر پیشرفته»
+- rental-property-form.tsx: حذف BATHROOM_TYPES/FLOOR_TYPES محلی و import از utils-crm؛ فیلد «تعداد انباری» (storageCount) کنار «متراژ انباری» + state/edit/payload؛ passageWidthMeters (مشتق عددی از passageWidth با regex ^\d+$) در payload؛ جنس کف: انتخاب OTHER → اینپوت «نوع کف‌پوش را دستی وارد کنید» با فیلد floorTypeCustom + helper mapFloorTypeForEdit (مقدار ذخیره‌شده غیراستاندارد → OTHER + متن)؛ payload: OTHER → custom.trim() || 'OTHER'
+- sale-property-form.tsx: تغییرات مشابه؛ چون فرم فروش بخش «متراژ انباری» ندارد، فیلد تعداد انباری به‌صورت شرطی روی form.hasStorage بعد از گرید امکانات اضافه شد؛ payload با toIntOrNull/toNull همان فرم
+- requirement-form.tsx: import BATHROOM_TYPES/FLOOR_TYPES + helper mapFloorTypeForEdit؛ فیلدهای جدید: minFloor/maxFloor، minUnitsPerFloor/maxUnitsPerFloor (کنار طبقات مجاز در Step 2)، minStorageCount/minStorageArea/maxStorageArea، minBalconyArea/maxBalconyArea، bathroomType، floorType(+OTHER دستی)، minPassageWidth/maxPassageWidth (گرید جدید بعد از سوییچ‌های Step 3)؛ سوییچ «بازسازی‌شده» (renovatedRequired) بیرون از آرایه AMENITY_ITEMS و بلافاصله بعد از آن؛ state/edit/payload طبق الگوی parseInt-or-null
+- bun run lint ✓ بدون خطا؛ tsc --noEmit روی فایل‌های تغییرکرده ✓ (فقط خطاهای ازقبل موجود shadcn/ui استفاده‌نشده)؛ dev.log بدون خطای compile
+
+Stage Summary:
+- ۴ ماژول (املاک اجاره/فروش، درخواست‌ها، مشتریان) حالا فیلترهای ویژه ۱۰گانه (انباری/سال ساخت/طبقه/واحد در طبقه/موقعیت/سرویس/تراس/جنس کف با OTHER دستی/بازسازی/معبر) را دارند و دقیقاً با قرارداد 6-a پارام می‌فرستند: properties/requirements بدون پیشوند، customers با req*؛ floorType = کلید استاندارد یا OTHER:<متن>
+- فرم‌ها حالا storageCount و passageWidthMeters و کف‌پوش دستی را ذخیره می‌کنند (پشتیبانی کامل فیلتر)
+- انحراف کوچک از spec: در sale-properties اینپوت قدیمی «حداقل سال ساخت» حفظ شد (با اینپوت جدید «سال ساخت از» هم‌key است و سینک می‌ماند)؛ export Excel ماژول‌ها (خارج از scope تسک) فیلترهای جدید را هنوز میاصل نمی‌کنند
+
+---
+Task ID: 6-c
+Agent: main (Z.ai Code)
+Task: فیلترهای پیشرفته — تست end-to-end (API + مرورگر) و پاکسازی
+
+Work Log:
+- سرور مجدداً از دست داد (پروسه next dev و نگهبان قبلی مرده بودند) → spawn-keepalive.cjs اجرا شد (pid 5066، detached)
+- curl + کوکی ادمین: ۹ فیلتر جدید /api/properties همه 200؛ صحت معنایی: minFloor=2&maxFloor=5 از ۱۱ ⇒ ۸ (همه طبقات ۲-۵)، isRenovated=true ⇒ ۲ (همه renovated=true)، floorType=CERAMIC ⇒ ۰ (درست، داده‌ای نیست)
+- /api/requirements?minFloor=3&maxFloor=4 (همپوشانی با درخواست ۲-۵) ⇒ ۱ ✓؛ bathroomType=WESTERN&renovatedRequired=true ⇒ ۱ ✓
+- /api/customers?reqStorageRequired=true ⇒ ۱ از ۹ (علی رضایی) ✓؛ reqMinFloor=3 ⇒ ۱ ✓
+- تست رفت‌وبرگشت کامل داده: POST ملک با storageCount=2, floorType=WOOD_PARQUET, isRenovated, passageWidth="12" → passageWidthMeters=12 خودکار مشتق شد ✓؛ هر ۵ فیلتر دقیقاً همان ملک را برگرداندند ✓؛ POST درخواست با ۱۵ فیلد جدید (minFloor/maxFloor/bathroomType/renovatedRequired/minStorageCount/...) ✓
+- نکته: DELETE/PUT mutation از curl بدون هدر Origin با 403 «درخواست از منبع نامعتبر است» رد می‌شود (چک CSRF پروکسی) — با Origin: http://127.0.0.1:3000 حل شد؛ حذف دائمی (hard) برای properties وجود ندارد (فقط regions) — حذف نرم کافی بود
+- داده‌های تستی حذف شدند (rental 11، requirements 3 = وضعیت اولیه)
+- مرورگر (agent-browser): پنل فیلتر اجاره همه ۱۰ گروه کنترل جدید را دارد (انباری switch + تعداد/متراژ از/تا، سال ساخت از/تا، طبقه از/تا، واحد در طبقه، موقعیت، نوع سرویس، تراس + متراژ، جنس کف، بازسازی، معبر از/تا) ✓؛ فیلتر طبقه ۲-۵ ⇒ درخواست minFloor=2&maxFloor=5 و ۸ ردیف ✓؛ بازسازی=بله ⇒ isRenovated=true و ۲ ردیف ✓؛ پنل درخواست‌ها با wording «داشته باشد» + سوییچ‌ها ✓؛ پنل مشتریان با prefix req* ✓؛ فرم ملک مرحله ۳ شامل انباری/بازسازی ✓
+- bun run lint ✓ بدون خطا؛ console مرورگر بدون error
+
+Stage Summary:
+- هر ۴ ماژول (اجاره/فروش/درخواست‌ها/مشتریان) فیلترهای پیشرفته ویژه املاک را دارند؛ مشتریان از مسیر requirements.some فیلتر می‌شوند
+- کاربر می‌تواند از UI: انباری (تعداد+متراژ بازه‌ای)، سال ساخت، طبقه (تکی/بازه)، چند واحدی، موقعیت، سرویس (فرنگی/ایرانی/هر دو)، تراس (+متراژ)، جنس کف (۷ گزینه + ورود دستی)، بازسازی‌شده، معبر (دقیق/بازه) را فیلتر کند
+- فرم‌های ملک: تعداد انباری + معبر عددی (passageWidthMeters خودکار) + جنس کف دستی؛ فرم درخواست: همه فیلدهای جدید

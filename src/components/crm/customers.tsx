@@ -16,6 +16,7 @@ import { useCRMStore } from '@/lib/store';
 import { GroupActions } from './group-actions';
 import { SortableHeader } from './sortable-header';
 import { CustomerForm } from './forms/customer-form';
+import { PropertyAttributeFilters } from './filters/property-attribute-filters';
 import { CustomerProfile } from './customer-profile';
 import { formatPhone, formatDate, CUSTOMER_SOURCE_MAP, CUSTOMER_ROLE_MAP, getImportanceLabel, toPersianDigits, getImportanceColor, canCreate, canDelete, canExport, isViewerOnly } from '@/lib/utils-crm';
 import { Search, Filter, ChevronLeft, ChevronRight, Users, Printer, Download, LayoutGrid, List, UserPlus, FileText } from 'lucide-react';
@@ -160,6 +161,26 @@ export function Customers({ defaultSource }: CustomersProps) {
       if (advFilters.importance) params.set('importance', advFilters.importance);
       if (advFilters.cooperationStatus) params.set('cooperationStatus', advFilters.cooperationStatus);
       if (advFilters.role) params.set('role', advFilters.role);
+      // ── Advanced requirement attribute filters (req* prefix → «customers with ≥1 active matching requirement») ──
+      if (advFilters.reqDirection) params.set('reqDirection', advFilters.reqDirection);
+      if (advFilters.reqMinYearBuilt) params.set('reqMinYearBuilt', advFilters.reqMinYearBuilt);
+      if (advFilters.reqMaxYearBuilt) params.set('reqMaxYearBuilt', advFilters.reqMaxYearBuilt);
+      if (advFilters.reqMinFloor) params.set('reqMinFloor', advFilters.reqMinFloor);
+      if (advFilters.reqMaxFloor) params.set('reqMaxFloor', advFilters.reqMaxFloor);
+      if (advFilters.reqMinUnitsPerFloor) params.set('reqMinUnitsPerFloor', advFilters.reqMinUnitsPerFloor);
+      if (advFilters.reqMaxUnitsPerFloor) params.set('reqMaxUnitsPerFloor', advFilters.reqMaxUnitsPerFloor);
+      if (advFilters.reqStorageRequired === true) params.set('reqStorageRequired', 'true');
+      if (advFilters.reqMinStorageCount) params.set('reqMinStorageCount', advFilters.reqMinStorageCount);
+      if (advFilters.reqMinStorageArea) params.set('reqMinStorageArea', advFilters.reqMinStorageArea);
+      if (advFilters.reqMaxStorageArea) params.set('reqMaxStorageArea', advFilters.reqMaxStorageArea);
+      if (advFilters.reqBalconyRequired === true) params.set('reqBalconyRequired', 'true');
+      if (advFilters.reqMinBalconyArea) params.set('reqMinBalconyArea', advFilters.reqMinBalconyArea);
+      if (advFilters.reqMaxBalconyArea) params.set('reqMaxBalconyArea', advFilters.reqMaxBalconyArea);
+      if (advFilters.reqBathroomType) params.set('reqBathroomType', advFilters.reqBathroomType);
+      if (advFilters.reqFloorType) params.set('reqFloorType', advFilters.reqFloorType);
+      if (advFilters.reqRenovatedRequired === true) params.set('reqRenovatedRequired', 'true');
+      if (advFilters.reqMinPassageWidth) params.set('reqMinPassageWidth', advFilters.reqMinPassageWidth);
+      if (advFilters.reqMaxPassageWidth) params.set('reqMaxPassageWidth', advFilters.reqMaxPassageWidth);
       params.set('sortBy', sortBy);
       params.set('sortOrder', sortOrder);
       const response = await apiGet(`/api/customers?${params.toString()}`);
@@ -365,6 +386,10 @@ export function Customers({ defaultSource }: CustomersProps) {
                   ))}
                 </SelectContent>
               </Select>
+            </div>
+            {/* Advanced requirement attribute filters (req* prefix → customers API) */}
+            <div className="col-span-full space-y-3 border-t border-crm-border pt-4">
+              <PropertyAttributeFilters mode="requirement" prefix="req" values={advFilters} onChange={(patch) => { setAdvFilters((prev: any) => ({ ...prev, ...patch })); setPage(1); }} />
             </div>
           </motion.div>
         )}

@@ -851,9 +851,11 @@ model Property {
   parkingCount      Int             @default(0)
   hasElevator       Boolean         @default(false)
   hasStorage        Boolean         @default(false)
+  storageCount      Int?              // تعداد انباری (filter + form)
   storageArea       Int?
   hasBalcony        Boolean         @default(false)
   balconyArea       Int?
+  passageWidthMeters Int?             // معبر به متر (عددی — برای فیلتر بازه‌ای)
   hasPhone          Boolean         @default(false)
   utilities         String?
   dishwasherPlace   String?
@@ -1000,9 +1002,23 @@ model CustomerRequirement {
   preferredBedrooms Int?
   allowedFloors   String?
   disallowedFloors String?
+  minFloor        Int?             // طبقه از (filter + form)
+  maxFloor        Int?             // طبقه تا
+  minUnitsPerFloor Int?            // تعداد واحد در طبقه از
+  maxUnitsPerFloor Int?            // تعداد واحد در طبقه تا
   minYearBuilt    Int?
   maxYearBuilt    Int?
   preferredDirections String?
+  bathroomType    String?          // نوع سرویس موردنیاز (WESTERN/IRANIAN/BOTH/OTHER)
+  floorType       String?          // جنس کف موردنیاز
+  renovatedRequired Boolean       @default(false)  // بازسازی‌شده باشد
+  minStorageCount Int?             // حداقل تعداد انباری
+  minStorageArea  Int?             // متراژ انباری از
+  maxStorageArea  Int?             // متراژ انباری تا
+  minBalconyArea  Int?             // متراژ تراس از
+  maxBalconyArea  Int?             // متراژ تراس تا
+  minPassageWidth Int?             // معبر از (متر)
+  maxPassageWidth Int?             // معبر تا (متر)
   minBuyBudget    BigInt?
   maxBuyBudget    BigInt?
   minMortgage     BigInt?

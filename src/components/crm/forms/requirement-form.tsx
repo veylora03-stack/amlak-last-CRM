@@ -11,7 +11,7 @@ import { Badge } from '@/components/ui/badge';
 import { Slider } from '@/components/ui/slider';
 import { Loader2, Search, Check, AlertCircle, ChevronRight, ChevronLeft } from 'lucide-react';
 import { crmToast, crmMessages } from '@/lib/crm-toast';
-import { REQUIREMENT_TYPE_MAP, PROPERTY_TYPE_MAP, formatPhone, formatMoneyInput, parseMoneyInput } from '@/lib/utils-crm';
+import { REQUIREMENT_TYPE_MAP, PROPERTY_TYPE_MAP, BATHROOM_TYPES, FLOOR_TYPES, formatPhone, formatMoneyInput, parseMoneyInput } from '@/lib/utils-crm';
 import { apiGet, apiPost, apiPut, handleApiResponse } from '@/lib/api-client';
 import { motion } from 'framer-motion';
 import { AnimatedInputWrapper } from '../animations-input';
@@ -41,6 +41,14 @@ const FAMILY_TYPE_MAP: Record<string, string> = {
   FAMILY: 'خانواده', SINGLE: 'مجرد', BOTH: 'هر دو',
 };
 
+// Map a stored floorType to form state: standard keys pass through; any
+// non-standard (manual) value becomes floorType='OTHER' + floorTypeCustom=متن.
+function mapFloorTypeForEdit(stored?: string | null): { floorType: string; floorTypeCustom: string } {
+  if (!stored) return { floorType: '', floorTypeCustom: '' };
+  if (Object.prototype.hasOwnProperty.call(FLOOR_TYPES, stored)) return { floorType: stored, floorTypeCustom: '' };
+  return { floorType: 'OTHER', floorTypeCustom: stored };
+}
+
 const AMENITY_ITEMS: [string, string][] = [
   ['convertible', 'قابل تبدیل'],
   ['parkingRequired', 'پارکینگ'],
@@ -68,11 +76,16 @@ export function RequirementForm({ onClose, userId, editData, onSaved }: Requirem
     minArea: '', maxArea: '', preferredArea: '',
     minBedrooms: '', maxBedrooms: '', preferredBedrooms: '',
     allowedFloors: '', disallowedFloors: '',
+    minFloor: '', maxFloor: '', minUnitsPerFloor: '', maxUnitsPerFloor: '',
     minYearBuilt: '', maxYearBuilt: '', preferredDirections: '',
     minBuyBudget: '', maxBuyBudget: '',
     minMortgage: '', maxMortgage: '', minRent: '', maxRent: '',
     convertible: false, parkingRequired: false, elevatorRequired: false,
-    storageRequired: false, balconyRequired: false,
+    storageRequired: false, balconyRequired: false, renovatedRequired: false,
+    minStorageCount: '', minStorageArea: '', maxStorageArea: '',
+    minBalconyArea: '', maxBalconyArea: '',
+    bathroomType: '', floorType: '', floorTypeCustom: '',
+    minPassageWidth: '', maxPassageWidth: '',
     requiredFeatures: '', preferredFeatures: '', unacceptableItems: '',
     occupantCount: '', familyOrSingle: '', petAllowed: false,
     description: '', urgency: [2], deadline: '', deadlineReason: '',
@@ -91,6 +104,8 @@ export function RequirementForm({ onClose, userId, editData, onSaved }: Requirem
         minBedrooms: editData.minBedrooms?.toString() || '', maxBedrooms: editData.maxBedrooms?.toString() || '',
         preferredBedrooms: editData.preferredBedrooms?.toString() || '',
         allowedFloors: editData.allowedFloors || '', disallowedFloors: editData.disallowedFloors || '',
+        minFloor: editData.minFloor?.toString() || '', maxFloor: editData.maxFloor?.toString() || '',
+        minUnitsPerFloor: editData.minUnitsPerFloor?.toString() || '', maxUnitsPerFloor: editData.maxUnitsPerFloor?.toString() || '',
         minYearBuilt: editData.minYearBuilt?.toString() || '', maxYearBuilt: editData.maxYearBuilt?.toString() || '',
         preferredDirections: editData.preferredDirections || '',
         minBuyBudget: editData.minBuyBudget?.toString() || '', maxBuyBudget: editData.maxBuyBudget?.toString() || '',
@@ -98,7 +113,13 @@ export function RequirementForm({ onClose, userId, editData, onSaved }: Requirem
         minRent: editData.minRent?.toString() || '', maxRent: editData.maxRent?.toString() || '',
         convertible: editData.convertible || false, parkingRequired: editData.parkingRequired || false,
         elevatorRequired: editData.elevatorRequired || false, storageRequired: editData.storageRequired || false,
-        balconyRequired: editData.balconyRequired || false,
+        balconyRequired: editData.balconyRequired || false, renovatedRequired: editData.renovatedRequired || false,
+        minStorageCount: editData.minStorageCount?.toString() || '',
+        minStorageArea: editData.minStorageArea?.toString() || '', maxStorageArea: editData.maxStorageArea?.toString() || '',
+        minBalconyArea: editData.minBalconyArea?.toString() || '', maxBalconyArea: editData.maxBalconyArea?.toString() || '',
+        bathroomType: editData.bathroomType || '',
+        ...mapFloorTypeForEdit(editData.floorType),
+        minPassageWidth: editData.minPassageWidth?.toString() || '', maxPassageWidth: editData.maxPassageWidth?.toString() || '',
         requiredFeatures: editData.requiredFeatures || '', preferredFeatures: editData.preferredFeatures || '',
         unacceptableItems: editData.unacceptableItems || '',
         occupantCount: editData.occupantCount?.toString() || '', familyOrSingle: editData.familyOrSingle || '',
@@ -180,6 +201,10 @@ export function RequirementForm({ onClose, userId, editData, onSaved }: Requirem
         preferredBedrooms: form.preferredBedrooms ? parseInt(form.preferredBedrooms) : null,
         allowedFloors: form.allowedFloors || null,
         disallowedFloors: form.disallowedFloors || null,
+        minFloor: form.minFloor ? parseInt(form.minFloor) : null,
+        maxFloor: form.maxFloor ? parseInt(form.maxFloor) : null,
+        minUnitsPerFloor: form.minUnitsPerFloor ? parseInt(form.minUnitsPerFloor) : null,
+        maxUnitsPerFloor: form.maxUnitsPerFloor ? parseInt(form.maxUnitsPerFloor) : null,
         minYearBuilt: form.minYearBuilt ? parseInt(form.minYearBuilt) : null,
         maxYearBuilt: form.maxYearBuilt ? parseInt(form.maxYearBuilt) : null,
         preferredDirections: form.preferredDirections || null,
@@ -192,6 +217,16 @@ export function RequirementForm({ onClose, userId, editData, onSaved }: Requirem
         convertible: form.convertible,
         parkingRequired: form.parkingRequired, elevatorRequired: form.elevatorRequired,
         storageRequired: form.storageRequired, balconyRequired: form.balconyRequired,
+        renovatedRequired: form.renovatedRequired,
+        minStorageCount: form.minStorageCount ? parseInt(form.minStorageCount) : null,
+        minStorageArea: form.minStorageArea ? parseInt(form.minStorageArea) : null,
+        maxStorageArea: form.maxStorageArea ? parseInt(form.maxStorageArea) : null,
+        minBalconyArea: form.minBalconyArea ? parseInt(form.minBalconyArea) : null,
+        maxBalconyArea: form.maxBalconyArea ? parseInt(form.maxBalconyArea) : null,
+        bathroomType: form.bathroomType || null,
+        floorType: form.floorType === 'OTHER' ? ((form.floorTypeCustom || '').trim() || 'OTHER') : (form.floorType || null),
+        minPassageWidth: form.minPassageWidth ? parseInt(form.minPassageWidth) : null,
+        maxPassageWidth: form.maxPassageWidth ? parseInt(form.maxPassageWidth) : null,
         requiredFeatures: form.requiredFeatures || null,
         preferredFeatures: form.preferredFeatures || null,
         unacceptableItems: form.unacceptableItems || null,
@@ -370,6 +405,10 @@ export function RequirementForm({ onClose, userId, editData, onSaved }: Requirem
         <div className="crm-field-group"><Label className="crm-field-label">طبقات ممنوع</Label><Input value={form.disallowedFloors} onChange={e => setField('disallowedFloors', e.target.value)} placeholder="4,5" className="crm-input" aria-label="طبقات ممنوع" /></div>
         <div className="crm-field-group"><Label className="crm-field-label">حداقل سال ساخت</Label><Input type="number" value={form.minYearBuilt} onChange={e => setField('minYearBuilt', e.target.value)} className="crm-input" aria-label="حداقل سال ساخت" /></div>
         <div className="crm-field-group"><Label className="crm-field-label">حداکثر سال ساخت</Label><Input type="number" value={form.maxYearBuilt} onChange={e => setField('maxYearBuilt', e.target.value)} className="crm-input" aria-label="حداکثر سال ساخت" /></div>
+        <div className="crm-field-group"><Label className="crm-field-label">طبقه از</Label><Input type="number" value={form.minFloor} onChange={e => setField('minFloor', e.target.value)} dir="ltr" className="crm-input" aria-label="طبقه از" /></div>
+        <div className="crm-field-group"><Label className="crm-field-label">طبقه تا</Label><Input type="number" value={form.maxFloor} onChange={e => setField('maxFloor', e.target.value)} dir="ltr" className="crm-input" aria-label="طبقه تا" /></div>
+        <div className="crm-field-group"><Label className="crm-field-label">تعداد واحد در طبقه از</Label><Input type="number" value={form.minUnitsPerFloor} onChange={e => setField('minUnitsPerFloor', e.target.value)} dir="ltr" className="crm-input" aria-label="تعداد واحد در طبقه از" /></div>
+        <div className="crm-field-group"><Label className="crm-field-label">تعداد واحد در طبقه تا</Label><Input type="number" value={form.maxUnitsPerFloor} onChange={e => setField('maxUnitsPerFloor', e.target.value)} dir="ltr" className="crm-input" aria-label="تعداد واحد در طبقه تا" /></div>
       </div>
     </div>
   );
@@ -410,6 +449,44 @@ export function RequirementForm({ onClose, userId, editData, onSaved }: Requirem
             {l}
           </button>
         ))}
+        {/* renovatedRequired — kept out of AMENITY_ITEMS (requirement-only switch) */}
+        <button key="renovatedRequired" type="button"
+          className={`crm-switch-toggle ${form.renovatedRequired ? 'crm-switch-active' : ''}`}
+          aria-pressed={form.renovatedRequired} aria-label="بازسازی‌شده"
+          onClick={() => setField('renovatedRequired', !form.renovatedRequired)}>
+          بازسازی‌شده
+        </button>
+      </div>
+
+      {/* Attribute details near the switches: storage / balcony / service / floor / passage */}
+      <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4">
+        <div className="crm-field-group"><Label className="crm-field-label">حداقل تعداد انباری</Label><Input type="number" value={form.minStorageCount} onChange={e => setField('minStorageCount', e.target.value)} dir="ltr" className="crm-input" aria-label="حداقل تعداد انباری" /></div>
+        <div className="crm-field-group"><Label className="crm-field-label">متراژ انباری از</Label><Input type="number" value={form.minStorageArea} onChange={e => setField('minStorageArea', e.target.value)} dir="ltr" className="crm-input" aria-label="متراژ انباری از" /></div>
+        <div className="crm-field-group"><Label className="crm-field-label">متراژ انباری تا</Label><Input type="number" value={form.maxStorageArea} onChange={e => setField('maxStorageArea', e.target.value)} dir="ltr" className="crm-input" aria-label="متراژ انباری تا" /></div>
+        <div className="crm-field-group"><Label className="crm-field-label">متراژ تراس از</Label><Input type="number" value={form.minBalconyArea} onChange={e => setField('minBalconyArea', e.target.value)} dir="ltr" className="crm-input" aria-label="متراژ تراس از" /></div>
+        <div className="crm-field-group"><Label className="crm-field-label">متراژ تراس تا</Label><Input type="number" value={form.maxBalconyArea} onChange={e => setField('maxBalconyArea', e.target.value)} dir="ltr" className="crm-input" aria-label="متراژ تراس تا" /></div>
+        <div className="crm-field-group">
+          <Label className="crm-field-label">نوع سرویس موردنیاز</Label>
+          <Select value={form.bathroomType} onValueChange={v => setField('bathroomType', v)}>
+            <SelectTrigger className="crm-select-trigger" aria-label="نوع سرویس موردنیاز"><SelectValue placeholder="—" /></SelectTrigger>
+            <SelectContent className="bg-crm-surface border border-crm-border">{Object.entries(BATHROOM_TYPES).map(([k,v]) => <SelectItem key={k} value={k}>{v}</SelectItem>)}</SelectContent>
+          </Select>
+        </div>
+        <div className="crm-field-group">
+          <Label className="crm-field-label">جنس کف</Label>
+          <Select value={form.floorType} onValueChange={v => setField('floorType', v)}>
+            <SelectTrigger className="crm-select-trigger" aria-label="جنس کف"><SelectValue placeholder="—" /></SelectTrigger>
+            <SelectContent className="bg-crm-surface border border-crm-border">{Object.entries(FLOOR_TYPES).map(([k,v]) => <SelectItem key={k} value={k}>{v}</SelectItem>)}</SelectContent>
+          </Select>
+        </div>
+        {form.floorType === 'OTHER' && (
+          <div className="crm-field-group">
+            <Label className="crm-field-label">نوع کف‌پوش دستی</Label>
+            <Input value={form.floorTypeCustom} onChange={e => setField('floorTypeCustom', e.target.value)} placeholder="نوع کف‌پوش را دستی وارد کنید" className="crm-input" aria-label="نوع کف‌پوش دستی" />
+          </div>
+        )}
+        <div className="crm-field-group"><Label className="crm-field-label">معبر از (متر)</Label><Input type="number" value={form.minPassageWidth} onChange={e => setField('minPassageWidth', e.target.value)} dir="ltr" className="crm-input" aria-label="معبر از (متر)" /></div>
+        <div className="crm-field-group"><Label className="crm-field-label">معبر تا (متر)</Label><Input type="number" value={form.maxPassageWidth} onChange={e => setField('maxPassageWidth', e.target.value)} dir="ltr" className="crm-input" aria-label="معبر تا (متر)" /></div>
       </div>
 
       {/* Features text areas */}

@@ -371,6 +371,26 @@ export const PROPERTY_TYPE_MAP: Record<string, string> = {
   SHELTER: 'پناهگاه',
 };
 
+// ==================== BATHROOM / SERVICE TYPES (shared: forms + filters) ====================
+export const BATHROOM_TYPES: Record<string, string> = {
+  WESTERN: 'فرنگی',
+  IRANIAN: 'ایرانی',
+  BOTH: 'فرنگی و ایرانی',
+  OTHER: 'دیگر',
+};
+
+// ==================== FLOOR TYPES (shared: forms + filters) ====================
+export const FLOOR_TYPES: Record<string, string> = {
+  CERAMIC: 'سرامیک',
+  WOOD_PARQUET: 'پارکت چوب',
+  PVC: 'کف پوش PVC',
+  LAMINATE: 'پارکت لمینت',
+  STONE: 'سنگ',
+  CARPET: 'موکت',
+  MOSAIC: 'موزائیک',
+  OTHER: 'سایر (دستی)',
+};
+
 // ==================== DIRECTION MAP ====================
 export const DIRECTION_MAP: Record<string, string> = {
   NORTH: 'شمالی',

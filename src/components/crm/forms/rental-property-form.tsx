@@ -9,7 +9,7 @@ import { Switch } from '@/components/ui/switch';
 import { Textarea } from '@/components/ui/textarea';
 import { Badge } from '@/components/ui/badge';
 import { Loader2, AlertCircle, ChevronRight, ChevronLeft, Check } from 'lucide-react';
-import { PROPERTY_TYPE_MAP, DIRECTION_MAP, RENTAL_STATUS_MAP, formatMoney, formatMoneyInput, parseMoneyInput } from '@/lib/utils-crm';
+import { PROPERTY_TYPE_MAP, DIRECTION_MAP, RENTAL_STATUS_MAP, BATHROOM_TYPES, FLOOR_TYPES, formatMoney, formatMoneyInput, parseMoneyInput } from '@/lib/utils-crm';
 import { crmToast, crmMessages } from '@/lib/crm-toast';
 import { apiGet, apiPost, apiPut, handleApiResponse } from '@/lib/api-client';
 import { motion } from 'framer-motion';
@@ -27,10 +27,16 @@ const STEPS = [
 
 const HEATING_TYPES: Record<string, string> = { CENTRAL_HEATING: 'شوف مرکزی', PACKAGE: 'پکیج', RADIATOR: 'رادیاتور', OTHER: 'دیگر' };
 const COOLING_TYPES: Record<string, string> = { CENTRAL_AC: 'کولر مرکزی', SPLIT: 'اسپلیت', FAN: 'کولر آبی', OTHER: 'دیگر' };
-const BATHROOM_TYPES: Record<string, string> = { IRANIAN: 'ایرانی', WESTERN: 'فرنگی', BOTH: 'ایرانی و فرنگی', OTHER: 'دیگر' };
 const KITCHEN_TYPES: Record<string, string> = { OPEN: 'مدرن باز', CLOSED: 'مدرن بسته', OLD: 'قدیمی', OTHER: 'دیگر' };
-const FLOOR_TYPES: Record<string, string> = { CERAMIC: 'سرامیک', STONE: 'سنگ', PARQUET: 'پارکت', MOSAIC: 'موزاییک', OTHER: 'دیگر' };
 const OCCUPANCY_MAP: Record<string, string> = { EMPTY: 'خالی', OWNER_OCCUPIED: 'مالک ساکن', TENANT_OCCUPIED: 'مستأجر ساکن', BEING_EVACUATED: 'در حال تخلیه', UNKNOWN: 'نامشخص' };
+
+// Map a stored floorType to form state: standard keys pass through; any
+// non-standard (manual) value becomes floorType='OTHER' + floorTypeCustom=متن.
+function mapFloorTypeForEdit(stored?: string | null): { floorType: string; floorTypeCustom: string } {
+  if (!stored) return { floorType: '', floorTypeCustom: '' };
+  if (Object.prototype.hasOwnProperty.call(FLOOR_TYPES, stored)) return { floorType: stored, floorTypeCustom: '' };
+  return { floorType: 'OTHER', floorTypeCustom: stored };
+}
 
 export function RentalPropertyForm({ onClose, editData, userId, onSaved }: Props) {
   const [currentStep, setCurrentStep] = useState(1);
@@ -67,6 +73,7 @@ export function RentalPropertyForm({ onClose, editData, userId, onSaved }: Props
     occupancyStatus: 'EMPTY',
     maxOccupants: '',
     storageArea: '',
+    storageCount: '',
     balconyArea: '',
     lengthBr: '',
     // Amenities
@@ -78,6 +85,7 @@ export function RentalPropertyForm({ onClose, editData, userId, onSaved }: Props
     coolingType: '',
     kitchenType: '',
     floorType: '',
+    floorTypeCustom: '',
     dishwasherPlace: '',
     bathroomType: '',
     utilities: '',
@@ -121,6 +129,7 @@ export function RentalPropertyForm({ onClose, editData, userId, onSaved }: Props
         occupancyStatus: editData.occupancyStatus || 'EMPTY',
         maxOccupants: editData.maxOccupants?.toString() || '',
         storageArea: editData.storageArea?.toString() || '',
+        storageCount: editData.storageCount?.toString() || '',
         balconyArea: editData.balconyArea?.toString() || '',
         lengthBr: editData.lengthBr || '',
         hasParking: editData.hasParking || false, parkingCount: editData.parkingCount || 0,
@@ -134,7 +143,7 @@ export function RentalPropertyForm({ onClose, editData, userId, onSaved }: Props
         heatingType: editData.heatingType || '',
         coolingType: editData.coolingType || '',
         kitchenType: editData.kitchenType || '',
-        floorType: editData.floorType || '',
+        ...mapFloorTypeForEdit(editData.floorType),
         dishwasherPlace: editData.dishwasherPlace || '',
         bathroomType: editData.bathroomType || '',
         utilities: editData.utilities || '',
@@ -234,14 +243,17 @@ export function RentalPropertyForm({ onClose, editData, userId, onSaved }: Props
         totalFloors: form.totalFloors ? parseInt(form.totalFloors) : undefined,
         maxOccupants: form.maxOccupants ? parseInt(form.maxOccupants) : undefined,
         storageArea: form.storageArea ? parseInt(form.storageArea) : undefined,
+        storageCount: form.storageCount ? parseInt(form.storageCount) : undefined,
         balconyArea: form.balconyArea ? parseInt(form.balconyArea) : undefined,
         buildingFacade: sanitize(form.buildingFacade),
         occupancyStatus: sanitize(form.occupancyStatus),
         passageWidth: sanitize(form.passageWidth),
+        // Numeric mirror of passageWidth for filtering (backend derives filters on this)
+        passageWidthMeters: form.passageWidth && /^\d+$/.test(form.passageWidth.trim()) ? parseInt(form.passageWidth.trim()) : undefined,
         heatingType: sanitize(form.heatingType),
         coolingType: sanitize(form.coolingType),
         kitchenType: sanitize(form.kitchenType),
-        floorType: sanitize(form.floorType),
+        floorType: form.floorType === 'OTHER' ? ((form.floorTypeCustom || '').trim() || 'OTHER') : sanitize(form.floorType),
         dishwasherPlace: sanitize(form.dishwasherPlace),
         bathroomType: sanitize(form.bathroomType),
         utilities: sanitize(form.utilities),
@@ -512,6 +524,7 @@ export function RentalPropertyForm({ onClose, editData, userId, onSaved }: Props
         ))}
       </div>
       {form.hasParking && <div className="crm-field-group"><Label className="crm-field-label">تعداد پارکینگ</Label><Input type="number" value={form.parkingCount} onChange={e => setField('parkingCount', parseInt(e.target.value) || 0)} className="crm-input w-24" /></div>}
+      {form.hasStorage && <div className="crm-field-group"><Label className="crm-field-label">تعداد انباری</Label><Input type="number" value={form.storageCount} onChange={e => setField('storageCount', e.target.value)} dir="ltr" className="crm-input w-24" /></div>}
       {form.hasStorage && <div className="crm-field-group"><Label className="crm-field-label">متراژ انباری</Label><Input type="number" value={form.storageArea} onChange={e => setField('storageArea', e.target.value)} className="crm-input w-24" /></div>}
       {form.hasBalcony && <div className="crm-field-group"><Label className="crm-field-label">متراژ بالکن</Label><Input type="number" value={form.balconyArea} onChange={e => setField('balconyArea', e.target.value)} className="crm-input w-24" /></div>}
 
@@ -549,6 +562,12 @@ export function RentalPropertyForm({ onClose, editData, userId, onSaved }: Props
             <SelectContent className="bg-crm-surface border border-crm-border">{Object.entries(FLOOR_TYPES).map(([k,v]) => <SelectItem key={k} value={k}>{v}</SelectItem>)}</SelectContent>
           </Select>
         </div>
+        {form.floorType === 'OTHER' && (
+          <div className="crm-field-group">
+            <Label className="crm-field-label">نوع کف‌پوش دستی</Label>
+            <Input value={form.floorTypeCustom} onChange={e => setField('floorTypeCustom', e.target.value)} placeholder="نوع کف‌پوش را دستی وارد کنید" className="crm-input" aria-label="نوع کف‌پوش دستی" />
+          </div>
+        )}
         <div className="crm-field-group">
           <Label className="crm-field-label">نوع حمام/توال</Label>
           <Select value={form.bathroomType} onValueChange={v => setField('bathroomType', v)}>

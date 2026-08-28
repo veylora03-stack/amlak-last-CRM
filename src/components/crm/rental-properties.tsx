@@ -17,6 +17,7 @@ import { formatMoney, formatMoneyShort, formatDate, PROPERTY_TYPE_MAP, DIRECTION
 import { Plus, Search, Filter, LayoutGrid, List, ChevronLeft, ChevronRight, Loader2, X, Home, Printer, Download, Pencil, Trash2, ArrowUpDown } from 'lucide-react';
 import { useIsMobile } from '@/hooks/use-mobile';
 import { SortableHeader } from './sortable-header';
+import { PropertyAttributeFilters } from './filters/property-attribute-filters';
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle, AlertDialogTrigger } from '@/components/ui/alert-dialog';
 import { StaggerContainer, StaggerItem, ScrollReveal } from './animations-stagger';
 import type { Neighborhood, Property, PropertyFilters, Region, User } from '@/types/crm-core';
@@ -119,6 +120,10 @@ export function RentalProperties() {
       if (filters.maxMortgage) params.set('maxMortgage', filters.maxMortgage);
       if (filters.minRent) params.set('minRent', filters.minRent);
       if (filters.maxRent) params.set('maxRent', filters.maxRent);
+      // ── Advanced attribute filters (empty strings stripped; direction/hasStorage/hasBalcony already mapped above) ──
+      (['minFloor', 'maxFloor', 'minUnitsPerFloor', 'maxUnitsPerFloor', 'minStorageCount', 'maxStorageCount', 'minStorageArea', 'maxStorageArea', 'minBalconyArea', 'maxBalconyArea', 'minPassageWidth', 'maxPassageWidth', 'minYearBuilt', 'maxYearBuilt', 'bathroomType', 'floorType', 'isRenovated'] as const).forEach(key => {
+        if (filters[key]) params.set(key, String(filters[key]));
+      });
       params.set('sortBy', sortBy);
       params.set('sortOrder', sortOrder);
       const data = await handleApiResponse(await apiGet(`/api/properties?${params.toString()}`));
@@ -534,6 +539,11 @@ export function RentalProperties() {
                 <div className="flex items-center gap-3 px-4 py-2.5 rounded-xl bg-crm-bg/50 border border-crm-border">
                   <Switch checked={filters.hasElevator || false} onCheckedChange={v => { setFilters({...filters, hasElevator: v}); setPage(1); }} />
                   <span className="text-sm text-muted-foreground font-medium">آسانسور</span>
+                </div>
+
+                {/* Advanced property attribute filters */}
+                <div className="col-span-full space-y-3 border-t border-crm-border pt-3">
+                  <PropertyAttributeFilters mode="property" values={filters} onChange={(patch) => { setFilters({...filters, ...patch}); setPage(1); }} />
                 </div>
               </div>
             </div>

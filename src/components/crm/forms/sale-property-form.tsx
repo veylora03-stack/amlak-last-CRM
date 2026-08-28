@@ -9,7 +9,7 @@ import { Switch } from '@/components/ui/switch';
 import { Textarea } from '@/components/ui/textarea';
 import { Badge } from '@/components/ui/badge';
 import { crmToast, crmMessages } from '@/lib/crm-toast';
-import { PROPERTY_TYPE_MAP, DIRECTION_MAP, SALE_STATUS_MAP, formatPhone, formatMoneyInput, parseMoneyInput } from '@/lib/utils-crm';
+import { PROPERTY_TYPE_MAP, DIRECTION_MAP, SALE_STATUS_MAP, BATHROOM_TYPES, FLOOR_TYPES, formatPhone, formatMoneyInput, parseMoneyInput } from '@/lib/utils-crm';
 import { apiGet, apiPost, apiPut, handleApiResponse } from '@/lib/api-client';
 import { Loader2, Search, AlertCircle, Check, ChevronRight, ChevronLeft } from 'lucide-react';
 import { motion } from 'framer-motion';
@@ -46,10 +46,16 @@ const SOURCE_MAP: Record<string, string> = {
 };
 const HEATING_TYPES: Record<string, string> = { CENTRAL_HEATING: 'شوف مرکزی', PACKAGE: 'پکیج', RADIATOR: 'رادیاتور', OTHER: 'دیگر' };
 const COOLING_TYPES: Record<string, string> = { CENTRAL_AC: 'کولر مرکزی', SPLIT: 'اسپلیت', FAN: 'کولر آبی', OTHER: 'دیگر' };
-const BATHROOM_TYPES: Record<string, string> = { IRANIAN: 'ایرانی', WESTERN: 'فرنگی', BOTH: 'ایرانی و فرنگی', OTHER: 'دیگر' };
 const KITCHEN_TYPES: Record<string, string> = { OPEN: 'مدرن باز', CLOSED: 'مدرن بسته', OLD: 'قدیمی', OTHER: 'دیگر' };
-const FLOOR_TYPES: Record<string, string> = { CERAMIC: 'سرامیک', STONE: 'سنگ', PARQUET: 'پارکت', MOSAIC: 'موزاییک', OTHER: 'دیگر' };
 const OCCUPANCY_MAP: Record<string, string> = { EMPTY: 'خالی', OWNER_OCCUPIED: 'سکونت مالک', TENANT_OCCUPIED: 'سکونت مستاجر', BEING_EVACUATED: 'در حال تخلیه', UNKNOWN: 'نامشخص' };
+
+// Map a stored floorType to form state: standard keys pass through; any
+// non-standard (manual) value becomes floorType='OTHER' + floorTypeCustom=متن.
+function mapFloorTypeForEdit(stored?: string | null): { floorType: string; floorTypeCustom: string } {
+  if (!stored) return { floorType: '', floorTypeCustom: '' };
+  if (Object.prototype.hasOwnProperty.call(FLOOR_TYPES, stored)) return { floorType: stored, floorTypeCustom: '' };
+  return { floorType: 'OTHER', floorTypeCustom: stored };
+}
 
 export function SalePropertyForm({ onClose, userId, editData, onSaved }: SalePropertyFormProps) {
   const [currentStep, setCurrentStep] = useState(1);
@@ -67,10 +73,10 @@ export function SalePropertyForm({ onClose, userId, editData, onSaved }: SalePro
     regionId: '', neighborhoodId: '', address: '', direction: '',
     yearBuilt: '', buildingArea: '', landArea: '', receptionArea: '',
     bedrooms: '', floor: '', totalFloors: '', unitsPerFloor: '', unitNumber: '',
-    passageWidth: '', landDimensions: '', hasBasement: false, occupancyStatus: '',
+    passageWidth: '', storageCount: '', landDimensions: '', hasBasement: false, occupancyStatus: '',
     hasParking: false, hasElevator: false, hasStorage: false, hasBalcony: false, hasPhone: false,
     heatingType: '', coolingType: '', bathroomType: '', kitchenType: '',
-    hasCabinet: false, hasFaucets: false, floorType: '', hasCurtain: false, hasWallpaper: false,
+    hasCabinet: false, hasFaucets: false, floorType: '', floorTypeCustom: '', hasCurtain: false, hasWallpaper: false,
     hasWallCloset: false, hasVideoIntercom: false, isRenovated: false, otherFeatures: '',
     // Deed info
     deedType: '', hasLoan: false, loanAmount: '',
@@ -97,6 +103,7 @@ export function SalePropertyForm({ onClose, userId, editData, onSaved }: SalePro
         bedrooms: editData.bedrooms?.toString() || '', floor: editData.floor?.toString() || '',
         totalFloors: editData.totalFloors?.toString() || '', unitsPerFloor: editData.unitsPerFloor?.toString() || '',
         unitNumber: editData.unitNumber || '', passageWidth: editData.passageWidth || '',
+        storageCount: editData.storageCount?.toString() || '',
         landDimensions: editData.landDimensions || '', hasBasement: editData.hasBasement || false,
         occupancyStatus: editData.occupancyStatus || '',
         hasParking: editData.hasParking || false, hasElevator: editData.hasElevator || false,
@@ -104,7 +111,7 @@ export function SalePropertyForm({ onClose, userId, editData, onSaved }: SalePro
         heatingType: editData.heatingType || '', coolingType: editData.coolingType || '',
         bathroomType: editData.bathroomType || '', kitchenType: editData.kitchenType || '',
         hasCabinet: editData.hasCabinet || false, hasFaucets: editData.hasFaucets || false,
-        floorType: editData.floorType || '', hasCurtain: editData.hasCurtain || false,
+        ...mapFloorTypeForEdit(editData.floorType), hasCurtain: editData.hasCurtain || false,
         hasWallpaper: editData.hasWallpaper || false, hasWallCloset: editData.hasWallCloset || false,
         hasVideoIntercom: editData.hasVideoIntercom || false, isRenovated: editData.isRenovated || false,
         otherFeatures: editData.otherFeatures || '',
@@ -222,12 +229,15 @@ export function SalePropertyForm({ onClose, userId, editData, onSaved }: SalePro
         unitsPerFloor: toIntOrNull(form.unitsPerFloor),
         unitNumber: toNull(form.unitNumber),
         passageWidth: toNull(form.passageWidth),
+        // Numeric mirror of passageWidth for filtering (backend derives filters on this)
+        passageWidthMeters: form.passageWidth && /^\d+$/.test(form.passageWidth.trim()) ? parseInt(form.passageWidth.trim()) : undefined,
         landDimensions: toNull(form.landDimensions),
         hasBasement: form.hasBasement,
         occupancyStatus: toNull(form.occupancyStatus),
         hasParking: form.hasParking,
         hasElevator: form.hasElevator,
         hasStorage: form.hasStorage,
+        storageCount: toIntOrNull(form.storageCount),
         hasBalcony: form.hasBalcony,
         hasPhone: form.hasPhone,
         heatingType: toNull(form.heatingType),
@@ -236,7 +246,7 @@ export function SalePropertyForm({ onClose, userId, editData, onSaved }: SalePro
         kitchenType: toNull(form.kitchenType),
         hasCabinet: form.hasCabinet,
         hasFaucets: form.hasFaucets,
-        floorType: toNull(form.floorType),
+        floorType: form.floorType === 'OTHER' ? ((form.floorTypeCustom || '').trim() || 'OTHER') : toNull(form.floorType),
         hasCurtain: form.hasCurtain,
         hasWallpaper: form.hasWallpaper,
         hasWallCloset: form.hasWallCloset,
@@ -522,6 +532,7 @@ export function SalePropertyForm({ onClose, userId, editData, onSaved }: SalePro
           کاغذ دیواری
         </button>
       </div>
+      {form.hasStorage && <div className="crm-field-group"><Label className="crm-field-label">تعداد انباری</Label><Input type="number" value={form.storageCount} onChange={e => setField('storageCount', e.target.value)} dir="ltr" className="crm-input w-24" /></div>}
 
       {/* Heating/Cooling details */}
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -560,6 +571,12 @@ export function SalePropertyForm({ onClose, userId, editData, onSaved }: SalePro
             <SelectContent className="bg-crm-surface border border-crm-border"><SelectItem value="_placeholder" className="hidden" disabled>—</SelectItem>{Object.entries(FLOOR_TYPES).map(([k,v]) => <SelectItem key={k} value={k}>{v}</SelectItem>)}</SelectContent>
           </Select>
         </div>
+        {form.floorType === 'OTHER' && (
+          <div className="crm-field-group">
+            <Label className="crm-field-label">نوع کف‌پوش دستی</Label>
+            <Input value={form.floorTypeCustom} onChange={e => setField('floorTypeCustom', e.target.value)} placeholder="نوع کف‌پوش را دستی وارد کنید" className="crm-input" aria-label="نوع کف‌پوش دستی" />
+          </div>
+        )}
       </div>
       <div className="crm-field-group">
         <Label className="crm-field-label">سایر امکانات</Label>

@@ -17,6 +17,7 @@ import { Button } from '@/components/ui/button';
 import { Plus, Search, Filter, LayoutGrid, List, ChevronLeft, ChevronRight, Loader2, X, Building2, Printer, Download, Pencil, Trash2 } from 'lucide-react';
 import { useIsMobile } from '@/hooks/use-mobile';
 import { SortableHeader } from './sortable-header';
+import { PropertyAttributeFilters } from './filters/property-attribute-filters';
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from '@/components/ui/alert-dialog';
 import { StaggerContainer, StaggerItem } from './animations-stagger';
 import type { Neighborhood, Property, PropertyFilters, Region, User } from '@/types/crm-core';
@@ -119,6 +120,10 @@ export function SaleProperties() {
       if (filters.minYearBuilt) params.set('minYearBuilt', filters.minYearBuilt);
       if (filters.maxYearBuilt) params.set('maxYearBuilt', filters.maxYearBuilt);
       if (filters.floor) params.set('floor', filters.floor);
+      // ── Advanced attribute filters (empty strings stripped; direction/minYearBuilt/maxYearBuilt/hasStorage/hasBalcony already mapped above) ──
+      (['minFloor', 'maxFloor', 'minUnitsPerFloor', 'maxUnitsPerFloor', 'minStorageCount', 'maxStorageCount', 'minStorageArea', 'maxStorageArea', 'minBalconyArea', 'maxBalconyArea', 'minPassageWidth', 'maxPassageWidth', 'bathroomType', 'floorType', 'isRenovated'] as const).forEach(key => {
+        if (filters[key]) params.set(key, String(filters[key]));
+      });
       params.set('sortBy', sortBy);
       params.set('sortOrder', sortOrder);
       const data = await handleApiResponse(await apiGet(`/api/properties?${params.toString()}`));
@@ -529,6 +534,11 @@ export function SaleProperties() {
                 placeholder="طبقه"
                 className="crm-input rounded-lg"
               />
+
+              {/* Advanced property attribute filters */}
+              <div className="col-span-full space-y-3 border-t border-crm-border pt-3">
+                <PropertyAttributeFilters mode="property" values={filters} onChange={(patch) => { setFilters({...filters, ...patch}); setPage(1); }} />
+              </div>
             </div>
           </div>
           </motion.div>

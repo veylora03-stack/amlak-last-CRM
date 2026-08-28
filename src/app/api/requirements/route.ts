@@ -19,6 +19,7 @@ import {
   validateRange,
   validateMinMax,
   safeParseInt,
+  getBooleanFilter,
 } from '@/lib/api-helpers';
 import { NextRequest, NextResponse } from 'next/server';
 import { createLogger } from '@/lib/logger';
@@ -187,6 +188,79 @@ export async function GET(request: NextRequest) {
       where.maxBedrooms = { gte: bedrooms };
     }
 
+    // ── Advanced attribute filters (floor / units / storage / terrace / service / flooring / renovation / passage / year) ──
+    const buildRange = (minVal: number | undefined, maxVal: number | undefined): Record<string, unknown> | undefined => {
+      if (minVal === undefined && maxVal === undefined) return undefined;
+      const r: Record<string, unknown> = {};
+      if (minVal !== undefined) r.gte = minVal;
+      if (maxVal !== undefined) r.lte = maxVal;
+      return r;
+    };
+
+    // Year built range (سال ساخت از/تا)
+    const yearRange = buildRange(safeParseInt(params.get('minYearBuilt')), safeParseInt(params.get('maxYearBuilt')));
+    if (yearRange) {
+      const yearCond: Record<string, unknown> = {};
+      if (yearRange.gte !== undefined) yearCond.maxYearBuilt = { gte: yearRange.gte };
+      if (yearRange.lte !== undefined) yearCond.minYearBuilt = { lte: yearRange.lte };
+      Object.assign(where, yearCond);
+    }
+
+    // Floor range (طبقه از/تا) — overlap semantics: req.minFloor <= maxF AND req.maxFloor >= minF
+    const minFloor = safeParseInt(params.get('minFloor'));
+    const maxFloor = safeParseInt(params.get('maxFloor'));
+    if (minFloor !== undefined) where.maxFloor = { gte: minFloor };
+    if (maxFloor !== undefined) where.minFloor = { lte: maxFloor };
+
+    // Units per floor range (چند واحدی از/تا)
+    const unitsRange = buildRange(safeParseInt(params.get('minUnitsPerFloor')), safeParseInt(params.get('maxUnitsPerFloor')));
+    if (unitsRange) {
+      const unitsCond: Record<string, unknown> = {};
+      if (unitsRange.gte !== undefined) unitsCond.maxUnitsPerFloor = { gte: unitsRange.gte };
+      if (unitsRange.lte !== undefined) unitsCond.minUnitsPerFloor = { lte: unitsRange.lte };
+      Object.assign(where, unitsCond);
+    }
+
+    // Storage (انباری): required switch + min count + area range
+    if (getBooleanFilter(params, 'storageRequired') === true) where.storageRequired = true;
+    const minStorageCount = safeParseInt(params.get('minStorageCount'));
+    if (minStorageCount !== undefined) where.minStorageCount = { gte: minStorageCount };
+    const minStorageArea = safeParseInt(params.get('minStorageArea'));
+    if (minStorageArea !== undefined) where.maxStorageArea = { gte: minStorageArea };
+    const maxStorageArea = safeParseInt(params.get('maxStorageArea'));
+    if (maxStorageArea !== undefined) where.minStorageArea = { lte: maxStorageArea };
+
+    // Balcony/terrace (تراس): required switch + area range
+    if (getBooleanFilter(params, 'balconyRequired') === true) where.balconyRequired = true;
+    const minBalconyArea = safeParseInt(params.get('minBalconyArea'));
+    if (minBalconyArea !== undefined) where.maxBalconyArea = { gte: minBalconyArea };
+    const maxBalconyArea = safeParseInt(params.get('maxBalconyArea'));
+    if (maxBalconyArea !== undefined) where.minBalconyArea = { lte: maxBalconyArea };
+
+    // Bathroom/service type (سرویس)
+    const bathroomType = params.get('bathroomType');
+    if (bathroomType) where.bathroomType = bathroomType;
+
+    // Floor type (جنس کف): exact key or free-text via "OTHER:<text>" (contains)
+    const floorTypeRaw = params.get('floorType');
+    if (floorTypeRaw) {
+      if (floorTypeRaw.startsWith('OTHER:')) {
+        const custom = floorTypeRaw.slice(6).trim();
+        if (custom) where.floorType = { contains: custom };
+      } else {
+        where.floorType = floorTypeRaw;
+      }
+    }
+
+    // Renovated required (بازسازی شده)
+    if (getBooleanFilter(params, 'renovatedRequired') === true) where.renovatedRequired = true;
+
+    // Passage width (معبر) range in meters — overlap semantics
+    const minPassageWidth = safeParseInt(params.get('minPassageWidth'));
+    if (minPassageWidth !== undefined) where.maxPassageWidth = { gte: minPassageWidth };
+    const maxPassageWidth = safeParseInt(params.get('maxPassageWidth'));
+    if (maxPassageWidth !== undefined) where.minPassageWidth = { lte: maxPassageWidth };
+
     const [requirements, total] = await Promise.all([
       db.customerRequirement.findMany({
         where,
@@ -261,9 +335,23 @@ export async function POST(request: NextRequest) {
             preferredBedrooms: body.preferredBedrooms || null,
             allowedFloors: body.allowedFloors || null,
             disallowedFloors: body.disallowedFloors || null,
+            minFloor: body.minFloor || null,
+            maxFloor: body.maxFloor || null,
+            minUnitsPerFloor: body.minUnitsPerFloor || null,
+            maxUnitsPerFloor: body.maxUnitsPerFloor || null,
             minYearBuilt: body.minYearBuilt || null,
             maxYearBuilt: body.maxYearBuilt || null,
             preferredDirections: body.preferredDirections || null,
+            bathroomType: body.bathroomType || null,
+            floorType: body.floorType || null,
+            renovatedRequired: body.renovatedRequired || false,
+            minStorageCount: body.minStorageCount || null,
+            minStorageArea: body.minStorageArea || null,
+            maxStorageArea: body.maxStorageArea || null,
+            minBalconyArea: body.minBalconyArea || null,
+            maxBalconyArea: body.maxBalconyArea || null,
+            minPassageWidth: body.minPassageWidth || null,
+            maxPassageWidth: body.maxPassageWidth || null,
             minBuyBudget: body.minBuyBudget ? BigInt(body.minBuyBudget) : null,
             maxBuyBudget: body.maxBuyBudget ? BigInt(body.maxBuyBudget) : null,
             minMortgage: body.minMortgage ? BigInt(body.minMortgage) : null,

@@ -189,6 +189,79 @@ export async function GET(request: NextRequest) {
     if (getBooleanFilter(params, 'hasStorage') === true) where.hasStorage = true;
     if (getBooleanFilter(params, 'hasBalcony') === true) where.hasBalcony = true;
 
+    // ── Advanced attribute filters (storage / floor / units / terrace / flooring / renovation / passage) ──
+    // andExtra: conditions that must AND with search-OR (never mix into where.OR!)
+    const andExtra: Record<string, unknown>[] = [];
+    const buildRange = (minVal: number | undefined, maxVal: number | undefined): Record<string, unknown> | undefined => {
+      if (minVal === undefined && maxVal === undefined) return undefined;
+      const r: Record<string, unknown> = {};
+      if (minVal !== undefined) r.gte = minVal;
+      if (maxVal !== undefined) r.lte = maxVal;
+      return r;
+    };
+
+    // Floor range (طبقه: از / تا)
+    const floorRange = buildRange(safeParseInt(params.get('minFloor')), safeParseInt(params.get('maxFloor')));
+    if (floorRange) where.floor = floorRange;
+
+    // Units per floor range (چند واحدی: از / تا)
+    const unitsRange = buildRange(safeParseInt(params.get('minUnitsPerFloor')), safeParseInt(params.get('maxUnitsPerFloor')));
+    if (unitsRange) where.unitsPerFloor = unitsRange;
+
+    // Storage count range (تعداد انباری: از / تا)
+    const storageCountRange = buildRange(safeParseInt(params.get('minStorageCount')), safeParseInt(params.get('maxStorageCount')));
+    if (storageCountRange) where.storageCount = storageCountRange;
+
+    // Storage area range (متراژ انباری: از / تا)
+    const storageAreaRange = buildRange(safeParseInt(params.get('minStorageArea')), safeParseInt(params.get('maxStorageArea')));
+    if (storageAreaRange) where.storageArea = storageAreaRange;
+
+    // Balcony (تراس) area range
+    const balconyAreaRange = buildRange(safeParseInt(params.get('minBalconyArea')), safeParseInt(params.get('maxBalconyArea')));
+    if (balconyAreaRange) where.balconyArea = balconyAreaRange;
+
+    // Passage width (معبر) range in meters — numeric mirror field
+    const passageRange = buildRange(safeParseInt(params.get('minPassageWidth')), safeParseInt(params.get('maxPassageWidth')));
+    if (passageRange) where.passageWidthMeters = passageRange;
+
+    // Bathroom/service type (سرویس): WESTERN / IRANIAN / BOTH / OTHER
+    // Matches both data styles: bathroomType string flag OR the has*Toilet booleans (OR scoped, then ANDed with search)
+    const bathroomType = params.get('bathroomType');
+    if (bathroomType) {
+      if (bathroomType === 'WESTERN') {
+        andExtra.push({ OR: [{ bathroomType: 'WESTERN' }, { hasWesternToilet: true }] });
+      } else if (bathroomType === 'IRANIAN') {
+        andExtra.push({ OR: [{ bathroomType: 'IRANIAN' }, { hasIranianToilet: true }] });
+      } else if (bathroomType === 'BOTH') {
+        andExtra.push({ OR: [{ bathroomType: 'BOTH' }, { AND: [{ hasWesternToilet: true }, { hasIranianToilet: true }] }] });
+      } else {
+        where.bathroomType = bathroomType;
+      }
+    }
+
+    // Floor type (جنس کف): exact key, or free-text via "OTHER:<text>" prefix (contains match)
+    const floorTypeRaw = params.get('floorType');
+    if (floorTypeRaw) {
+      if (floorTypeRaw.startsWith('OTHER:')) {
+        const custom = floorTypeRaw.slice(6).trim();
+        if (custom) {
+          andExtra.push({ OR: [{ floorType: { contains: custom } }, { floorType: 'OTHER' }] });
+        }
+      } else {
+        where.floorType = floorTypeRaw;
+      }
+    }
+
+    // Renovated (بازسازی شده): 'true' | 'false'
+    const isRenovatedParam = params.get('isRenovated');
+    if (isRenovatedParam === 'true') where.isRenovated = true;
+    else if (isRenovatedParam === 'false') where.isRenovated = false;
+
+    // Merge andExtra into where.AND (composes correctly with search-OR)
+    if (andExtra.length > 0) {
+      where.AND = [...((where.AND as Record<string, unknown>[]) || []), ...andExtra];
+    }
+
     // ── BigInt FILTER FIX ──
     // Use parseBigIntFilter — returns undefined for invalid input, so filter is skipped entirely
     const minMortgage = parseBigIntFilter(params.get('minMortgage'));
@@ -340,6 +413,7 @@ export async function POST(request: NextRequest) {
             unitsPerFloor: body.unitsPerFloor || null,
             unitNumber: body.unitNumber || null,
             passageWidth: body.passageWidth || null,
+            passageWidthMeters: body.passageWidthMeters ?? (body.passageWidth && /^\d+$/.test(String(body.passageWidth).trim()) ? parseInt(String(body.passageWidth).trim(), 10) : null),
             landDimensions: body.landDimensions || null,
             hasBasement: body.hasBasement || false,
             occupancyStatus: body.occupancyStatus || null,
@@ -348,6 +422,7 @@ export async function POST(request: NextRequest) {
             parkingCount: body.parkingCount || 0,
             hasElevator: body.hasElevator || false,
             hasStorage: body.hasStorage || false,
+            storageCount: body.storageCount ?? null,
             storageArea: body.storageArea || null,
             hasBalcony: body.hasBalcony || false,
             balconyArea: body.balconyArea || null,

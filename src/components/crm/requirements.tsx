@@ -18,6 +18,7 @@ import { useShallow } from 'zustand/react/shallow';
 import { GroupActions } from './group-actions';
 import { SortableHeader } from './sortable-header';
 import { RequirementForm } from './forms/requirement-form';
+import { PropertyAttributeFilters } from './filters/property-attribute-filters';
 import { Label } from '@/components/ui/label';
 import { Separator } from '@/components/ui/separator';
 import { formatMoneyShort, formatDate, formatRemainingTime, getRemainingDays, REQUIREMENT_TYPE_MAP, REQUIREMENT_STATUS_MAP, PROPERTY_TYPE_MAP, DIRECTION_MAP, getUrgencyLabel, getUrgencyColor, toPersianDigits, getRequirementBadge, getUrgencyBadge, getMatchBadge, getRemainingColor, canCreate, canEdit, canDelete, canExport, isViewerOnly } from '@/lib/utils-crm';
@@ -250,6 +251,25 @@ export function Requirements() {
       if (filters.minBudget) params.set('minBudget', filters.minBudget);
       if (filters.maxBudget) params.set('maxBudget', filters.maxBudget);
       if (filters.direction) params.set('direction', filters.direction);
+      // ── Advanced attribute filters (existing `if (filters.x)` style drops empty strings automatically) ──
+      if (filters.minYearBuilt) params.set('minYearBuilt', filters.minYearBuilt);
+      if (filters.maxYearBuilt) params.set('maxYearBuilt', filters.maxYearBuilt);
+      if (filters.minFloor) params.set('minFloor', filters.minFloor);
+      if (filters.maxFloor) params.set('maxFloor', filters.maxFloor);
+      if (filters.minUnitsPerFloor) params.set('minUnitsPerFloor', filters.minUnitsPerFloor);
+      if (filters.maxUnitsPerFloor) params.set('maxUnitsPerFloor', filters.maxUnitsPerFloor);
+      if (filters.storageRequired) params.set('storageRequired', 'true');
+      if (filters.minStorageCount) params.set('minStorageCount', filters.minStorageCount);
+      if (filters.minStorageArea) params.set('minStorageArea', filters.minStorageArea);
+      if (filters.maxStorageArea) params.set('maxStorageArea', filters.maxStorageArea);
+      if (filters.balconyRequired) params.set('balconyRequired', 'true');
+      if (filters.minBalconyArea) params.set('minBalconyArea', filters.minBalconyArea);
+      if (filters.maxBalconyArea) params.set('maxBalconyArea', filters.maxBalconyArea);
+      if (filters.bathroomType) params.set('bathroomType', filters.bathroomType);
+      if (filters.floorType) params.set('floorType', filters.floorType);
+      if (filters.renovatedRequired) params.set('renovatedRequired', 'true');
+      if (filters.minPassageWidth) params.set('minPassageWidth', filters.minPassageWidth);
+      if (filters.maxPassageWidth) params.set('maxPassageWidth', filters.maxPassageWidth);
       params.set('sortBy', sortBy);
       params.set('sortOrder', sortOrder);
       const data = await handleApiResponse(await apiGet(`/api/requirements?${params.toString()}`));
@@ -417,6 +437,10 @@ export function Requirements() {
               <Label className="text-xs text-crm-primary/80 mb-1 block">حداکثر بودجه (تومان)</Label>
               <Input type="number" value={filters.maxBudget || ''} onChange={e => setFilters({...filters, maxBudget: e.target.value})} placeholder="تومان" className="crm-input" />
             </div>
+          </div>
+          {/* Advanced requirement attribute filters */}
+          <div className="col-span-full space-y-3 border-t border-crm-border pt-4">
+            <PropertyAttributeFilters mode="requirement" values={filters} onChange={(patch) => { setFilters({...filters, ...patch}); setPage(1); }} />
           </div>
         </div>
       )}

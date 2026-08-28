@@ -187,6 +187,73 @@ export async function GET(request: NextRequest) {
       where.divarInfo = { contacted: false };
     }
 
+    // ── Advanced attribute filters (via the customer's active requirements) ──
+    // Semantics: customer matches when AT LEAST ONE active requirement satisfies ALL given criteria
+    const buildRange = (minVal: number | undefined, maxVal: number | undefined): Record<string, unknown> | undefined => {
+      if (minVal === undefined && maxVal === undefined) return undefined;
+      const r: Record<string, unknown> = {};
+      if (minVal !== undefined) r.gte = minVal;
+      if (maxVal !== undefined) r.lte = maxVal;
+      return r;
+    };
+    const reqWhere: Record<string, unknown> = { deletedAt: null, isActive: true };
+
+    const reqDirection = params.get('reqDirection');
+    if (reqDirection) reqWhere.preferredDirections = { contains: reqDirection };
+
+    const reqMinYear = safeParseInt(params.get('reqMinYearBuilt'));
+    if (reqMinYear !== undefined) reqWhere.maxYearBuilt = { gte: reqMinYear };
+    const reqMaxYear = safeParseInt(params.get('reqMaxYearBuilt'));
+    if (reqMaxYear !== undefined) reqWhere.minYearBuilt = { lte: reqMaxYear };
+
+    const reqMinFloor = safeParseInt(params.get('reqMinFloor'));
+    if (reqMinFloor !== undefined) reqWhere.maxFloor = { gte: reqMinFloor };
+    const reqMaxFloor = safeParseInt(params.get('reqMaxFloor'));
+    if (reqMaxFloor !== undefined) reqWhere.minFloor = { lte: reqMaxFloor };
+
+    const reqMinUnits = safeParseInt(params.get('reqMinUnitsPerFloor'));
+    if (reqMinUnits !== undefined) reqWhere.maxUnitsPerFloor = { gte: reqMinUnits };
+    const reqMaxUnits = safeParseInt(params.get('reqMaxUnitsPerFloor'));
+    if (reqMaxUnits !== undefined) reqWhere.minUnitsPerFloor = { lte: reqMaxUnits };
+
+    if (getBooleanFilter(params, 'reqStorageRequired') === true) reqWhere.storageRequired = true;
+    const reqMinStorageCount = safeParseInt(params.get('reqMinStorageCount'));
+    if (reqMinStorageCount !== undefined) reqWhere.minStorageCount = { gte: reqMinStorageCount };
+    const reqMinStorageArea = safeParseInt(params.get('reqMinStorageArea'));
+    if (reqMinStorageArea !== undefined) reqWhere.maxStorageArea = { gte: reqMinStorageArea };
+    const reqMaxStorageArea = safeParseInt(params.get('reqMaxStorageArea'));
+    if (reqMaxStorageArea !== undefined) reqWhere.minStorageArea = { lte: reqMaxStorageArea };
+
+    if (getBooleanFilter(params, 'reqBalconyRequired') === true) reqWhere.balconyRequired = true;
+    const reqMinBalconyArea = safeParseInt(params.get('reqMinBalconyArea'));
+    if (reqMinBalconyArea !== undefined) reqWhere.maxBalconyArea = { gte: reqMinBalconyArea };
+    const reqMaxBalconyArea = safeParseInt(params.get('reqMaxBalconyArea'));
+    if (reqMaxBalconyArea !== undefined) reqWhere.minBalconyArea = { lte: reqMaxBalconyArea };
+
+    const reqBathroomType = params.get('reqBathroomType');
+    if (reqBathroomType) reqWhere.bathroomType = reqBathroomType;
+
+    const reqFloorTypeRaw = params.get('reqFloorType');
+    if (reqFloorTypeRaw) {
+      if (reqFloorTypeRaw.startsWith('OTHER:')) {
+        const custom = reqFloorTypeRaw.slice(6).trim();
+        if (custom) reqWhere.floorType = { contains: custom };
+      } else {
+        reqWhere.floorType = reqFloorTypeRaw;
+      }
+    }
+
+    if (getBooleanFilter(params, 'reqRenovatedRequired') === true) reqWhere.renovatedRequired = true;
+
+    const reqMinPassage = safeParseInt(params.get('reqMinPassageWidth'));
+    if (reqMinPassage !== undefined) reqWhere.maxPassageWidth = { gte: reqMinPassage };
+    const reqMaxPassage = safeParseInt(params.get('reqMaxPassageWidth'));
+    if (reqMaxPassage !== undefined) reqWhere.minPassageWidth = { lte: reqMaxPassage };
+
+    if (Object.keys(reqWhere).length > 2) {
+      where.requirements = { some: reqWhere };
+    }
+
     const [customers, total] = await Promise.all([
       db.customer.findMany({
         where,

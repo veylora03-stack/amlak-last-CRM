@@ -121,7 +121,11 @@ export async function PUT(
     const allowedFields = [
       'requirementType', 'propertyType', 'minArea', 'maxArea', 'preferredArea',
       'minBedrooms', 'maxBedrooms', 'preferredBedrooms', 'allowedFloors',
-      'disallowedFloors', 'minYearBuilt', 'maxYearBuilt', 'preferredDirections',
+      'disallowedFloors', 'minFloor', 'maxFloor', 'minUnitsPerFloor', 'maxUnitsPerFloor',
+      'minYearBuilt', 'maxYearBuilt', 'preferredDirections',
+      'bathroomType', 'floorType', 'renovatedRequired',
+      'minStorageCount', 'minStorageArea', 'maxStorageArea',
+      'minBalconyArea', 'maxBalconyArea', 'minPassageWidth', 'maxPassageWidth',
       'convertible', 'parkingRequired', 'elevatorRequired', 'storageRequired',
       'balconyRequired', 'requiredFeatures', 'preferredFeatures',
       'unacceptableItems', 'occupantCount', 'familyOrSingle', 'petAllowed',
