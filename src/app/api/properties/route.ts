@@ -5,6 +5,7 @@ import { createLogger } from '@/lib/logger';
 import { ERRORS } from '@/lib/errors';
 import { calculateMatchScore } from '@/lib/match-scoring';
 import { encryptPropertyFields, decryptPropertyFields, decryptRelatedEntities } from '@/lib/field-encryption';
+import { sanitizeCustomFieldValue } from '@/lib/custom-fields';
 const log = createLogger('Properties');
 
 export async function GET(request: NextRequest) {
@@ -444,6 +445,13 @@ export async function POST(request: NextRequest) {
             hasVideoIntercom: body.hasVideoIntercom || false,
             isRenovated: body.isRenovated || false,
             otherFeatures: body.otherFeatures || null,
+            // ── Custom manual entries (sanitized + stored as JSON strings) ──
+            customAmenities: sanitizeCustomFieldValue('customAmenities', body.customAmenities),
+            amenityNotes: sanitizeCustomFieldValue('amenityNotes', body.amenityNotes),
+            customSpecs: sanitizeCustomFieldValue('customSpecs', body.customSpecs),
+            customFeatures: sanitizeCustomFieldValue('customFeatures', body.customFeatures),
+            customFinancials: sanitizeCustomFieldValue('customFinancials', body.customFinancials),
+            customRestrictions: sanitizeCustomFieldValue('customRestrictions', body.customRestrictions),
             internalNotes: encryptedBody.internalNotes || null,
             publicDescription: body.publicDescription || null,
             landlordId: body.landlordId || null,

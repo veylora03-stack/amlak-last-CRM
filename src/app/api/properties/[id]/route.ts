@@ -5,6 +5,7 @@ import { createLogger } from '@/lib/logger';
 import { ERRORS } from '@/lib/errors';
 import { encryptPropertyFields, decryptPropertyFields, decryptRelatedEntities } from '@/lib/field-encryption';
 import { isEncrypted, encryptField } from '@/lib/encryption';
+import { sanitizeCustomFieldValue, type CustomPropertyField } from '@/lib/custom-fields';
 const log = createLogger('Property');
 
 export async function GET(
@@ -128,6 +129,9 @@ export async function PUT(
       'hasWallpaper', 'hasWallCloset', 'hasVideoIntercom', 'isRenovated',
       'otherFeatures', 'internalNotes', 'publicDescription', 'landlordId',
       'source', 'divarLink', 'consultantId', 'isActive',
+      // ── Custom manual entries (JSON strings) ──
+      'customAmenities', 'amenityNotes', 'customSpecs', 'customFeatures',
+      'customFinancials', 'customRestrictions',
     ];
 
     // ── H1 FIX: Declare updateData before use ──
@@ -138,6 +142,13 @@ export async function PUT(
         // Skip restricted fields for CONSULTANT role
         if (role === 'CONSULTANT' && restrictedFieldsForConsultant.includes(field)) continue;
         updateData[field] = body[field];
+      }
+    }
+
+    // ── Custom manual entries: sanitize + store as validated JSON strings (or null) ──
+    for (const field of ['customAmenities', 'amenityNotes', 'customSpecs', 'customFeatures', 'customFinancials', 'customRestrictions'] as CustomPropertyField[]) {
+      if (field in updateData) {
+        updateData[field] = sanitizeCustomFieldValue(field, updateData[field]);
       }
     }
 

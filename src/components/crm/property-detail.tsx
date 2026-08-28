@@ -20,7 +20,8 @@ import { formatMoney, formatMoneyShort, formatDate, formatPhone, formatRemaining
   REQUIREMENT_STATUS_MAP, FEATURE_LABELS, CUSTOMER_ROLE_MAP, REQUIREMENT_TYPE_MAP, getRentalBadge, getSaleBadge, getMatchBadge, getContractBadge } from '@/lib/utils-crm';
 import type { Property, ContactLog, PropertyMatch, PropertyStatusHistory, RentalContract } from '@/types/crm-core';
 import { CustomerProfile } from './customer-profile';
-import { Home, User, Phone, Calendar, ClipboardList, FileText, Printer, Download, Loader2, Activity, Link2, X, Pencil, Trash2, Plus } from 'lucide-react';
+import { Home, User, Phone, Calendar, ClipboardList, FileText, Printer, Download, Loader2, Activity, Link2, X, Pencil, Trash2, Plus, StickyNote } from 'lucide-react';
+import { parseJsonField, sanitizeNamedItems, sanitizeSpecs, sanitizeFinancials, sanitizeStringList, sanitizeAmenityNotes, type CustomNamedItem, type CustomSpec, type CustomFinancial, type AmenityNotes } from '@/lib/custom-fields';
 
 const DEED_TYPE_MAP: Record<string, string> = {
   SINGLE_PAGE_UNIQUE: 'تک‌برگ دارای شماره یکتا',
@@ -207,6 +208,19 @@ export function PropertyDetail({ propertyId, onClose, onEdit, onDeleted }: Prope
     const isSummary = mode === 'summary';
     const ri = property.rentalInfo;
     const si = property.saleInfo;
+    // Custom manual entries for print output
+    const pCustomAmenities = sanitizeNamedItems(property.customAmenities);
+    const pAmenityNotes = sanitizeAmenityNotes(property.amenityNotes);
+    const pCustomSpecs = sanitizeSpecs(property.customSpecs);
+    const pCustomFeatures = sanitizeNamedItems(property.customFeatures);
+    const pCustomFinancials = sanitizeFinancials(property.customFinancials);
+    const pCustomRestrictions = sanitizeStringList(property.customRestrictions);
+    const notesRows = Object.entries(pAmenityNotes).filter(([k, v]) => v && FEATURE_LABELS[k]).map(([k, v]) => `<tr><th>${FEATURE_LABELS[k]} (توضیحات)</th><td>${v}</td></tr>`).join('');
+    const specRows = pCustomSpecs.map(s => `<tr><th>${s.name}</th><td>${s.value}</td></tr>`).join('');
+    const customAmenityRows = pCustomAmenities.map(a => `<tr><th>${a.name}</th><td>${a.description || '—'}</td></tr>`).join('');
+    const featureRows = pCustomFeatures.map(f => `<tr><th>${f.name}</th><td>${f.description || '—'}</td></tr>`).join('');
+    const financialRows = pCustomFinancials.map(f => `<tr><th>${f.name}</th><td>${f.amount ? formatMoney(parseInt(f.amount)) : '—'}</td></tr>`).join('');
+    const restrictionRow = pCustomRestrictions.length ? `<tr><th>محدودیت‌های دستی</th><td>${pCustomRestrictions.join('، ')}</td></tr>` : '';
 
     // ── Summary print: condensed version with key info only ──
     const summaryContent = `
@@ -304,13 +318,17 @@ export function PropertyDetail({ propertyId, onClose, onEdit, onDeleted }: Prope
           <tr><th>طبقه</th><td>${property.floor || '—'}</td></tr>
           <tr><th>تعداد طبقات</th><td>${property.totalFloors || '—'}</td></tr>
           <tr><th>وضعیت سکونت</th><td>${property.occupancyStatus === 'EMPTY' ? 'خالی' : property.occupancyStatus === 'OWNER_OCCUPIED' ? 'مالک ساکن' : property.occupancyStatus === 'TENANT_OCCUPIED' ? 'مستأجر ساکن' : '—'}</td></tr>
+          ${specRows}
         </table>
 
         <div class="section-title">امکانات</div>
         <div class="features">
           ${Object.entries(FEATURE_LABELS).map(([key, label]) => property[key] ? `<span class="feature">${label}</span>` : '').join('')}
           ${property.otherFeatures ? `<span class="feature">${property.otherFeatures}</span>` : ''}
+          ${pCustomAmenities.map(a => `<span class="feature">${a.name}</span>`).join('')}
+          ${pCustomFeatures.map(f => `<span class="feature">${f.name}</span>`).join('')}
         </div>
+        ${(notesRows || customAmenityRows || featureRows) ? `<table>${notesRows}${customAmenityRows}${featureRows}</table>` : ''}
 
         <div class="section-title">اطلاعات مالی</div>
         ${isRental && ri ? `
@@ -331,6 +349,7 @@ export function PropertyDetail({ propertyId, onClose, onEdit, onDeleted }: Prope
           ${si.evacuationDate ? `<tr><th>تاریخ تخلیه</th><td>${formatDate(si.evacuationDate)}</td></tr>` : ''}
           ${si.occupancyStatus ? `<tr><th>وضعیت سکونت</th><td>${OCCUPANCY_STATUS_MAP[si.occupancyStatus] || si.occupancyStatus}</td></tr>` : ''}
         </table>` : ''}
+        ${(financialRows || restrictionRow) ? `<table>${financialRows}${restrictionRow}</table>` : ''}
 
         <div class="section-title">اطلاعات مالک</div>
         <table>
@@ -388,6 +407,15 @@ export function PropertyDetail({ propertyId, onClose, onEdit, onDeleted }: Prope
   const isRental = property.listingType === 'rental';
   const rentalInfo = property.rentalInfo;
   const saleInfo = property.saleInfo;
+
+  // ── Custom manual entries (parsed from JSON strings) ──
+  const customAmenitiesList = sanitizeNamedItems(property.customAmenities);
+  const amenityNotesMap = sanitizeAmenityNotes(property.amenityNotes);
+  const customSpecsList = sanitizeSpecs(property.customSpecs);
+  const customFeaturesList = sanitizeNamedItems(property.customFeatures);
+  const customFinancialsList = sanitizeFinancials(property.customFinancials);
+  const customRestrictionsList = sanitizeStringList(property.customRestrictions);
+  const hasAmenityNote = (key: string) => !!(amenityNotesMap[key] && amenityNotesMap[key].trim());
 
   return (
     <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 0.3 }}>
@@ -457,6 +485,16 @@ export function PropertyDetail({ propertyId, onClose, onEdit, onDeleted }: Prope
                 <div className="text-muted-foreground">وضعیت سکونت: <span className="text-crm-warning font-bold">{OCCUPANCY_STATUS_MAP[property.occupancyStatus as string] || '—'}</span></div>
                 <div className="text-muted-foreground">نفرات مجاز: <span className="text-crm-primary font-bold">{property.maxOccupants || '—'}</span></div>
               </div>
+              {customSpecsList.length > 0 && (
+                <div className="mt-3 pt-3 border-t border-crm-border/30">
+                  <p className="text-xs text-muted-foreground mb-2">مشخصات دستی:</p>
+                  <div className="grid grid-cols-2 md:grid-cols-4 gap-3 text-sm">
+                    {customSpecsList.map((s: CustomSpec, i: number) => (
+                      <div key={i} className="text-muted-foreground">{s.name}: <span className="text-crm-primary font-bold">{s.value}</span></div>
+                    ))}
+                  </div>
+                </div>
+              )}
             </div>
 
             {/* Features */}
@@ -464,10 +502,46 @@ export function PropertyDetail({ propertyId, onClose, onEdit, onDeleted }: Prope
               <h3 className="text-sm font-bold crm-text-primary mb-4">امکانات</h3>
               <div className="flex flex-wrap gap-2">
                 {Object.entries(FEATURE_LABELS).map(([key, label]) => property[key] && (
-                  <span key={key} className="crm-badge-active text-xs shrink-0 leading-4">{label}</span>
+                  <span key={key} className="crm-badge-active text-xs shrink-0 leading-4 inline-flex items-center gap-1">{label}{hasAmenityNote(key) && <StickyNote className="w-3 h-3" />}</span>
                 ))}
                 {property.otherFeatures && <span className="crm-badge-internal text-xs shrink-0 leading-4">{property.otherFeatures}</span>}
               </div>
+              {Object.keys(amenityNotesMap).filter(k => amenityNotesMap[k] && FEATURE_LABELS[k]).length > 0 && (
+                <div className="mt-3 space-y-1">
+                  {Object.entries(amenityNotesMap).filter(([k, v]) => v && FEATURE_LABELS[k]).map(([k, v]) => (
+                    <div key={k} className="text-sm text-muted-foreground flex items-start gap-1.5">
+                      <StickyNote className="w-3.5 h-3.5 mt-0.5 text-crm-warning shrink-0" />
+                      <span><span className="text-crm-primary font-bold">{FEATURE_LABELS[k]}:</span> {v}</span>
+                    </div>
+                  ))}
+                </div>
+              )}
+              {customAmenitiesList.length > 0 && (
+                <div className="mt-3">
+                  <p className="text-xs text-muted-foreground mb-2">امکانات دستی:</p>
+                  <div className="space-y-1">
+                    {customAmenitiesList.map((a: CustomNamedItem, i: number) => (
+                      <div key={i} className="text-sm text-muted-foreground flex items-start gap-1.5 flex-wrap">
+                        <span className="crm-badge-active text-xs shrink-0 leading-4">{a.name}</span>
+                        {a.description && <span className="text-xs">{a.description}</span>}
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              )}
+              {customFeaturesList.length > 0 && (
+                <div className="mt-3">
+                  <p className="text-xs text-muted-foreground mb-2">ویژگی‌های تکمیلی تجهیزات:</p>
+                  <div className="space-y-1">
+                    {customFeaturesList.map((f: CustomNamedItem, i: number) => (
+                      <div key={i} className="text-sm text-muted-foreground flex items-start gap-1.5 flex-wrap">
+                        <span className="crm-badge-negotiating text-xs shrink-0 leading-4">{f.name}</span>
+                        {f.description && <span className="text-xs">{f.description}</span>}
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              )}
               {property.heatingType && <div className="mt-3 text-sm text-muted-foreground">گرمایش: <span className="text-crm-success font-bold">{HEATING_TYPE_MAP[property.heatingType] || property.heatingType}</span></div>}
               {property.coolingType && <div className="text-sm text-muted-foreground">سرمایش: <span className="text-crm-success font-bold">{COOLING_TYPE_MAP[property.coolingType] || property.coolingType}</span></div>}
               {property.bathroomType && <div className="text-sm text-muted-foreground">سرویس: <span className="text-crm-primary font-bold">{BATHROOM_TYPE_MAP[property.bathroomType] || property.bathroomType}</span></div>}
@@ -495,6 +569,26 @@ export function PropertyDetail({ propertyId, onClose, onEdit, onDeleted }: Prope
                 {saleInfo.hasLoan && <div className="text-muted-foreground">وام: <span className="text-crm-warning font-bold">{formatMoneyShort(saleInfo.loanAmount)}</span></div>}
                 {saleInfo.exchangeable && <span className="crm-badge-negotiating text-xs shrink-0 leading-4">قابل معاوضه</span>}
               </div> : <div className="text-muted-foreground">اطلاعات مالی موجود نیست</div>}
+              {customFinancialsList.length > 0 && (
+                <div className="mt-3 pt-3 border-t border-crm-border/30">
+                  <p className="text-xs text-muted-foreground mb-2">موارد مالی دستی:</p>
+                  <div className="grid grid-cols-2 md:grid-cols-3 gap-3 text-sm">
+                    {customFinancialsList.map((f: CustomFinancial, i: number) => (
+                      <div key={i} className="text-muted-foreground">{f.name}: <span className="text-crm-success font-bold">{f.amount ? formatMoney(parseInt(f.amount)) : '—'}</span></div>
+                    ))}
+                  </div>
+                </div>
+              )}
+              {customRestrictionsList.length > 0 && (
+                <div className="mt-3 pt-3 border-t border-crm-border/30">
+                  <p className="text-xs text-muted-foreground mb-2">محدودیت‌های دستی:</p>
+                  <div className="flex flex-wrap gap-2">
+                    {customRestrictionsList.map((r: string, i: number) => (
+                      <span key={i} className="crm-badge-warning text-xs shrink-0 leading-4">{r}</span>
+                    ))}
+                  </div>
+                </div>
+              )}
             </div>
 
             {property.internalNotes && <div className="crm-card crm-card-accent p-5">

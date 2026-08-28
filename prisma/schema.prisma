@@ -874,6 +874,13 @@ model Property {
   hasVideoIntercom  Boolean         @default(false)
   isRenovated       Boolean         @default(false)
   otherFeatures     String?
+  // ── Custom manual entries (JSON stored in String — SQLite has no Json scalar) ──
+  customAmenities   String?           // [{"name":"استخر","description":"..."}] — امکانات دستی با توضیحات
+  amenityNotes      String?           // {"hasParking":"پارکینگ سوم زیرزمین"} — توضیحات امکانات استاندارد
+  customSpecs       String?           // [{"name":"تعداد واحد","value":"۴"}] — مشخصات ساختمان دستی
+  customFeatures    String?           // [{"name":"جکوزی","description":"..."}] — ویژگی‌های تجهیزات دستی با توضیحات
+  customFinancials  String?           // [{"name":"شارژ ماهانه","amount":"500000"}] — موارد مالی دستی
+  customRestrictions String?          // ["بدون مهمان","فقط خانواده دو نفره"] — محدودیت‌های دستی
   internalNotes     String?
   publicDescription String?
   landlordId        String?
