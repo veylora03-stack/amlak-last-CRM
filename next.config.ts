@@ -77,6 +77,39 @@ const nextConfig: NextConfig = {
       '@radix-ui/react-accordion',
     ],
   },
+
+  /* ── Dev watcher: ignore high-churn non-source paths ──
+     The SQLite DB (db/custom.db) is written on almost every API call and
+     runtime logs churn constantly — without this, webpack's watcher reacts to
+     them, broadcasting "Fast Refresh rebuilding" to the browser and, when the
+     update can't be applied to the module graph, forcing a FULL page reload.
+     Dev-only; ignored in production builds. */
+  webpack: (config, { dev }) => {
+    if (dev) {
+      const prev = config.watchOptions?.ignored;
+      // webpack schema: an ARRAY of ignored patterns must be all non-empty
+      // strings (Next's default RegExp entries break the array variant), so
+      // keep only string entries and re-add the core excludes explicitly
+      const prevList = Array.isArray(prev)
+        ? prev.filter((x: unknown): x is string => typeof x === 'string' && x.length > 0)
+        : typeof prev === 'string' && prev ? [prev] : [];
+      config.watchOptions = {
+        ...config.watchOptions,
+        ignored: [
+          ...prevList,
+          '**/.git/**',
+          '**/node_modules/**',
+          '**/.next/**',
+          '**/db/**',
+          '**/tool-results/**',
+          '**/*.log',
+          '**/data/**',
+          '**/backups/**',
+        ],
+      };
+    }
+    return config;
+  },
 };
 
 export default nextConfig;

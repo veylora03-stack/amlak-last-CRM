@@ -38,6 +38,12 @@ const baseOptions = {
   icon: undefined as React.ReactNode | undefined,
 };
 
+/* ── Optional toast action button (e.g. "Undo" after a delete) ── */
+export interface CrmToastAction {
+  label: string;
+  onClick: () => void;
+}
+
 /* ── Public API ── */
 
 export const crmToast = {
@@ -45,11 +51,12 @@ export const crmToast = {
    * Success notification — green icon, confirmation message
    * Best for: create, update, delete completions
    */
-  success(message: string, description?: string) {
+  success(message: string, description?: string, action?: CrmToastAction) {
     return toast.success(message, {
       ...baseOptions,
       icon: React.createElement(IconSuccess),
       description,
+      action,
     });
   },
 
@@ -57,12 +64,13 @@ export const crmToast = {
    * Error notification — red icon, error message with optional detail
    * Best for: API failures, validation errors, unexpected errors
    */
-  error(message: string, description?: string) {
+  error(message: string, description?: string, action?: CrmToastAction) {
     return toast.error(message, {
       ...baseOptions,
       icon: React.createElement(IconError),
       duration: 5000, // errors stay longer
       description,
+      action,
     });
   },
 
@@ -70,12 +78,13 @@ export const crmToast = {
    * Warning notification — yellow icon, caution message
    * Best for: duplicate data, pending approvals, partial failures
    */
-  warning(message: string, description?: string) {
+  warning(message: string, description?: string, action?: CrmToastAction) {
     return toast.warning(message, {
       ...baseOptions,
       icon: React.createElement(IconWarning),
       duration: 5000,
       description,
+      action,
     });
   },
 
@@ -83,11 +92,12 @@ export const crmToast = {
    * Info notification — blue icon, informational message
    * Best for: export progress, print preparation, status updates
    */
-  info(message: string, description?: string) {
+  info(message: string, description?: string, action?: CrmToastAction) {
     return toast.info(message, {
       ...baseOptions,
       icon: React.createElement(IconInfo),
       description,
+      action,
     });
   },
 

@@ -96,6 +96,8 @@ export const ERRORS = {
   REGION_GET_ERROR: 'خطا در دریافت لیست مناطق',
   REGION_CREATE_ERROR: 'خطا در ایجاد منطقه/محله',
   REGION_UPDATE_ERROR: 'خطا در به‌روزرسانی منطقه/محله',
+  REGION_DELETE_ERROR: 'خطا در حذف منطقه/محله',
+  REGION_RESTORE_ERROR: 'خطا در بازیابی منطقه/محله',
 
   USER_GET_ERROR: 'خطا در دریافت لیست کاربران',
   USER_CREATE_ERROR: 'خطا در ایجاد کاربر',

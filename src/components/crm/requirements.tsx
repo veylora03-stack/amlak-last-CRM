@@ -191,7 +191,7 @@ export function Requirements() {
     setTimeout(() => { receiptWindow.print(); receiptWindow.close(); }, 400);
   };
 
-  useEffect(() => { apiGet('/api/regions').then(r => handleApiResponse(r)).then(setRegions as any).catch(() => { crmToast.error(crmMessages.fetchFailed); }); }, []);
+  useEffect(() => { apiGet('/api/regions?pageSize=100').then(r => handleApiResponse(r)).then((d: any) => { const list = Array.isArray(d) ? d : (d?.data || []); setRegions(list as any); }).catch(() => { crmToast.error(crmMessages.fetchFailed); }); }, []);
 
   // ─── Intercept Ctrl+P: if a requirement is selected, open receipt print instead of browser print ───
   useEffect(() => {

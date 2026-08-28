@@ -99,6 +99,10 @@ export const useCRMStore = create<CRMStore>((set) => ({
       const savedUser = localStorage.getItem('crm_user');
       const loggedInFlag = localStorage.getItem('crm_logged_in');
       const savedTheme = localStorage.getItem('crm_theme') as ThemeMode | null;
+      // Restore the last active tab (per browser tab — sessionStorage survives
+      // reloads/HMR full-reloads but a fresh tab still starts on the dashboard)
+      const savedTab = sessionStorage.getItem('crm_active_tab');
+      const activeTab = savedTab || 'dashboard';
       let user: CurrentUser | null = null;
       try {
         user = savedUser ? JSON.parse(savedUser) : null;
@@ -119,14 +123,21 @@ export const useCRMStore = create<CRMStore>((set) => ({
         root.classList.remove('dark', 'light');
         root.classList.add(theme);
       } catch {}
-      set({ currentUser: user, session, theme, _hydrated: true });
+      set({ currentUser: user, session, theme, activeTab, _hydrated: true });
     } catch (err) {
       console.error('[Store] Rehydrate error:', err);
       set({ _hydrated: true });
     }
   },
 
-  setActiveTab: (tab) => set({ activeTab: tab, selectedItems: [], activeDialog: null }),
+  setActiveTab: (tab) => {
+    // Persist per-tab so a dev-server HMR reload / F5 doesn't throw the user
+    // back to the dashboard while working in a module
+    if (typeof window !== 'undefined') {
+      try { sessionStorage.setItem('crm_active_tab', tab); } catch {}
+    }
+    set({ activeTab: tab, selectedItems: [], activeDialog: null });
+  },
   setCurrentUser: (user) => {
     // Persist to localStorage for session survival across page refreshes
     if (typeof window !== 'undefined') {
@@ -172,6 +183,7 @@ export const useCRMStore = create<CRMStore>((set) => ({
     if (typeof window !== 'undefined') {
       localStorage.removeItem('crm_user');
       localStorage.removeItem('crm_logged_in');
+      try { sessionStorage.removeItem('crm_active_tab'); } catch {}
       // Call logout API to clear the HttpOnly cookie on the server
       fetch('/api/auth', { method: 'DELETE' }).catch(() => {});
     }

@@ -64,3 +64,27 @@ Stage Summary:
 - اپ فقط-لوکال است؛ حذف X-Frame-Options/frame-ancestors محدودیت امنیتی عملیاتی ایجاد نمی‌کند
 - ورود: admin@crm.ir / admin123 (رمز ریست شد — کاربر می‌تواند از داخل اپ عوضش کند)
 - سرور با --webpack و نگهبان spawn-keepalive.cjs (حالا با --webpack) اجرا می‌شود
+
+---
+Task ID: 4
+Agent: main (Z.ai Code)
+Task: بررسی و رفع عیب‌های ماژول «مناطق و محله‌ها» + افزایش قابل‌توجه UI و امکانات (درخواست کاربر: امکان حذف/ویرایش محله و منطقه + کلی قابلیت خفن دیگر)
+
+Work Log:
+- کشف اولیه: بک‌اند (/api/regions, /api/regions/[id], /api/regions/[id]/restore) و UI (regions.tsx) از قبل CRUD کامل با حذف نرم/بازیابی داشتند؛ مشکل اصلی کاربر: دکمه‌های اکشن محله‌ها روی دسکتاپ با opacity-0 تا hover مخفی بودند (کشف‌ناپذیر) + چند باگ/کمبود واقعی که در همین تسک پیدا و رفع شد
+- باگ#1 (UX کل اپ): activeTab فقط in-memory بود → هر reload/F5/HMR کاربر را به داشبورد پرت می‌کرد → persist در sessionStorage در store.ts (rehydrate + setActiveTab + logout) — تست شد: بعد از reload روی همان تب می‌ماند
+- باگ#2 (dev-noise): writeهای مداوم db/custom.db و *.log باعث "Fast Refresh rebuilding" و گاهی full reload می‌شد → next.config.ts: webpack watchOptions.ignored با فیلتر فقط-string (نکته: آرایه‌ی ignored در اسکیمای webpack باید همه string غیرخالی باشد؛ RegExp پیش‌فرض Next باعث ValidationError شد — با فیلتر typeof==='string' + افزودن دستی .git/node_modules/.next حل شد)
+- باگ#3 (layout): در toolbar جدید، w-full روی SelectTrigger به‌خاطر CSS لایه‌نشدهٔ .crm-input (width:100% در globals.css بیرون @layer) بر lg:w-44 غلبه می‌کرد → select ها 968px عرض گرفتند و بقیه آیتم‌ها با x منفی بیرون صفحه می‌رفتند → عرض روی div والد (w-full lg:w-44 shrink-0) منتقل شد
+- باگ#4 (recycle view ناقص): محله‌های حذف‌شدهٔ مناطقِ فعال در نمای «حذف‌شده‌ها» دیده نمی‌شدند → حالا deletedRegions + regionsWithDeletedNbhd با هم نمایش داده می‌شوند (فقط ردیف‌های حذف‌شده) و badge شمارنده درست شد
+- باگ#5 (a11y): Labelهای دیالوگ‌ها به Input وصل نبودند (id/htmlFor اضافه شد) + هشدار Radix «AlertDialogContent requires a description» برای دو دیالوگ جدید با id + aria-describedby واقعی رفع شد (aria-describedby={undefined} برای AlertDialog کافی نیست — کد Radix getElementById می‌کند)
+- امکانات جدید UI: دکمه‌های اکشن محله‌ها همیشه‌نمایان؛ فیلتر شهر (Select)؛ مرتب‌سازی نمایش (دستی/الفبایی/بیشترین ملک/بیشترین محله — فقط view)؛ باز کردن/بستن همه (با persist در localStorage: crm_regions_expanded)؛ pre-check سمت کلاینت نام تکراری در هر ۴ دیالوگ + quick-add؛ toast حذف با دکمه «بازگردانی» (Undo) — crm-toast به success/error/warning/info پارامتر action اضافه شد (سازگار با قبلی‌ها)؛ «بازیابی همه» با دیالوگ تأیید در recycle view؛ دکمه «حذف دائمی» در recycle view؛ نشان‌های آماری بیشتر (مشتری/لید روی کارت منطقه، «X درخواست» روی ردیف محله)؛ statsText کامل در دیالوگ حذف (محله/ملک/مشتری/لید/درخواست)؛ مخفی‌شدن اکشن‌های سطح منطقه برای کارت‌های فعال داخل recycle view
+- API: DELETE /api/regions/[id]?hard=true — حذف دائمی فقط برای آیتمِ قبلاً soft-deleted شده با مصرف صفر (ملک/مشتری/لید/درخواست + برای منطقه: همه محله‌هایش هم چک می‌شود، شامل OR روی regionId و neighborhoodId)؛ در صورت مصرف > 0 → 409 با پیام فارسی شمارنده‌دار؛ audit log با newValue {permanent:true}؛ GET /api/regions حالا شمارش requirementNeighborhood هر محله را هم groupBy و در n._count.requirements تزریق می‌کند
+- راستی‌آزمایی مرورگری (agent-browser، نقش ADMIN): ساخت منطقه/محله (دیالوگ + quick-add با Enter) ✓، pre-check تکراری فوری ✓، ویرایش نام منطقه ✓، ویرایش/جابجایی محله بین مناطق (رفت و برگشت) ✓، toggle فعال ✓، reorder بالا/پایین ✓، expand/collapse همه + persist بعد reload ✓، فیلتر شهر و مرتب‌سازی (ولیعصر ۸ > منظریه ۷ > آبرسان ۵ > تستی ۰) ✓، حذف نرم با دیالوغ آمار کامل ✓، Undo از toast ✓ (restore endpoint)، recycle view کامل ✓، بازیابی همه ✓، حذف دائمی موفق برای آیتم بی‌مصرف ✓ و رد شدن (409) برای ولیعصر با ۸ ملک با toast خطای شمارنده‌دار ✓، جستجو ✓، موبایل 390px (toolbar stack، دکمه‌های محله نمایان) ✓، بعد از همه تست‌ها DB پاکسازی شد: ۳ منطقه فعال/۸ محله/۰ حذف‌شده (مطابق seed) و ۲۹ رکورد audit ثبت شد
+- bun run lint ✓ بدون خطا؛ tsc --noEmit ✓ بدون خطا؛ console مرورگر روی لود تازه کاملاً خالی
+
+Stage Summary:
+- ماژول مناطق/محله‌ها حالا مدیریت کامل دارد: ایجاد/ویرایش/حذف نرم + بازیابی (تکی و دسته‌ای) + حذف دائمی امن + جابجایی محله بین مناطق + ترتیب‌دهی + جستجو/فیلتر/مرتب‌سازی + Undo
+- طراحی حذف دائمی «ایمن به‌صورت پیش‌فرض» است: فقط ADMIN، فقط بعد از حذف نرم، فقط با مصرف صفر — داده‌های تاریخی هرگز مرجع ازدست‌داده نمی‌شوند
+- الگوی مهم برای آینده: .crm-input یک CSS لایه‌نشده با width:100% است — کنترل عرضش فقط از طریق div والد ممکن است، نه utility روی خودش
+- session/tab و expandedRegions بین reloadها حفظ می‌شوند (sessionStorage/localStorage)
+- reloadهای دوره‌ای dev (HMR) که باعث «پرتاب به داشبورد» می‌شد ریشه‌یابی و دوطرفه حل شد (persist تب + بی‌صداشدن watcher روی db/log)
