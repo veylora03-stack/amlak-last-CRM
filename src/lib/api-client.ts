@@ -87,6 +87,13 @@ export function isAuthError(response: Response): boolean {
   return response.status === 401;
 }
 
+// ── Helper: detect session-expiry errors thrown by handleApiResponse ──
+// Used by catch blocks to stay silent (logout already redirects to login)
+// or to show the accurate "session expired" message instead of a generic one.
+export function isSessionExpiredError(err: unknown): boolean {
+  return err instanceof Error && err.message.includes('منقضی');
+}
+
 // ── Helper: check if response is permission error ──
 export function isPermissionError(response: Response): boolean {
   return response.status === 403;

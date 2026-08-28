@@ -88,3 +88,23 @@ Stage Summary:
 - الگوی مهم برای آینده: .crm-input یک CSS لایه‌نشده با width:100% است — کنترل عرضش فقط از طریق div والد ممکن است، نه utility روی خودش
 - session/tab و expandedRegions بین reloadها حفظ می‌شوند (sessionStorage/localStorage)
 - reloadهای دوره‌ای dev (HMR) که باعث «پرتاب به داشبورد» می‌شد ریشه‌یابی و دوطرفه حل شد (persist تب + بی‌صداشدن watcher روی db/log)
+
+---
+Task ID: 5
+Agent: main (Z.ai Code)
+Task: عیب‌یابی خطای لاگین کاربر («رمز اشتباه است» + «خطا در دریافت اطلاعات») — ریشه‌یابی، رفع و بهبود UX خطاهای session
+
+Work Log:
+- گزارش کاربر: رمز admin123 چند بار زده شده و سیستم گفته اشتباه است؛ بعد از فیکس قبلی هم «ارور داد»
+- ریشه‌یابی از dev.log: سه تلاش ناموفق 401 در 18:28-18:29 با پیام داخلی "Login failed: user not found" → بررسی DB با Prisma نشان داد کل دیتابیس خالی است (User/Region/Neighborhood/Customer/Property/RentalContract/Lead/Deal/Task همه 0 رکورد) — احتمالاً در جریان تست‌های Task 4 یا db push پاک شده
+- بازسازی داده‌ها با `bun run seed`: 5 کاربر، 3 منطقه، 6 محله، 9 مشتری، 20 ملک (10 اجاره/10 فروش)، 2 درخواست، 3 قرارداد، پیگیری‌ها و اعلان‌ها
+- mustChangePassword ادمین false شد (پیش‌فرض schema@537 برابر true است و بعد از seed صفحه تغییر اجباری رمز می‌آمد) — با node + bcryptjs compare صحت رمز تأیید شد
+- curl POST /api/auth → 200 + کوکی session سالم
+- تست مرورگری با agent-browser: کوکی‌ها پاک شد → بعد از load صفحه لاگین، دو toast «خطا در دریافت اطلاعات» ظاهر شد؛ network log نشان داد GET /api/notifications و /api/dashboard با کوکی کهنه (userId متعلق به DB قبلی) 401 می‌خورند و اپ DELETE /api/auth (خروج خودکار) می‌زند → toast گمراه‌کننده روی صفحه لاگین
+- فیکس UX (M8): helper جدید isSessionExpiredError در api-client.ts؛ در crm-app.tsx (fetchNotifications) حالا روی خطای انقضای نشست toast نمایش داده نمی‌شود (logout خودش به لاگین هدایت می‌کند) و برای سایر خطاها err.message واقعی به‌جای پیام کلی fetchFailed
+- bun run lint ✓ بدون خطا؛ تست نهایی مرورگری: logout → login → داشبورد با صفر خطای JS و 200 برای همه APIها
+
+Stage Summary:
+- علت «رمز اشتباه است»: دیتابیس کاملاً خالی بود (هیچ کاربری وجود نداشت) — با seed بازسازی شد؛ ادمین: admin@crm.ir / admin123 بدون تغییر اجباری رمز
+- علت «خطا در دریافت اطلاعات» روی صفحه لاگین: کوکی session قدیمی بعد از بازسازی DB → 401 → toast کلی؛ حالا روی انقضای نشست toast بی‌صدا است و پیام‌های خطای واقعی نمایش داده می‌شوند
+- نکته برای آینده: بعد از هر re-seed، کوکی‌های مرورگر کاربر کهنه می‌شوند؛ اپ باید logout خودکار بی‌سروصدا انجام دهد (الان همین‌طور است)

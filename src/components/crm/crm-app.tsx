@@ -9,7 +9,7 @@ import { crmToast, crmMessages } from '@/lib/crm-toast';
 import { createLogger } from '@/lib/logger';
 const log = createLogger('CRMApp');
 import { USER_ROLE_MAP, CUSTOMER_SOURCE_MAP, PROPERTY_TYPE_MAP, RENTAL_STATUS_MAP, SALE_STATUS_MAP, DIRECTION_MAP, toPersianDigits, formatMoney } from '@/lib/utils-crm';
-import { apiGet, apiPut, apiPost, handleApiResponse } from '@/lib/api-client';
+import { apiGet, apiPut, apiPost, handleApiResponse, isSessionExpiredError } from '@/lib/api-client';
 
 /* ── Lazy-loaded module components (with loading skeletons) ── */
 import { ModuleSkeleton, FormSkeleton, DashboardSkeleton, TableSkeleton, DetailSkeleton } from './loading-skeletons';
@@ -384,7 +384,13 @@ function NotificationsPopover() {
       const data = await handleApiResponse(res);
       if (data.data) setNotifications(data.data);
       else if (Array.isArray(data)) setNotifications(data);
-    } catch (err) { log.error('Notifications fetch error', err); crmToast.error(crmMessages.fetchFailed); }
+    } catch (err) {
+      log.error('Notifications fetch error', err);
+      // 401 already triggers logout + back to login screen — adding a generic
+      // "fetch failed" toast on top only confuses the user (M8 FIX)
+      if (isSessionExpiredError(err)) return;
+      crmToast.error(err instanceof Error && err.message ? err.message : crmMessages.fetchFailed);
+    }
   }, [currentUser, setNotifications]);
 
   const markAllRead = async () => {
