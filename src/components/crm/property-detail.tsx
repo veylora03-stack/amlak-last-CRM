@@ -337,6 +337,7 @@ export function PropertyDetail({ propertyId, onClose, onEdit, onDeleted }: Prope
           <tr><th>مبلغ رهن</th><td>${formatMoney(ri.mortgageAmount)}</td></tr>
           <tr><th>مبلغ اجاره</th><td>${formatMoney(ri.rentAmount)}</td></tr>
           <tr><th>قابل تبدیل</th><td>${ri.convertible ? 'بله' : 'نه'}</td></tr>
+          ${ri.evacuationDate ? `<tr><th>تاریخ تخلیه</th><td>${formatDate(ri.evacuationDate)}</td></tr>` : ''}
           <tr><th>وضعیت</th><td>${RENTAL_STATUS_MAP[ri.fileStatus]}</td></tr>
         </table>` : si ? `
         <table>
@@ -562,12 +563,14 @@ export function PropertyDetail({ propertyId, onClose, onEdit, onDeleted }: Prope
                 {rentalInfo.minMortgage && <div className="text-muted-foreground">حداقل رهن: <span className="text-crm-success font-bold">{formatMoneyShort(rentalInfo.minMortgage)}</span></div>}
                 {rentalInfo.maxRent && <div className="text-muted-foreground">حداکثر اجاره: <span className="text-crm-success font-bold">{formatMoneyShort(rentalInfo.maxRent)}</span></div>}
                 {rentalInfo.paymentMethod && <div className="text-muted-foreground">پرداخت: <span className="text-crm-primary font-bold">{rentalInfo.paymentMethod === 'CASH' ? 'نقدی' : rentalInfo.paymentMethod === 'CARD' ? 'کارت' : rentalInfo.paymentMethod === 'CHECK' ? 'چک' : rentalInfo.paymentMethod === 'BANK_TRANSFER' ? 'شبا' : rentalInfo.paymentMethod}</span></div>}
+                {rentalInfo.evacuationDate && <div className="text-muted-foreground">تاریخ تخلیه: <span className="text-crm-warning font-bold">{formatDate(rentalInfo.evacuationDate)}</span></div>}
               </div> : saleInfo ? <div className="grid grid-cols-2 md:grid-cols-3 gap-3 text-sm">
                 <div className="text-muted-foreground">قیمت کل: <span className="text-crm-success font-bold">{formatMoneyShort(saleInfo.totalPrice)}</span></div>
                 <div className="text-muted-foreground">قیمت متر: <span className="text-crm-success font-bold">{formatMoneyShort(saleInfo.pricePerSqm)}</span></div>
                 {saleInfo.deedType && <div className="text-muted-foreground">سند: <span className="text-crm-primary font-bold">{DEED_TYPE_MAP[saleInfo.deedType] || saleInfo.deedType}</span></div>}
                 {saleInfo.hasLoan && <div className="text-muted-foreground">وام: <span className="text-crm-warning font-bold">{formatMoneyShort(saleInfo.loanAmount)}</span></div>}
                 {saleInfo.exchangeable && <span className="crm-badge-negotiating text-xs shrink-0 leading-4">قابل معاوضه</span>}
+                {saleInfo.evacuationDate && <div className="text-muted-foreground">تاریخ تخلیه: <span className="text-crm-warning font-bold">{formatDate(saleInfo.evacuationDate)}</span></div>}
               </div> : <div className="text-muted-foreground">اطلاعات مالی موجود نیست</div>}
               {customFinancialsList.length > 0 && (
                 <div className="mt-3 pt-3 border-t border-crm-border/30">

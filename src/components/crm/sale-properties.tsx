@@ -14,11 +14,12 @@ import { SalePropertyForm } from './forms/sale-property-form';
 import { PropertyDetail } from './property-detail';
 import { formatMoneyShort, formatDate, PROPERTY_TYPE_MAP, SALE_STATUS_MAP, toPersianDigits, getSaleBadge, canCreate, canEdit, canDelete, canExport, isViewerOnly, countActiveFilters } from '@/lib/utils-crm';
 import { Button } from '@/components/ui/button';
-import { Plus, Search, Filter, LayoutGrid, List, ChevronLeft, ChevronRight, Loader2, X, Building2, Printer, Download, Pencil, Trash2 } from 'lucide-react';
+import { Plus, Search, Filter, LayoutGrid, List, ChevronLeft, ChevronRight, Loader2, X, Building2, Printer, Download, Pencil, Trash2, CalendarClock } from 'lucide-react';
 import { useIsMobile } from '@/hooks/use-mobile';
 import { SortableHeader } from './sortable-header';
 import { PropertyAttributeFilters } from './filters/property-attribute-filters';
 import { BedroomsFilter } from './filters/bedrooms-filter';
+import { JalaliDatePicker } from './jalali-date-picker';
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from '@/components/ui/alert-dialog';
 import { StaggerContainer, StaggerItem } from './animations-stagger';
 import type { Neighborhood, Property, PropertyFilters, Region, User } from '@/types/crm-core';
@@ -121,6 +122,9 @@ export function SaleProperties() {
       if (filters.maxArea) params.set('maxArea', filters.maxArea);
       if (filters.minTotalPrice) params.set('minTotalPrice', filters.minTotalPrice);
       if (filters.maxTotalPrice) params.set('maxTotalPrice', filters.maxTotalPrice);
+      // ── Evacuation date range (بازه تاریخ تخلیه) ──
+      if (filters.evacFrom) params.set('evacFrom', filters.evacFrom);
+      if (filters.evacTo) params.set('evacTo', filters.evacTo);
       if (filters.minYearBuilt) params.set('minYearBuilt', filters.minYearBuilt);
       if (filters.maxYearBuilt) params.set('maxYearBuilt', filters.maxYearBuilt);
       if (filters.floor) params.set('floor', filters.floor);
@@ -514,6 +518,21 @@ export function SaleProperties() {
                 placeholder="حداکثر قیمت (تومان)"
                 className="crm-input rounded-lg"
               />
+
+              {/* Evacuation date range (بازه تاریخ تخلیه) — which properties will be handed over between two dates */}
+              <div className="col-span-2 md:col-span-2">
+                <div className="flex items-center gap-2 mb-1.5">
+                  <CalendarClock className="w-3.5 h-3.5 text-crm-primary" />
+                  <span className="text-[11px] font-semibold text-muted-foreground">بازه تاریخ تخلیه/تحویل (چه ملک‌هایی در این بازه تخلیه می‌کنند)</span>
+                  {(filters.evacFrom || filters.evacTo) && (
+                    <button type="button" onClick={() => { setFilters({ ...filters, evacFrom: '', evacTo: '' }); setPage(1); }} className="text-[11px] text-red-500 hover:underline mr-auto">پاک کردن</button>
+                  )}
+                </div>
+                <div className="grid grid-cols-2 gap-2">
+                  <JalaliDatePicker value={filters.evacFrom || ''} onChange={v => { setFilters({ ...filters, evacFrom: v }); setPage(1); }} placeholder="تخلیه از تاریخ" />
+                  <JalaliDatePicker value={filters.evacTo || ''} onChange={v => { setFilters({ ...filters, evacTo: v }); setPage(1); }} placeholder="تخلیه تا تاریخ" />
+                </div>
+              </div>
 
               {/* Advanced property attribute filters */}
               <div className="col-span-full space-y-3 border-t border-crm-border pt-3">

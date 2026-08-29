@@ -436,6 +436,7 @@ async function main() {
             onlyFamily: Math.random() > 0.6,
             singlesAllowed: Math.random() > 0.7,
             petAllowed: Math.random() > 0.8,
+            evacuationDate: occupancyStatus === 'TENANT_OCCUPIED' || occupancyStatus === 'BEING_EVACUATED' ? new Date(Date.now() + (20 + Math.floor(Math.random() * 160)) * 86400000) : null,
             fileStatus: fileStatuses[Math.floor(Math.random() * fileStatuses.length)],
           },
         });
@@ -454,7 +455,7 @@ async function main() {
             loanAmount: Math.random() > 0.7 ? BigInt(Math.floor(totalPrice * 0.3)) : null,
             exchangeable: Math.random() > 0.8,
             deedType: deedTypes[Math.floor(Math.random() * deedTypes.length)],
-            evacuationDate: occupancyStatus === 'TENANT_OCCUPIED' ? `${1402 + Math.floor(Math.random() * 3)}/${String(1 + Math.floor(Math.random() * 12)).padStart(2, '0')}/${String(1 + Math.floor(Math.random() * 28)).padStart(2, '0')}` : null,
+            evacuationDate: occupancyStatus === 'TENANT_OCCUPIED' ? new Date(Date.now() + (30 + Math.floor(Math.random() * 150)) * 86400000) : null,
             fileStatus: saleFileStatuses[Math.floor(Math.random() * saleFileStatuses.length)],
           },
         });

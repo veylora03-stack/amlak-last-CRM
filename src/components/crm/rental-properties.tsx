@@ -14,11 +14,12 @@ import { GroupActions } from './group-actions';
 import { RentalPropertyForm } from './forms/rental-property-form';
 import { PropertyDetail } from './property-detail';
 import { formatMoney, formatMoneyShort, formatDate, PROPERTY_TYPE_MAP, DIRECTION_MAP, RENTAL_STATUS_MAP, FEATURE_LABELS, formatPhone, toPersianDigits, getRentalBadge, canCreate, canEdit, canDelete, canExport, isViewerOnly, countActiveFilters } from '@/lib/utils-crm';
-import { Plus, Search, Filter, LayoutGrid, List, ChevronLeft, ChevronRight, Loader2, X, Home, Printer, Download, Pencil, Trash2, ArrowUpDown } from 'lucide-react';
+import { Plus, Search, Filter, LayoutGrid, List, ChevronLeft, ChevronRight, Loader2, X, Home, Printer, Download, Pencil, Trash2, ArrowUpDown, CalendarClock } from 'lucide-react';
 import { useIsMobile } from '@/hooks/use-mobile';
 import { SortableHeader } from './sortable-header';
 import { PropertyAttributeFilters } from './filters/property-attribute-filters';
 import { BedroomsFilter } from './filters/bedrooms-filter';
+import { JalaliDatePicker } from './jalali-date-picker';
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle, AlertDialogTrigger } from '@/components/ui/alert-dialog';
 import { StaggerContainer, StaggerItem, ScrollReveal } from './animations-stagger';
 import type { Neighborhood, Property, PropertyFilters, Region, User } from '@/types/crm-core';
@@ -124,6 +125,9 @@ export function RentalProperties() {
       if (filters.maxMortgage) params.set('maxMortgage', filters.maxMortgage);
       if (filters.minRent) params.set('minRent', filters.minRent);
       if (filters.maxRent) params.set('maxRent', filters.maxRent);
+      // ── Evacuation date range (بازه تاریخ تخلیه) ──
+      if (filters.evacFrom) params.set('evacFrom', filters.evacFrom);
+      if (filters.evacTo) params.set('evacTo', filters.evacTo);
       // ── Advanced attribute filters (empty strings stripped; direction/hasStorage/hasBalcony already mapped above) ──
       (['minFloor', 'maxFloor', 'minUnitsPerFloor', 'maxUnitsPerFloor', 'minStorageCount', 'maxStorageCount', 'minStorageArea', 'maxStorageArea', 'minBalconyArea', 'maxBalconyArea', 'minPassageWidth', 'maxPassageWidth', 'minYearBuilt', 'maxYearBuilt', 'bathroomType', 'floorType', 'isRenovated'] as const).forEach(key => {
         if (filters[key]) params.set(key, String(filters[key]));
@@ -535,6 +539,21 @@ export function RentalProperties() {
                   placeholder="اجاره تا (تومان)"
                   className="crm-input rounded-xl bg-crm-bg/50 border-crm-border"
                 />
+
+                {/* Evacuation date range (بازه تاریخ تخلیه) — which properties will be vacated between two dates */}
+                <div className="col-span-2 md:col-span-2">
+                  <div className="flex items-center gap-2 mb-1.5">
+                    <CalendarClock className="w-3.5 h-3.5 text-crm-primary" />
+                    <span className="text-[11px] font-semibold text-muted-foreground">بازه تاریخ تخلیه (چه ملک‌هایی در این بازه تخلیه می‌کنند)</span>
+                    {(filters.evacFrom || filters.evacTo) && (
+                      <button type="button" onClick={() => { setFilters({ ...filters, evacFrom: '', evacTo: '' }); setPage(1); }} className="text-[11px] text-red-500 hover:underline mr-auto">پاک کردن</button>
+                    )}
+                  </div>
+                  <div className="grid grid-cols-2 gap-2">
+                    <JalaliDatePicker value={filters.evacFrom || ''} onChange={v => { setFilters({ ...filters, evacFrom: v }); setPage(1); }} placeholder="تخلیه از تاریخ" />
+                    <JalaliDatePicker value={filters.evacTo || ''} onChange={v => { setFilters({ ...filters, evacTo: v }); setPage(1); }} placeholder="تخلیه تا تاریخ" />
+                  </div>
+                </div>
 
                 {/* Parking switch */}
                 <div className="flex items-center gap-3 px-4 py-2.5 rounded-xl bg-crm-bg/50 border border-crm-border">
