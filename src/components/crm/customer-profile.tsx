@@ -8,7 +8,7 @@ import { Skeleton } from '@/components/ui/skeleton';
 import { crmToast, crmMessages } from '@/lib/crm-toast';
 import { apiGet, apiPut, apiPost, apiDelete, apiUpload, handleApiResponse } from '@/lib/api-client';
 import { useCRMStore } from '@/lib/store';
-import { formatMoney, formatMoneyShort, formatDate, formatPhone, CUSTOMER_SOURCE_MAP, CUSTOMER_ROLE_MAP, COOPERATION_STATUS_MAP, RENTAL_STATUS_MAP, SALE_STATUS_MAP, CONTRACT_STATUS_MAP, REQUIREMENT_STATUS_MAP, REQUIREMENT_TYPE_MAP, PROPERTY_TYPE_MAP, getImportanceLabel, getImportanceColor, toPersianDigits, getRentalBadge, getSaleBadge, getContractBadge, getRequirementBadge, getSourceBadge, getUrgencyBadge, getUrgencyLabel, formatRemainingTime } from '@/lib/utils-crm';
+import { formatMoney, formatMoneyShort, formatDate, formatPhone, CUSTOMER_SOURCE_MAP, getCustomerRoleLabel, COOPERATION_STATUS_MAP, RENTAL_STATUS_MAP, SALE_STATUS_MAP, CONTRACT_STATUS_MAP, REQUIREMENT_STATUS_MAP, REQUIREMENT_TYPE_MAP, PROPERTY_TYPE_MAP, getImportanceLabel, getImportanceColor, toPersianDigits, getRentalBadge, getSaleBadge, getContractBadge, getRequirementBadge, getSourceBadge, getUrgencyBadge, getUrgencyLabel, formatRemainingTime } from '@/lib/utils-crm';
 import { ContactLogForm } from './forms/contact-log-form';
 import type { Customer, Property, CustomerRequirement, RentalContract, ContactLog, FollowUp, AuditLog, Attachment } from '@/types/crm-core';
 import { FollowupForm } from './forms/followup-form';
@@ -100,7 +100,7 @@ export function CustomerProfile({ customerId, onClose }: CustomerProfileProps) {
       <tr><th>جنسیت</th><td>${customer.gender === 'male' ? 'مرد' : customer.gender === 'female' ? 'زن' : '—'}</td></tr>
       <tr><th>اهمیت</th><td>${getImportanceLabel(customer.importance)}</td></tr>
       <tr><th>وضعیت همکاری</th><td>${COOPERATION_STATUS_MAP[customer.cooperationStatus as string] || customer.cooperationStatus || '—'}</td></tr>
-      <tr><th>نقش‌ها</th><td>${(customer.roles || []).map((r: any) => CUSTOMER_ROLE_MAP[(r as any).role]).join('، ')}</td></tr>
+      <tr><th>نقش‌ها</th><td>${(customer.roles || []).map((r: any) => getCustomerRoleLabel((r as any).role)).join('، ')}</td></tr>
       <tr><th>منبع</th><td>${customer.source ? CUSTOMER_SOURCE_MAP[(customer.source as any).source || customer.source] : '—'}</td></tr>
       <tr><th>توضیحات</th><td>${customer.description || '—'}</td></tr>
       </table>
@@ -162,7 +162,7 @@ export function CustomerProfile({ customerId, onClose }: CustomerProfileProps) {
               )}
               {customer.roles?.slice(0, 2).map((r: any) => (
                 <span key={r.id} className="bg-crm-primary/15 text-crm-primary border border-crm-primary/30 px-1.5 py-0.5 rounded text-xs font-medium shrink-0">
-                  {CUSTOMER_ROLE_MAP[(r.role as string)]}
+                  {getCustomerRoleLabel(r.role as string)}
                 </span>
               ))}
               {customer.roles?.length > 2 && <span className="text-xs text-muted-foreground">+{toPersianDigits(customer.roles.length - 2)}</span>}

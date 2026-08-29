@@ -25,7 +25,9 @@ export type CustomerSource =
 
 export type CustomerRoleType =
   | 'LANDLORD' | 'TENANT' | 'SELLER' | 'BUYER'
-  | 'BUY_REQUESTER' | 'RENT_REQUESTER' | 'OWNER' | 'REFERRER';
+  | 'BUY_REQUESTER' | 'RENT_REQUESTER' | 'OWNER' | 'REFERRER'
+  // Custom (manual) roles entered by users are also allowed — stored as plain strings
+  | (string & {});
 
 export type PropertyType =
   | 'APARTMENT' | 'VILLA' | 'YARD_HOUSE' | 'SHOP' | 'COMMERCIAL'

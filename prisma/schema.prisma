@@ -674,7 +674,9 @@ model Customer {
 model CustomerRole {
   id         String           @id @default(cuid())
   customerId String
-  role       CustomerRoleType
+  // String (not enum) — allows manual/custom roles entered by users in the form,
+  // in addition to the 4 standard roles (LANDLORD/SELLER/RENT_REQUESTER/BUY_REQUESTER)
+  role       String
   createdAt  DateTime         @default(now())
   updatedAt  DateTime         @default(now()) @updatedAt
 

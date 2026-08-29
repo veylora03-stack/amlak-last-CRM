@@ -10,7 +10,7 @@ import { Textarea } from '@/components/ui/textarea';
 import { Badge } from '@/components/ui/badge';
 import { AlertTriangle, Loader2, AlertCircle, ChevronRight, ChevronLeft, Check } from 'lucide-react';
 import { crmToast, crmMessages } from '@/lib/crm-toast';
-import { CUSTOMER_SOURCE_MAP, CUSTOMER_ROLE_MAP, COOPERATION_STATUS_MAP, normalizePhone, formatPhone } from '@/lib/utils-crm';
+import { CUSTOMER_SOURCE_MAP, CUSTOMER_ROLE_OPTIONS, getCustomerRoleLabel, COOPERATION_STATUS_MAP, normalizePhone, formatPhone } from '@/lib/utils-crm';
 import { apiGet, apiPost, apiPut, apiFetch, handleApiResponse, isAuthError, isPermissionError } from '@/lib/api-client';
 import { useCRMStore } from '@/lib/store';
 import { motion } from 'framer-motion';
@@ -54,7 +54,7 @@ export function CustomerForm({ onClose, userId, editData, defaultSource }: Custo
     firstName: '', lastName: '', phonePrimary: '', phoneSecondary: '', phoneFixed: '',
     nationalId: '', address: '', regionId: '', birthDate: '', gender: '',
     description: '', importance: '1', cooperationStatus: '', source: defaultSource || '',
-    roles: [] as string[], tags: [] as string[], tagInput: '',
+    roles: [] as string[], tags: [] as string[], tagInput: '', roleInput: '',
     // Divar specific
     divarAdCode: '', divarAdLink: '', divarAdTitle: '',
     divarViewDate: '', contacted: false, smsSent: false,
@@ -75,7 +75,7 @@ export function CustomerForm({ onClose, userId, editData, defaultSource }: Custo
         description: editData.description || '', importance: editData.importance?.toString() || '1',
         cooperationStatus: editData.cooperationStatus || '',
         source: editData.source?.source || editData.source || '',
-        roles: editData.roles?.map((r: any) => r.role) || [], tags: editData.tags?.map((t: any) => t.tag) || [], tagInput: '',
+        roles: editData.roles?.map((r: any) => r.role) || [], tags: editData.tags?.map((t: any) => t.tag) || [], tagInput: '', roleInput: '',
         divarAdCode: editData.divarInfo?.divarAdCode || editData.divarAdCode || '',
         divarAdLink: editData.divarInfo?.divarAdLink || editData.divarAdLink || '',
         divarAdTitle: editData.divarInfo?.divarAdTitle || editData.divarAdTitle || '',
@@ -120,6 +120,23 @@ export function CustomerForm({ onClose, userId, editData, defaultSource }: Custo
   const setField = (field: string, value: any) => setForm(prev => ({ ...prev, [field]: value }));
   const clearError = (field: string) => { if (fieldErrors[field]) setFieldErrors(prev => ({ ...prev, [field]: '' })); };
   const fullName = `${form.firstName} ${form.lastName}`.trim();
+
+  /* ── نقش دستی (سفارشی): افزودن نقش جدید خارج از ۴ نقش استاندارد ── */
+  const addCustomRole = () => {
+    const v = form.roleInput.trim();
+    if (!v) return;
+    if (form.roles.includes(v)) { crmToast.warning('این نقش قبلاً اضافه شده است'); return; }
+    if (v.length > 50) { crmToast.error('نقش حداکثر ۵۰ کاراکتر می‌تواند باشد'); return; }
+    setField('roles', [...form.roles, v]);
+    setField('roleInput', '');
+  };
+  const handleRoleInputKeyDown = (e: React.KeyboardEvent) => {
+    if (e.key === 'Enter') {
+      e.preventDefault();
+      e.stopPropagation(); // جلوگیری از رفتن به مرحله بعد هنگام Enter در ورودی نقش
+      addCustomRole();
+    }
+  };
 
   /* ── Step Validation ── */
   const validateStep = (step: number) => {
@@ -357,11 +374,11 @@ export function CustomerForm({ onClose, userId, editData, defaultSource }: Custo
         </div>
       </div>
 
-      {/* Roles */}
+      {/* Roles — فقط ۴ نقش استاندارد + امکان افزودن دستی */}
       <div className="crm-field-group">
         <Label className="crm-field-label mb-2 block">نقش‌ها</Label>
         <div className="flex flex-wrap gap-2">
-          {Object.entries(CUSTOMER_ROLE_MAP).map(([k,v]) => (
+          {Object.entries(CUSTOMER_ROLE_OPTIONS).map(([k,v]) => (
             <Badge key={k} variant="outline"
               className={`cursor-pointer transition-all duration-200 ${form.roles.includes(k) ? 'crm-badge-active border-crm-primary/30' : 'border-crm-border text-muted-foreground hover:text-crm-primary hover:border-crm-primary/30'}`}
               aria-pressed={form.roles.includes(k)} aria-label={v}
@@ -369,7 +386,21 @@ export function CustomerForm({ onClose, userId, editData, defaultSource }: Custo
               {v}
             </Badge>
           ))}
+          {/* نقش‌های دستی (سفارشی) — قابل حذف با کلیک */}
+          {form.roles.filter(r => !(r in CUSTOMER_ROLE_OPTIONS)).map(cr => (
+            <Badge key={cr} variant="secondary"
+              className="cursor-pointer hover:bg-crm-danger/10 transition-colors"
+              onClick={() => setField('roles', form.roles.filter(r => r !== cr))}
+              aria-label={`حذف نقش ${cr}`}>
+              {cr} ✕
+            </Badge>
+          ))}
         </div>
+        <div className="flex gap-2 items-center mt-2">
+          <Input value={form.roleInput} onChange={e => setField('roleInput', e.target.value)} onKeyDown={handleRoleInputKeyDown} placeholder="نقش جدید (دستی)..." className="crm-input flex-1" aria-label="افزودن نقش دستی" maxLength={50} />
+          <Button size="sm" variant="outline" className="border-crm-border bg-crm-surface text-muted-foreground hover:text-crm-primary hover:border-crm-primary/30" onClick={addCustomRole} aria-label="افزودن نقش">افزودن</Button>
+        </div>
+        <p className="crm-field-hint">اگر نقش موردنظر در لیست نیست، دستی وارد کنید و «افزودن» را بزنید</p>
       </div>
 
       {/* Tags */}
@@ -496,7 +527,7 @@ export function CustomerForm({ onClose, userId, editData, defaultSource }: Custo
           <div><span className="text-muted-foreground">منبع: </span><b>{CUSTOMER_SOURCE_MAP[form.source] || '—'}</b></div>
           <div><span className="text-muted-foreground">اهمیت: </span><b>{form.importance}</b></div>
           {form.cooperationStatus && <div><span className="text-muted-foreground">همکاری: </span><b>{COOPERATION_STATUS_MAP[form.cooperationStatus] || '—'}</b></div>}
-          {form.roles.length > 0 && <div><span className="text-muted-foreground">نقش‌ها: </span><b>{form.roles.map(r => CUSTOMER_ROLE_MAP[r]).join(', ')}</b></div>}
+          {form.roles.length > 0 && <div><span className="text-muted-foreground">نقش‌ها: </span><b>{form.roles.map(r => getCustomerRoleLabel(r)).join(', ')}</b></div>}
         </div>
       </div>
     </div>

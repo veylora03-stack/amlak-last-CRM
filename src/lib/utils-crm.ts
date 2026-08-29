@@ -508,15 +508,32 @@ export const CUSTOMER_SOURCE_MAP: Record<string, string> = {
 };
 
 export const CUSTOMER_ROLE_MAP: Record<string, string> = {
-  LANDLORD: 'مالک',
+  LANDLORD: 'موجر',
   TENANT: 'اجاره‌گیر',
   SELLER: 'فروشنده',
   BUYER: 'خریدار',
-  BUY_REQUESTER: 'درخواست‌کننده خرید',
+  BUY_REQUESTER: 'درخواست‌کننده فروش',
   RENT_REQUESTER: 'درخواست‌کننده اجاره',
   OWNER: 'صاحب',
   REFERRER: 'معرفی‌کننده',
 };
+
+/**
+ * نقش‌های استانداردی که در فرم ثبت مشتری و فیلترها نمایش داده می‌شوند.
+ * طبق درخواست کاربر فقط ۴ نقش: موجر، فروشنده، درخواست‌کننده اجاره، درخواست‌کننده فروش.
+ * نقش‌های دیگر CUSTOMER_ROLE_MAP فقط برای نمایش داده‌های قدیمی نگه داشته شده‌اند.
+ */
+export const CUSTOMER_ROLE_OPTIONS: Record<string, string> = {
+  LANDLORD: 'موجر',
+  SELLER: 'فروشنده',
+  RENT_REQUESTER: 'درخواست‌کننده اجاره',
+  BUY_REQUESTER: 'درخواست‌کننده فروش',
+};
+
+/** برچسب فارسی نقش مشتری — نقش‌های دستی (سفارشی) عیناً نمایش داده می‌شوند */
+export function getCustomerRoleLabel(role: string): string {
+  return CUSTOMER_ROLE_MAP[role] || role;
+}
 
 export const COOPERATION_STATUS_MAP: Record<string, string> = {
   COOPERATIVE: 'همکار',

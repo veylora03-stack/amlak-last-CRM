@@ -18,7 +18,7 @@ import { SortableHeader } from './sortable-header';
 import { CustomerForm } from './forms/customer-form';
 import { PropertyAttributeFilters } from './filters/property-attribute-filters';
 import { CustomerProfile } from './customer-profile';
-import { formatPhone, formatDate, CUSTOMER_SOURCE_MAP, CUSTOMER_ROLE_MAP, getImportanceLabel, toPersianDigits, getImportanceColor, canCreate, canDelete, canExport, isViewerOnly, countActiveFilters } from '@/lib/utils-crm';
+import { formatPhone, formatDate, CUSTOMER_SOURCE_MAP, CUSTOMER_ROLE_MAP, CUSTOMER_ROLE_OPTIONS, getCustomerRoleLabel, getImportanceLabel, toPersianDigits, getImportanceColor, canCreate, canDelete, canExport, isViewerOnly, countActiveFilters } from '@/lib/utils-crm';
 import { Search, Filter, ChevronLeft, ChevronRight, Users, Printer, Download, LayoutGrid, List, UserPlus, FileText } from 'lucide-react';
 import { useIsMobile } from '@/hooks/use-mobile';
 
@@ -393,7 +393,7 @@ export function Customers({ defaultSource }: CustomersProps) {
                   <SelectValue placeholder="نقش" />
                 </SelectTrigger>
                 <SelectContent className="bg-crm-surface border-crm-border">
-                  {Object.entries(CUSTOMER_ROLE_MAP).map(([k, v]) => (
+                  {Object.entries(CUSTOMER_ROLE_OPTIONS).map(([k, v]) => (
                     <SelectItem key={k} value={k} className="text-muted-foreground focus:bg-crm-primary/10 focus:text-crm-primary">
                       {v}
                     </SelectItem>
@@ -514,7 +514,7 @@ export function Customers({ defaultSource }: CustomersProps) {
                   <span className="text-muted-foreground text-xs">نقش</span>
                   <div className="flex flex-wrap gap-1 justify-end">
                     {(c.roles || []).slice(0, 2).map((r: any) => (
-                      <Badge key={r.id} className="crm-badge-available text-xs shrink-0 leading-4">{CUSTOMER_ROLE_MAP[(r.role as string)]}</Badge>
+                      <Badge key={r.id} className="crm-badge-available text-xs shrink-0 leading-4">{getCustomerRoleLabel(r.role as string)}</Badge>
                     ))}
                     {(c.roles || []).length > 2 && <span className="text-xs text-muted-foreground">+{toPersianDigits(c.roles.length - 2)}</span>}
                   </div>
@@ -601,7 +601,7 @@ export function Customers({ defaultSource }: CustomersProps) {
                     <div className="flex flex-wrap gap-1.5">
                       {(c.roles || []).map((r: any) => (
                         <Badge key={r.id} className="crm-badge-available text-xs shrink-0 leading-4">
-                          {CUSTOMER_ROLE_MAP[(r.role as string)]}
+                          {getCustomerRoleLabel(r.role as string)}
                         </Badge>
                       ))}
                     </div>

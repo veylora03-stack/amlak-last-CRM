@@ -297,8 +297,10 @@ export async function POST(request: NextRequest) {
     if (enumErr) return enumErr;
     if (body.roles && Array.isArray(body.roles)) {
       for (const r of body.roles) {
-        const roleErr = validateEnum('نقش مشتری', typeof r === 'string' ? r : r.role, 'customerRoleType');
-        if (roleErr) return roleErr;
+        const roleVal = (typeof r === 'string' ? r : r.role)?.trim();
+        // نقش‌های استاندارد و دستی (سفارشی) هر دو مجازند — فقط خالی/طولانی بودن بررسی می‌شود
+        if (!roleVal) return errorResponse('نقش مشتری نمی‌تواند خالی باشد', 400);
+        if (roleVal.length > 50) return errorResponse('نقش مشتری حداکثر ۵۰ کاراکتر می‌تواند باشد', 400);
       }
     }
 
