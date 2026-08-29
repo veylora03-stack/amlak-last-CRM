@@ -2,8 +2,9 @@
 
 import { motion, AnimatePresence } from 'framer-motion';
 import { StaggerContainer, StaggerItem, ScrollReveal } from './animations-stagger';
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/components/ui/accordion';
+import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from '@/components/ui/alert-dialog';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -11,10 +12,10 @@ import { Slider } from '@/components/ui/slider';
 import { Switch } from '@/components/ui/switch';
 import { Separator } from '@/components/ui/separator';
 import { crmToast, crmMessages } from '@/lib/crm-toast';
-import { apiGet, apiPut, handleApiResponse } from '@/lib/api-client';
+import { apiGet, apiPut, apiFetch, handleApiResponse } from '@/lib/api-client';
 import { useCRMStore } from '@/lib/store';
 import { USER_ROLE_MAP, toPersianDigits, canManageSettings } from '@/lib/utils-crm';
-import { Save, Loader2, Zap, Settings as SettingsIcon, CheckCircle2 } from 'lucide-react';
+import { Save, Loader2, Zap, Settings as SettingsIcon, CheckCircle2, DatabaseBackup, Download, Upload, FileArchive, AlertTriangle, RotateCcw } from 'lucide-react';
 import type { SettingsFormData } from '@/types/crm-core';
 
 // ── M1 FIX: Key mapping — frontend camelCase ↔ backend SNAKE_CASE_UPPER ──
@@ -62,10 +63,26 @@ function backendToForm(data: Record<string, string>): Record<string, string | nu
   return result;
 }
 
+interface RestoreResult {
+  message: string;
+  totalRows: number;
+  tables: Record<string, number>;
+  keysRestored: boolean;
+  fkViolations: number;
+  backupCreatedAt: string | null;
+}
+
 export function SettingsModule() {
   const { currentUser } = useCRMStore();
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
+  // ── پشتیبان‌گیری ZIP ──
+  const [backingUp, setBackingUp] = useState(false);
+  const [restoring, setRestoring] = useState(false);
+  const [restoreFile, setRestoreFile] = useState<File | null>(null);
+  const [restoreConfirmOpen, setRestoreConfirmOpen] = useState(false);
+  const [restoreResult, setRestoreResult] = useState<RestoreResult | null>(null);
+  const fileInputRef = useRef<HTMLInputElement>(null);
   const [form, setForm] = useState<Record<string, string | number>>({
     agencyName: 'مشاوران املاک', agencyPhone: '', agencyAddress: '', printHeader: '',
     statusColorAvailable: '#10b981', statusColorRentedByUs: '#ef4444', statusColorRentedByOthers: '#f97316',
@@ -131,6 +148,58 @@ export function SettingsModule() {
   };
 
   const setField = (key: string, value: any) => setForm((prev: any) => ({ ...prev, [key]: value }));
+
+  /* ── پشتیبان‌گیری و بازیابی (ZIP) ── */
+  const downloadBackup = async () => {
+    setBackingUp(true);
+    try {
+      const res = await apiFetch('/api/backup/zip');
+      if (!res.ok) {
+        let msg = 'خطا در ساخت فایل پشتیبان';
+        try { const j = await res.json(); if (j?.error) msg = j.error; } catch { /* ignore */ }
+        throw new Error(msg);
+      }
+      const blob = await res.blob();
+      const dispo = res.headers.get('Content-Disposition') || '';
+      const match = dispo.match(/filename="?([^";]+)"?/);
+      const filename = match?.[1] || `amlak-backup-${new Date().toISOString().slice(0,10)}.zip`;
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url; a.download = filename;
+      document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 10000);
+      crmToast.success('فایل پشتیبان دانلود شد — آن را در جای امن نگه‌داری کنید');
+    } catch (e: any) {
+      crmToast.error(e.message || 'خطا در ساخت فایل پشتیبان');
+    } finally { setBackingUp(false); }
+  };
+
+  const handleRestoreUpload = async () => {
+    if (!restoreFile) return;
+    setRestoring(true);
+    setRestoreResult(null);
+    try {
+      const fd = new FormData();
+      fd.append('file', restoreFile);
+      const res = await apiFetch('/api/backup/zip', { method: 'POST', body: fd });
+      const json = await res.json().catch(() => null);
+      if (!res.ok) throw new Error(json?.error || 'خطا در بازیابی فایل پشتیبان');
+      setRestoreResult(json as RestoreResult);
+      setRestoreFile(null);
+      if (fileInputRef.current) fileInputRef.current.value = '';
+      crmToast.success('بازیابی با موفقیت انجام شد');
+    } catch (e: any) {
+      crmToast.error(e.message || 'خطا در بازیابی فایل پشتیبان');
+    } finally { setRestoring(false); setRestoreConfirmOpen(false); }
+  };
+
+  const formatBytes = (bytes: number): string => {
+    if (bytes === 0) return '0 بایت';
+    const k = 1024;
+    const sizes = ['بایت', 'کیلوبایت', 'مگابایت', 'گیگابایت'];
+    const i = Math.floor(Math.log(bytes) / Math.log(k));
+    return `${parseFloat((bytes / Math.pow(k, i)).toFixed(1))} ${sizes[i]}`;
+  };
 
   const weightKeys = ['matchWeightRegion', 'matchWeightNeighborhood', 'matchWeightBudget', 'matchWeightArea', 'matchWeightBedrooms', 'matchWeightParkingElevator', 'matchWeightYearBuilt', 'matchWeightFloor', 'matchWeightDirection', 'matchWeightOtherFeatures'];
   const weightTotal = weightKeys.reduce((sum: number, k: string) => sum + Number(form[k] || 0), 0);
@@ -410,7 +479,150 @@ export function SettingsModule() {
             </div>
           </AccordionContent>
         </AccordionItem>
+
+        {/* ── پشتیبان‌گیری و بازیابی — ADMIN only ── */}
+        {currentUser?.role === 'ADMIN' && (
+          <AccordionItem value="backup" className="crm-card crm-card-accent overflow-hidden">
+            <AccordionTrigger className="text-sm font-medium crm-text-primary px-5 py-4 hover:no-underline">
+              <div className="flex items-center gap-2">
+                <span className="w-2 h-2 rounded-full bg-crm-primary shadow-[0_0_6px_rgba(59,130,246,0.6)]" />
+                <DatabaseBackup className="w-4 h-4 text-crm-primary" />
+                پشتیبان‌گیری و بازیابی کامل
+              </div>
+            </AccordionTrigger>
+            <AccordionContent className="px-5 pb-5">
+              <div className="space-y-5">
+
+                {/* دانلود پشتیبان */}
+                <div className="p-4 border border-crm-border rounded-lg bg-crm-surface">
+                  <div className="flex items-start gap-3">
+                    <FileArchive className="w-8 h-8 text-crm-primary shrink-0 mt-0.5" aria-hidden="true" />
+                    <div className="flex-1 space-y-2">
+                      <h3 className="font-semibold crm-text-primary text-sm">دریافت نسخه پشتیبان کامل (ZIP)</h3>
+                      <p className="text-xs text-muted-foreground leading-6">
+                        همه داده‌های همه بخش‌ها — مشتریان، املاک، درخواست‌ها، قراردادها، لیدها، پیگیری‌ها، وظایف،
+                        تنظیمات، کاربران و لاگ‌ها — به‌همراه فایل‌های پیوست در یک فایل زیپ ذخیره می‌شود.
+                        کلیدهای رمزنگاری هم داخل فایل قرار می‌گیرد تا داده‌ها بعد از نصب مجدد، دقیقاً درست برگردند.
+                      </p>
+                      <Button onClick={downloadBackup} disabled={backingUp} className="crm-btn-primary" aria-label="دریافت فایل پشتیبان">
+                        {backingUp ? <Loader2 className="animate-spin h-4 w-4 ml-1" /> : <Download className="w-4 h-4 ml-1" />}
+                        {backingUp ? 'در حال آماده‌سازی...' : 'دانلود فایل پشتیبان (ZIP)'}
+                      </Button>
+                    </div>
+                  </div>
+                </div>
+
+                {/* بازیابی از فایل */}
+                <div className="p-4 border border-crm-warning/40 rounded-lg bg-crm-warning/5">
+                  <div className="flex items-start gap-3">
+                    <Upload className="w-8 h-8 text-crm-warning shrink-0 mt-0.5" aria-hidden="true" />
+                    <div className="flex-1 space-y-3">
+                      <h3 className="font-semibold crm-text-primary text-sm">بازیابی از فایل پشتیبان</h3>
+                      <p className="text-xs text-muted-foreground leading-6">
+                        فایل زیپ پشتیبان را انتخاب کنید تا همه داده‌ها دقیقاً به حالت قبل برگردند.
+                        <span className="text-crm-warning font-medium"> توجه: همه داده‌های فعلی با داده‌های فایل پشتیبان جایگزین می‌شود.</span>
+                      </p>
+                      <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
+                        <input
+                          ref={fileInputRef}
+                          type="file"
+                          accept=".zip"
+                          className="hidden"
+                          aria-label="انتخاب فایل پشتیبان"
+                          onChange={(e) => { setRestoreFile(e.target.files?.[0] || null); setRestoreResult(null); }}
+                        />
+                        <Button variant="outline" onClick={() => fileInputRef.current?.click()} className="border-crm-border bg-crm-surface" aria-label="انتخاب فایل زیپ">
+                          <FileArchive className="w-4 h-4 ml-1" />
+                          انتخاب فایل ZIP
+                        </Button>
+                        {restoreFile && (
+                          <span className="text-xs text-muted-foreground bg-crm-bg border border-crm-border rounded px-2 py-1.5" dir="ltr">
+                            {restoreFile.name} ({formatBytes(restoreFile.size)})
+                          </span>
+                        )}
+                        <Button
+                          onClick={() => setRestoreConfirmOpen(true)}
+                          disabled={!restoreFile || restoring}
+                          className="bg-crm-warning hover:bg-crm-warning/85 text-white disabled:opacity-50 sm:mr-auto"
+                          aria-label="شروع بازیابی"
+                        >
+                          {restoring ? <Loader2 className="animate-spin h-4 w-4 ml-1" /> : <RotateCcw className="w-4 h-4 ml-1" />}
+                          {restoring ? 'در حال بازیابی...' : 'بازیابی داده‌ها'}
+                        </Button>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                {/* نتیجه بازیابی */}
+                <AnimatePresence>
+                  {restoreResult && (
+                    <motion.div initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }}>
+                      <div className={`p-4 rounded-lg border ${restoreResult.fkViolations > 0 ? 'border-crm-warning/50 bg-crm-warning/10' : 'border-crm-success/50 bg-crm-success/10'}`}>
+                        <div className="flex items-center gap-2 mb-2">
+                          <CheckCircle2 className="w-5 h-5 text-crm-success" />
+                          <span className="font-semibold crm-text-primary text-sm">بازیابی کامل شد</span>
+                        </div>
+                        <p className="text-xs text-muted-foreground leading-6">
+                          {restoreResult.totalRows > 0 && <>مجموع ردیف‌های بازگردانده‌شده: <b>{toPersianDigits(restoreResult.totalRows)}</b> — </>}
+                          {restoreResult.backupCreatedAt && <>تاریخ پشتیبان: <b>{toPersianDigits(new Date(restoreResult.backupCreatedAt).toLocaleString('fa-IR'))}</b></>}
+                        </p>
+                        {restoreResult.keysRestored && (
+                          <p className="text-xs mt-2 p-2 rounded bg-crm-primary/10 border border-crm-primary/30 text-crm-primary leading-6">
+                            کلیدهای رمزنگاری بازگردانده شدند. برای اینکه شماره تلفن‌ها و داده‌های رمز شده درست خوانده شوند، لطفاً یک‌بار سیستم را ری‌استارت کنید.
+                          </p>
+                        )}
+                        {restoreResult.fkViolations > 0 && (
+                          <p className="text-xs mt-2 p-2 rounded bg-crm-warning/10 border border-crm-warning/40 text-crm-warning leading-6">
+                            هشدار: {toPersianDigits(restoreResult.fkViolations)} مغایرت ارتباطی در داده‌ها یافت شد.
+                          </p>
+                        )}
+                        <div className="flex flex-wrap gap-x-4 gap-y-1 mt-3 text-xs text-muted-foreground">
+                          {Object.entries(restoreResult.tables).filter(([, c]) => c > 0).map(([t, c]) => (
+                            <span key={t} className="bg-crm-bg border border-crm-border rounded px-2 py-0.5">{t}: {toPersianDigits(c)}</span>
+                          ))}
+                        </div>
+                        <Button size="sm" variant="outline" onClick={() => window.location.reload()} className="mt-3 border-crm-border bg-crm-surface" aria-label="بارگذاری مجدد صفحه">
+                          بارگذاری مجدد صفحه
+                        </Button>
+                      </div>
+                    </motion.div>
+                  )}
+                </AnimatePresence>
+              </div>
+            </AccordionContent>
+          </AccordionItem>
+        )}
       </Accordion>
+
+      {/* ── Confirmation dialog for restore ── */}
+      <AlertDialog open={restoreConfirmOpen} onOpenChange={setRestoreConfirmOpen}>
+        <AlertDialogContent className="bg-crm-bg border border-crm-border" dir="rtl">
+          <AlertDialogHeader>
+            <AlertDialogTitle className="flex items-center gap-2 text-crm-warning">
+              <AlertTriangle className="w-5 h-5" />
+              بازیابی همه داده‌ها؟
+            </AlertDialogTitle>
+            <AlertDialogDescription className="leading-7 text-muted-foreground">
+              همه داده‌های فعلی سیستم <b className="text-crm-danger">حذف</b> و با محتوای فایل «{restoreFile?.name}» جایگزین می‌شود.
+              این عمل قابل بازگشت نیست مگر اینکه از وضعیت فعلی هم پشتیبان بگیرید.
+              <br />
+              مطمئن هستید؟
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter className="gap-2">
+            <AlertDialogCancel className="border-crm-border bg-crm-surface">انصراف</AlertDialogCancel>
+            <AlertDialogAction
+              onClick={(e) => { e.preventDefault(); handleRestoreUpload(); }}
+              disabled={restoring}
+              className="bg-crm-warning hover:bg-crm-warning/85 text-white"
+            >
+              {restoring ? <Loader2 className="animate-spin h-4 w-4 ml-1" /> : <RotateCcw className="w-4 h-4 ml-1" />}
+              بله، بازیابی کن
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
 
       {/* ── M6 FIX: Save button only for ADMIN — MANAGER has read-only access ── */}
       {currentUser?.role === 'ADMIN' ? (

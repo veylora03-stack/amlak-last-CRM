@@ -488,9 +488,10 @@ export function RequirementForm({ onClose, userId, editData, onSaved }: Requirem
         <div className="crm-field-group">
           <Label className="crm-field-label mb-2 block">بازسازی‌شده</Label>
           <button type="button"
-            className={`crm-switch-toggle ${form.renovatedRequired ? 'crm-switch-active' : ''}`}
+            className={`crm-switch-toggle ${form.renovatedRequired ? 'crm-switch-toggle-active' : ''}`}
             aria-pressed={form.renovatedRequired} aria-label="بازسازی‌شده"
             onClick={() => setField('renovatedRequired', !form.renovatedRequired)}>
+            <Check className="w-3.5 h-3.5" aria-hidden="true" style={{ opacity: form.renovatedRequired ? 1 : 0 }} />
             بازسازی‌شده
           </button>
         </div>
@@ -528,9 +529,10 @@ export function RequirementForm({ onClose, userId, editData, onSaved }: Requirem
       <div className="flex flex-wrap gap-2">
         {AMENITY_ITEMS.map(([k, l]) => (
           <button key={k} type="button"
-            className={`crm-switch-toggle ${(form as any)[k] ? 'crm-switch-active' : ''}`}
+            className={`crm-switch-toggle ${(form as any)[k] ? 'crm-switch-toggle-active' : ''}`}
             aria-pressed={(form as any)[k]} aria-label={l}
             onClick={() => setField(k, !(form as any)[k])}>
+            <Check className="w-3.5 h-3.5" aria-hidden="true" style={{ opacity: (form as any)[k] ? 1 : 0 }} />
             {l}
           </button>
         ))}
