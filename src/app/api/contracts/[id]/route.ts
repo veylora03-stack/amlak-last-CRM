@@ -292,6 +292,33 @@ export async function DELETE(
       return errorResponse('قرارداد یافت نشد', 404);
     }
 
+    // ── Permanent delete: item is already archived (soft-deleted) → physically remove it ──
+    // The archive module's «حذف دائمی» calls DELETE again on an archived record.
+    // Previously this just re-stamped deletedAt (silent no-op) so permanent delete never worked.
+    if (contract.deletedAt) {
+      if (role !== 'ADMIN' && role !== 'MANAGER') {
+        return errorResponse('شما دسترسی لازم برای حذف دائمی را ندارید', 403);
+      }
+      try {
+        await db.rentalContract.delete({ where: { id } });
+      } catch (fkError) {
+        if ((fkError as { code?: string })?.code === 'P2003') {
+          return errorResponse('به دلیل وجود سوابق مرتبط، حذف دائمی این قرارداد امکان‌پذیر نیست', 409);
+        }
+        throw fkError;
+      }
+      await createAuditLog({
+        userId,
+        action: AUDIT_ACTIONS.DELETE_CONTRACT,
+        entityType: 'Contract',
+        entityId: id,
+        oldValue: JSON.stringify(serializeBigInt(contract)),
+        newValue: JSON.stringify({ permanent: true }),
+        ipAddress: request.headers.get('x-forwarded-for') || null,
+      });
+      return jsonResponse({ message: 'قرارداد به‌صورت دائمی حذف شد', id, permanent: true });
+    }
+
     // ── Consultant scope: can only delete own contracts ──
     if (role === 'CONSULTANT' && contract.consultantId !== userId) {
       return errorResponse('شما فقط قراردادهای خود را می‌توانید حذف کنید', 403);

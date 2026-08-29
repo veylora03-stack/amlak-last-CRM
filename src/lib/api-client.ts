@@ -18,6 +18,14 @@ export async function apiFetch(
   const token = useCRMStore.getState().session?.token;
 
   const headers: Record<string, string> = {
+    // ── CSRF-safety marker for ALL browser requests ──
+    // Bodyless requests (DELETE without payload) have no Content-Type, and the
+    // Bearer token is usually absent after a page refresh. Behind the gateway,
+    // the browser Origin may not match the server's Host header, so the proxy's
+    // CSRF check would reject those deletes with 403. This custom header cannot
+    // be attached by cross-site forms and unconditionally marks the request as
+    // same-origin browser-initiated.
+    'X-Requested-With': 'XMLHttpRequest',
     ...(options.headers as Record<string, string> || {}),
   };
 

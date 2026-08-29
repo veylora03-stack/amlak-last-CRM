@@ -119,8 +119,12 @@ function checkAuthRateLimit(ip: string): boolean {
 const STATE_CHANGING_METHODS = new Set(['POST', 'PUT', 'PATCH', 'DELETE']);
 
 function getServerOrigin(request: NextRequest): string {
-  const host = request.headers.get('host') || 'localhost:3000';
-  const protocol = request.headers.get('x-forwarded-proto') || 'http';
+  // ── Behind a reverse proxy / gateway the Host header may be rewritten to the
+  // upstream address (e.g. localhost:3000) while the client's real host travels
+  // in x-forwarded-host. Prefer it so Origin/Referer CSRF comparison matches.
+  const host = request.headers.get('x-forwarded-host') || request.headers.get('host') || 'localhost:3000';
+  const protoHeader = request.headers.get('x-forwarded-proto') || '';
+  const protocol = protoHeader.split(',')[0].trim() || 'http';
   return `${protocol}://${host}`;
 }
 

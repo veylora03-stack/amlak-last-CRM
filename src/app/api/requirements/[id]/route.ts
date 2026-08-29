@@ -270,9 +270,35 @@ export async function DELETE(
 
     // Check existence BEFORE doing soft-delete
     const existing = await db.customerRequirement.findUnique({ where: { id } });
-    // ── M3 FIX: Already soft-deleted requirements cannot be deleted again ──
-    if (!existing || existing.deletedAt) {
+    if (!existing) {
       return errorResponse('درخواست یافت نشد', 404);
+    }
+
+    // ── Permanent delete: item is already archived (soft-deleted) → physically remove it ──
+    // The archive module's «حذف دائمی» calls DELETE again on an archived record.
+    // Previously this returned 404 («درخواست یافت نشد») so permanent delete never worked.
+    if (existing.deletedAt) {
+      if (role !== 'ADMIN' && role !== 'MANAGER') {
+        return errorResponse('شما دسترسی لازم برای حذف دائمی را ندارید', 403);
+      }
+      try {
+        await db.customerRequirement.delete({ where: { id } });
+      } catch (fkError) {
+        if ((fkError as { code?: string })?.code === 'P2003') {
+          return errorResponse('به دلیل وجود سوابق مرتبط، حذف دائمی این درخواست امکان‌پذیر نیست', 409);
+        }
+        throw fkError;
+      }
+      await createAuditLog({
+        userId,
+        action: AUDIT_ACTIONS.DELETE_REQUIREMENT,
+        entityType: 'Requirement',
+        entityId: id,
+        oldValue: JSON.stringify(serializeBigInt(existing)),
+        newValue: JSON.stringify({ permanent: true }),
+        ipAddress: request.headers.get('x-forwarded-for') || null,
+      });
+      return jsonResponse({ message: 'درخواست به‌صورت دائمی حذف شد', id, permanent: true });
     }
 
     // ── Consultant scope: can only delete own requirements ──

@@ -337,8 +337,35 @@ export async function DELETE(
 
     // Check existence BEFORE doing soft-delete
     const existing = await db.property.findUnique({ where: { id } });
-    if (!existing || existing.deletedAt) {
+    if (!existing) {
       return errorResponse('ملک یافت نشد', 404);
+    }
+
+    // ── Permanent delete: item is already archived (soft-deleted) → physically remove it ──
+    // The archive module's «حذف دائمی» calls DELETE again on an archived record.
+    // Previously this returned 404 («ملک یافت نشد») so permanent delete never worked.
+    if (existing.deletedAt) {
+      if (role !== 'ADMIN' && role !== 'MANAGER') {
+        return errorResponse('شما دسترسی لازم برای حذف دائمی را ندارید', 403);
+      }
+      try {
+        await db.property.delete({ where: { id } });
+      } catch (fkError) {
+        if ((fkError as { code?: string })?.code === 'P2003') {
+          return errorResponse('به دلیل وجود سوابق مرتبط، حذف دائمی این ملک امکان‌پذیر نیست', 409);
+        }
+        throw fkError;
+      }
+      await createAuditLog({
+        userId,
+        action: AUDIT_ACTIONS.DELETE_PROPERTY,
+        entityType: 'Property',
+        entityId: id,
+        oldValue: JSON.stringify(existing),
+        newValue: JSON.stringify({ permanent: true }),
+        ipAddress: request.headers.get('x-forwarded-for') || null,
+      });
+      return jsonResponse({ message: 'ملک به‌صورت دائمی حذف شد', id, permanent: true });
     }
 
     // ── Consultant scope: can only delete own properties ──
