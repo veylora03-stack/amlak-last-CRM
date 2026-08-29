@@ -1,5 +1,5 @@
 import { db } from '@/lib/db';
-import { requirePermission, AUDIT_ACTIONS, createAuditLog, jsonResponse, errorResponse, JsonParseError, parseRequestBody, validateEnum, serializeBigInt } from '@/lib/api-helpers';
+import { requirePermission, AUDIT_ACTIONS, createAuditLog, jsonResponse, errorResponse, JsonParseError, parseRequestBody, validateEnum, serializeBigInt, toDateOrNull } from '@/lib/api-helpers';
 import { NextRequest, NextResponse } from 'next/server';
 import { createLogger } from '@/lib/logger';
 import { ERRORS } from '@/lib/errors';
@@ -206,12 +206,13 @@ export async function PUT(
         const rentalFields = [
           'transferType', 'convertible', 'paymentConditions', 'paymentMethod',
           'onlyFamily', 'singlesAllowed', 'petAllowed', 'businessRestriction',
-          'landlordConditions', 'fileStatus',
+          'landlordConditions', 'fileStatus', 'evacuationDate',
         ];
 
         for (const field of rentalFields) {
           if (rentalInfo[field] !== undefined) {
-            rentalUpdateData[field] = rentalInfo[field];
+            // Date fields must be coerced to Date/null — raw strings would crash Prisma
+            rentalUpdateData[field] = field === 'evacuationDate' ? toDateOrNull(rentalInfo[field]) : rentalInfo[field];
           }
         }
 
@@ -249,7 +250,8 @@ export async function PUT(
 
         for (const field of saleFields) {
           if (saleInfo[field] !== undefined) {
-            saleUpdateData[field] = saleInfo[field];
+            // evacuationDate arrives as ISO string from the Jalali picker — coerce to Date/null
+            saleUpdateData[field] = field === 'evacuationDate' ? toDateOrNull(saleInfo[field]) : saleInfo[field];
           }
         }
 

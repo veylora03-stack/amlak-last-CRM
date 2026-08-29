@@ -1,5 +1,5 @@
 import { db } from '@/lib/db';
-import { requirePermission, AUDIT_ACTIONS, createAuditLog, getBooleanFilter, getPaginationParams, getOrderBy, getSearchParams, paginatedResponse, parseBigIntFilter, safeParseInt, createWithCode, jsonResponse, errorResponse, JsonParseError, parseRequestBody, validateEnum, validateActiveFK } from '@/lib/api-helpers';
+import { requirePermission, AUDIT_ACTIONS, createAuditLog, getBooleanFilter, getPaginationParams, getOrderBy, getSearchParams, paginatedResponse, parseBigIntFilter, safeParseInt, createWithCode, jsonResponse, errorResponse, JsonParseError, parseRequestBody, validateEnum, validateActiveFK, toDateOrNull } from '@/lib/api-helpers';
 import { NextRequest, NextResponse } from 'next/server';
 import { createLogger } from '@/lib/logger';
 import { ERRORS } from '@/lib/errors';
@@ -298,6 +298,38 @@ export async function GET(request: NextRequest) {
         : saleFilter;
     }
 
+    // ── EVACUATION DATE RANGE FILTER (بازه تاریخ تخلیه) ──
+    // "Which properties will be vacated between date A and date B?" — matches
+    // properties whose evacuationDate falls within [evacFrom, evacTo].
+    // Dates arrive as ISO "YYYY-MM-DD" from the Jalali date pickers.
+    const evacFromRaw = params.get('evacFrom');
+    const evacToRaw = params.get('evacTo');
+    if (evacFromRaw || evacToRaw) {
+      const evacFilter: Record<string, unknown> = {};
+      const fromDate = toDateOrNull(evacFromRaw);
+      const toDate = toDateOrNull(evacToRaw);
+      if (fromDate) evacFilter.gte = fromDate; // start of that day (00:00)
+      if (toDate) {
+        toDate.setHours(23, 59, 59, 999); // include the whole "to" day
+        evacFilter.lte = toDate;
+      }
+      if (Object.keys(evacFilter).length > 0) {
+        if (listingType === 'sale') {
+          where.saleInfo = Object.keys(where.saleInfo || {}).length > 0
+            ? { ...((where.saleInfo as Record<string, unknown>) || {}), evacuationDate: evacFilter }
+            : { evacuationDate: evacFilter };
+        } else if (listingType === 'rental') {
+          where.rentalInfo = Object.keys(where.rentalInfo || {}).length > 0
+            ? { ...((where.rentalInfo as Record<string, unknown>) || {}), evacuationDate: evacFilter }
+            : { evacuationDate: evacFilter };
+        } else {
+          // No listingType specified — match either relation (andExtra is already
+          // merged above, so compose directly into where.AND)
+          where.AND = [...((where.AND as Record<string, unknown>[]) || []), { OR: [{ rentalInfo: { evacuationDate: evacFilter } }, { saleInfo: { evacuationDate: evacFilter } }] }];
+        }
+      }
+    }
+
     // ── SORT: Handle relation-level sort for mortgageAmount/rentAmount/totalPrice ──
     const rawOrderBy = getOrderBy(request);
     const sortField = Object.keys(rawOrderBy)[0];
@@ -481,6 +513,7 @@ export async function POST(request: NextRequest) {
               businessRestriction: body.rentalInfo.businessRestriction || null,
               landlordConditions: body.rentalInfo.landlordConditions || null,
               fileStatus: body.rentalInfo.fileStatus || 'AVAILABLE',
+              evacuationDate: toDateOrNull(body.rentalInfo.evacuationDate),
             },
           });
         }
@@ -497,7 +530,7 @@ export async function POST(request: NextRequest) {
               exchangeable: body.saleInfo.exchangeable || false,
               exchangeConditions: body.saleInfo.exchangeConditions || null,
               deedType: body.saleInfo.deedType || null,
-              evacuationDate: body.saleInfo.evacuationDate || null,
+              evacuationDate: toDateOrNull(body.saleInfo.evacuationDate),
               occupancyStatus: body.saleInfo.occupancyStatus || null,
               fileStatus: body.saleInfo.fileStatus || 'AVAILABLE',
             },

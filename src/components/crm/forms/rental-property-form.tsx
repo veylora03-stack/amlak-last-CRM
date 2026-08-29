@@ -11,6 +11,7 @@ import { Badge } from '@/components/ui/badge';
 import { Loader2, AlertCircle, ChevronRight, ChevronLeft, Check, Plus, Pencil, Trash2, StickyNote, X } from 'lucide-react';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import { parseJsonField, type CustomNamedItem, type CustomSpec, type CustomFinancial, type AmenityNotes } from '@/lib/custom-fields';
+import { JalaliDatePicker } from '../jalali-date-picker';
 import { PROPERTY_TYPE_MAP, DIRECTION_MAP, RENTAL_STATUS_MAP, BATHROOM_TYPES, FLOOR_TYPES, formatMoney, formatMoneyInput, parseMoneyInput } from '@/lib/utils-crm';
 import { crmToast, crmMessages } from '@/lib/crm-toast';
 import { apiGet, apiPost, apiPut, handleApiResponse } from '@/lib/api-client';
@@ -116,6 +117,7 @@ export function RentalPropertyForm({ onClose, editData, userId, onSaved }: Props
     transferType: 'MORTGAGE_AND_RENT',
     mortgageAmount: '',
     rentAmount: '',
+    evacuationDate: '',
     convertible: false,
     paymentMethod: '',
     onlyFamily: false, singlesAllowed: false, petAllowed: false,
@@ -173,6 +175,7 @@ export function RentalPropertyForm({ onClose, editData, userId, onSaved }: Props
         transferType: editData.rentalInfo?.transferType || 'MORTGAGE_AND_RENT',
         mortgageAmount: editData.rentalInfo?.mortgageAmount?.toString() || '',
         rentAmount: editData.rentalInfo?.rentAmount?.toString() || '',
+        evacuationDate: editData.rentalInfo?.evacuationDate ? String(editData.rentalInfo.evacuationDate).slice(0, 10) : '',
         convertible: editData.rentalInfo?.convertible || false,
         paymentMethod: editData.rentalInfo?.paymentMethod || '',
         onlyFamily: editData.rentalInfo?.onlyFamily || false,
@@ -315,6 +318,7 @@ export function RentalPropertyForm({ onClose, editData, userId, onSaved }: Props
           transferType: form.transferType,
           mortgageAmount: parseMoneyInput(form.mortgageAmount) || '0',
           rentAmount: parseMoneyInput(form.rentAmount) || '0',
+          evacuationDate: form.evacuationDate || null,
           convertible: form.convertible,
           paymentMethod: sanitize(form.paymentMethod),
           onlyFamily: form.onlyFamily,
@@ -873,6 +877,11 @@ export function RentalPropertyForm({ onClose, editData, userId, onSaved }: Props
               <SelectItem value="OTHER">سایر</SelectItem>
             </SelectContent>
           </Select>
+        </div>
+        <div className="crm-field-group">
+          <Label className="crm-field-label">تاریخ تخلیه</Label>
+          <JalaliDatePicker value={form.evacuationDate} onChange={v => setField('evacuationDate', v)} placeholder="انتخاب تاریخ تخلیه (اختیاری)" />
+          <p className="crm-field-hint">برای فیلتر «چه ملک‌هایی در بازه فلان تخلیه می‌کنند» استفاده می‌شود</p>
         </div>
 
         {/* ── Custom manual financial items (Task 7) ── */}

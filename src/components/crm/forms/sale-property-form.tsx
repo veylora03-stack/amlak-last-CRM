@@ -123,7 +123,7 @@ export function SalePropertyForm({ onClose, userId, editData, onSaved }: SalePro
         totalPrice: editData.saleInfo?.totalPrice?.toString() || editData.totalPrice?.toString() || '',
         pricePerSqm: editData.saleInfo?.pricePerSqm?.toString() || editData.pricePerSqm?.toString() || '',
         manualPricePerSqm: editData.saleInfo?.manualPricePerSqm ?? editData.manualPricePerSqm ?? false,
-        evacuationDate: editData.saleInfo?.evacuationDate || editData.evacuationDate || '',
+        evacuationDate: editData.saleInfo?.evacuationDate ? String(editData.saleInfo.evacuationDate).slice(0, 10) : (editData.evacuationDate ? String(editData.evacuationDate).slice(0, 10) : ''),
         fileStatus: editData.saleInfo?.fileStatus || editData.fileStatus || 'AVAILABLE',
         // SaleInfo occupancyStatus — specific to sale (separate from Property.occupancyStatus)
         saleOccupancyStatus: editData.saleInfo?.occupancyStatus || '',
@@ -653,7 +653,7 @@ export function SalePropertyForm({ onClose, userId, editData, onSaved }: SalePro
         </div>
         <div className="crm-field-group">
           <Label className="crm-field-label">تاریخ تخلیه</Label>
-          <Input value={form.evacuationDate} onChange={e => setField('evacuationDate', e.target.value)} placeholder="مثلا: 1404/06/01" dir="ltr" className="crm-input" />
+          <JalaliDatePicker value={form.evacuationDate} onChange={v => setField('evacuationDate', v)} placeholder="انتخاب تاریخ تخلیه (اختیاری)" />
         </div>
       </div>
 

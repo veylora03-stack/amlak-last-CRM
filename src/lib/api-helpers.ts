@@ -77,6 +77,17 @@ export class JsonParseError extends Error {
   }
 }
 
+/**
+ * Coerce a client-supplied date value (ISO string "YYYY-MM-DD", full ISO
+ * timestamp, or Date) into a Prisma DateTime value — null when empty/invalid.
+ * Prevents crashes from free-text dates reaching DateTime columns.
+ */
+export function toDateOrNull(value: unknown): Date | null {
+  if (value === null || value === undefined || value === '') return null;
+  const d = value instanceof Date ? value : new Date(String(value));
+  return isNaN(d.getTime()) ? null : d;
+}
+
 /** Parse request JSON body, throwing JsonParseError (400) for malformed input instead of SyntaxError (500) */
 export async function parseRequestBody(request: NextRequest): Promise<any> {
   try {

@@ -945,6 +945,7 @@ model RentalInfo {
   businessRestriction String?
   landlordConditions  String?
   fileStatus          RentalFileStatus @default(AVAILABLE)
+  evacuationDate      DateTime?        // تاریخ تخلیه ملک اجاره‌ای (فیلتر بازه تخلیه)
   createdAt           DateTime         @default(now())
   updatedAt           DateTime         @default(now()) @updatedAt
   deletedAt           DateTime?
