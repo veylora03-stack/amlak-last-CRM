@@ -361,6 +361,8 @@ export async function POST(request: NextRequest) {
             maxStorageArea: body.maxStorageArea || null,
             minBalconyArea: body.minBalconyArea || null,
             maxBalconyArea: body.maxBalconyArea || null,
+            minBalconyCount: body.minBalconyCount || null,
+            totalUnits: body.totalUnits || null,
             minPassageWidth: body.minPassageWidth || null,
             maxPassageWidth: body.maxPassageWidth || null,
             minBuyBudget: body.minBuyBudget ? BigInt(body.minBuyBudget) : null,

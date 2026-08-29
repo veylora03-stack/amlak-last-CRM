@@ -21,7 +21,7 @@ import { RequirementForm } from './forms/requirement-form';
 import { PropertyAttributeFilters } from './filters/property-attribute-filters';
 import { Label } from '@/components/ui/label';
 import { Separator } from '@/components/ui/separator';
-import { formatMoneyShort, formatDate, formatRemainingTime, getRemainingDays, REQUIREMENT_TYPE_MAP, REQUIREMENT_STATUS_MAP, PROPERTY_TYPE_MAP, DIRECTION_MAP, getUrgencyLabel, getUrgencyColor, toPersianDigits, getRequirementBadge, getUrgencyBadge, getMatchBadge, getRemainingColor, canCreate, canEdit, canDelete, canExport, isViewerOnly, countActiveFilters } from '@/lib/utils-crm';
+import { formatMoneyShort, formatDate, formatRemainingTime, getRemainingDays, REQUIREMENT_TYPE_MAP, REQUIREMENT_STATUS_MAP, PROPERTY_TYPE_MAP, DIRECTION_MAP, BATHROOM_TYPES, FLOOR_TYPES, getUrgencyLabel, getUrgencyColor, toPersianDigits, getRequirementBadge, getUrgencyBadge, getMatchBadge, getRemainingColor, canCreate, canEdit, canDelete, canExport, isViewerOnly, countActiveFilters } from '@/lib/utils-crm';
 import { Plus, Search, Filter, ClipboardList, ChevronLeft, ChevronRight, AlertTriangle, Printer, Download, Pencil, Trash2, LayoutGrid, List, Receipt } from 'lucide-react';
 import { useIsMobile } from '@/hooks/use-mobile';
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from '@/components/ui/alert-dialog';
@@ -706,6 +706,47 @@ export function Requirements() {
                 <div className="p-3 rounded-md bg-crm-bg border border-crm-border">
                   <span className="text-crm-primary/80">طبقه:</span> <b className="text-foreground">{selectedReq.allowedFloors || '—'}{selectedReq.disallowedFloors ? ` (غیرمجاز: ${selectedReq.disallowedFloors})` : ''}</b>
                 </div>
+                {selectedReq.totalUnits != null && (
+                  <div className="p-3 rounded-md bg-crm-bg border border-crm-border">
+                    <span className="text-crm-primary/80">چند واحدی:</span> <b className="text-foreground">{toPersianDigits(selectedReq.totalUnits)} واحد</b>
+                  </div>
+                )}
+                {selectedReq.minPassageWidth != null && (
+                  <div className="p-3 rounded-md bg-crm-bg border border-crm-border">
+                    <span className="text-crm-primary/80">معبر:</span> <b className="text-foreground">{toPersianDigits(selectedReq.minPassageWidth)} متر{selectedReq.maxPassageWidth != null ? ` تا ${toPersianDigits(selectedReq.maxPassageWidth)} متر` : ''}</b>
+                  </div>
+                )}
+                {selectedReq.bathroomType && (
+                  <div className="p-3 rounded-md bg-crm-bg border border-crm-border">
+                    <span className="text-crm-primary/80">سرویس بهداشتی:</span> <b className="text-foreground">{BATHROOM_TYPES[selectedReq.bathroomType] || selectedReq.bathroomType}</b>
+                  </div>
+                )}
+                {selectedReq.floorType && (
+                  <div className="p-3 rounded-md bg-crm-bg border border-crm-border">
+                    <span className="text-crm-primary/80">جنس کف:</span> <b className="text-foreground">{FLOOR_TYPES[selectedReq.floorType] || selectedReq.floorType}</b>
+                  </div>
+                )}
+                {(selectedReq.minStorageCount != null || selectedReq.minStorageArea != null || selectedReq.maxStorageArea != null) && (
+                  <div className="p-3 rounded-md bg-crm-bg border border-crm-border">
+                    <span className="text-crm-primary/80">انباری:</span> <b className="text-foreground">{[
+                      selectedReq.minStorageCount != null ? `${toPersianDigits(selectedReq.minStorageCount)} عدد` : '',
+                      (selectedReq.minStorageArea != null || selectedReq.maxStorageArea != null) ? `${selectedReq.minStorageArea != null ? toPersianDigits(selectedReq.minStorageArea) : '—'} تا ${selectedReq.maxStorageArea != null ? toPersianDigits(selectedReq.maxStorageArea) : '—'} متر` : '',
+                    ].filter(Boolean).join(' — ')}</b>
+                  </div>
+                )}
+                {(selectedReq.minBalconyCount != null || selectedReq.minBalconyArea != null || selectedReq.maxBalconyArea != null) && (
+                  <div className="p-3 rounded-md bg-crm-bg border border-crm-border">
+                    <span className="text-crm-primary/80">تراس:</span> <b className="text-foreground">{[
+                      selectedReq.minBalconyCount != null ? `${toPersianDigits(selectedReq.minBalconyCount)} عدد` : '',
+                      (selectedReq.minBalconyArea != null || selectedReq.maxBalconyArea != null) ? `${selectedReq.minBalconyArea != null ? toPersianDigits(selectedReq.minBalconyArea) : '—'} تا ${selectedReq.maxBalconyArea != null ? toPersianDigits(selectedReq.maxBalconyArea) : '—'} متر` : '',
+                    ].filter(Boolean).join(' — ')}</b>
+                  </div>
+                )}
+                {selectedReq.renovatedRequired && (
+                  <div className="p-3 rounded-md bg-crm-bg border border-crm-border">
+                    <span className="text-crm-primary/80">بازسازی‌شده:</span> <b className="text-crm-success">بله</b>
+                  </div>
+                )}
                 {selectedReq.requirementType === 'RENT' ? (
                   <>
                     <div className="p-3 rounded-md bg-crm-bg border border-crm-border">

@@ -375,6 +375,18 @@ export interface CustomerRequirement {
   minYearBuilt?: number;
   maxYearBuilt?: number;
   preferredDirections?: string;
+  bathroomType?: string;
+  floorType?: string;
+  renovatedRequired?: boolean;
+  minStorageCount?: number;
+  minStorageArea?: number;
+  maxStorageArea?: number;
+  minBalconyArea?: number;
+  maxBalconyArea?: number;
+  minBalconyCount?: number;
+  totalUnits?: number;
+  minPassageWidth?: number;
+  maxPassageWidth?: number;
   minBuyBudget?: string; // BigInt → string
   maxBuyBudget?: string;
   minMortgage?: string;

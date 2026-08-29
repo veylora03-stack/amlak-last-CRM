@@ -1027,6 +1027,8 @@ model CustomerRequirement {
   maxStorageArea  Int?             // متراژ انباری تا
   minBalconyArea  Int?             // متراژ تراس از
   maxBalconyArea  Int?             // متراژ تراس تا
+  minBalconyCount Int?             // حداقل تعداد تراس
+  totalUnits      Int?             // چند واحدی (تعداد کل واحدهای ساختمان موردنظر)
   minPassageWidth Int?             // معبر از (متر)
   maxPassageWidth Int?             // معبر تا (متر)
   minBuyBudget    BigInt?
