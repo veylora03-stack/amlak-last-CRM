@@ -34,7 +34,7 @@ async function main() {
 
   // Create Users
   const admin = await prisma.user.create({
-    data: { email: 'admin@crm.ir', password: await hash('admin123', 12), name: 'مدیر سیستم', role: UserRole.ADMIN }
+    data: { email: 'admin@crm.ir', password: await hash('admin123', 12), name: 'مدیر سیستم', role: UserRole.ADMIN, mustChangePassword: false }
   });
   const manager = await prisma.user.create({
     data: { email: 'manager@crm.ir', password: await hash('manager123', 12), name: 'احمد رضایی', role: UserRole.MANAGER }
@@ -212,7 +212,8 @@ async function main() {
           transferType: RentalTransferType.MORTGAGE_AND_RENT,
           mortgageAmount: 500000000, rentAmount: 20000000,
           fileStatus: RentalFileStatus.AVAILABLE,
-          paymentMethod: 'CARD'
+          paymentMethod: 'CARD',
+          evacuationDate: new Date('2026-09-15') // تخلیه نزدیک
         }
       }
     }
@@ -235,7 +236,8 @@ async function main() {
         create: {
           transferType: RentalTransferType.MORTGAGE_AND_RENT,
           mortgageAmount: 800000000, rentAmount: 35000000,
-          fileStatus: RentalFileStatus.AVAILABLE
+          fileStatus: RentalFileStatus.AVAILABLE,
+          evacuationDate: new Date('2026-10-10') // تخلیه میان‌مدت
         }
       }
     }
@@ -279,7 +281,8 @@ async function main() {
           transferType: RentalTransferType.MORTGAGE_AND_RENT,
           mortgageAmount: 300000000, rentAmount: 15000000,
           fileStatus: RentalFileStatus.RENTED_BY_US,
-          singlesAllowed: true
+          singlesAllowed: true,
+          evacuationDate: new Date('2026-11-20') // تخلیه دورتر
         }
       }
     }
@@ -300,7 +303,8 @@ async function main() {
         create: {
           transferType: RentalTransferType.MORTGAGE_AND_RENT,
           mortgageAmount: 450000000, rentAmount: 18000000,
-          fileStatus: RentalFileStatus.AVAILABLE
+          fileStatus: RentalFileStatus.AVAILABLE,
+          evacuationDate: new Date('2026-09-05') // تخلیه خیلی نزدیک
         }
       }
     }
@@ -356,7 +360,8 @@ async function main() {
         create: {
           totalPrice: 5000000000, pricePerSqm: 35714285,
           deedType: DeedType.SINGLE_PAGE_UNIQUE,
-          fileStatus: SaleFileStatus.AVAILABLE
+          fileStatus: SaleFileStatus.AVAILABLE,
+          evacuationDate: new Date('2026-09-25') // تحویل نزدیک
         }
       }
     }
@@ -376,7 +381,8 @@ async function main() {
         create: {
           totalPrice: 15000000000, pricePerSqm: 50000000,
           deedType: DeedType.SIX_DANG, hasLoan: true, loanAmount: 2000000000,
-          fileStatus: SaleFileStatus.AVAILABLE
+          fileStatus: SaleFileStatus.AVAILABLE,
+          evacuationDate: new Date('2026-12-01') // تحویل دورتر
         }
       }
     }
@@ -406,7 +412,8 @@ async function main() {
             totalPrice: (4000 + i * 500) * 1000000,
             pricePerSqm: Math.floor((4000 + i * 500) * 1000000 / (100 + i * 15)),
             deedType: i === 3 ? DeedType.BOOKLET : DeedType.SINGLE_PAGE_UNIQUE,
-            fileStatus: i === 5 ? SaleFileStatus.SOLD_BY_US : SaleFileStatus.AVAILABLE
+            fileStatus: i === 5 ? SaleFileStatus.SOLD_BY_US : SaleFileStatus.AVAILABLE,
+            evacuationDate: i === 3 ? new Date('2026-10-15') : i === 7 ? new Date('2026-09-10') : null
           }
         }
       }
