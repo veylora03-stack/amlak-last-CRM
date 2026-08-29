@@ -7,7 +7,7 @@
     "build": "next build --webpack && cp -r .next/static .next/standalone/.next/ && cp -r public .next/standalone/",
     "start": "NODE_ENV=production bun .next/standalone/server.js 2>&1 | tee server.log",
     "lint": "eslint .",
-    "db:push": "echo '⚠️  WARNING: db push can lose data. Use prisma migrate dev for schema changes.' && npx prisma db push --accept-data-loss",
+    "db:push": "mkdir -p db && (cp db/custom.db \"db/custom.backup-$(date +%s).db\" 2>/dev/null || echo '(no existing db to backup)') && echo '⚠️  db push with auto-backup created in db/' && npx prisma db push --accept-data-loss",
     "db:generate": "prisma generate",
     "db:migrate:dev": "npx prisma migrate dev",
     "db:migrate:deploy": "npx prisma migrate deploy",

@@ -19,7 +19,23 @@ export function getSessionFromRequest(request: NextRequest): { userId: string; r
 export async function requireAuth(request: NextRequest): Promise<{ userId: string; role: string } | NextResponse> {
   // First try middleware-injected headers (fastest path)
   const fromHeaders = getSessionFromRequest(request);
-  if (fromHeaders) return fromHeaders;
+  if (fromHeaders) {
+    // ── FK-SAFETY FIX: verify the session user still exists & is active in DB ──
+    // The proxy middleware only verifies the token signature, NOT the database.
+    // After a re-seed / data restore the cookie may reference a ghost user;
+    // writes using that id as createdById/audit userId failed with cryptic
+    // P2003 "کلید خارجی نامعتبر است" toasts. Validate here and answer with a
+    // clean 401 (contains «منقضی» so the client auto-logs-out silently).
+    // Bonus: role is read from DB, so role changes take effect immediately.
+    const dbUser = await db.user.findUnique({
+      where: { id: fromHeaders.userId },
+      select: { id: true, role: true, isActive: true },
+    });
+    if (!dbUser || !dbUser.isActive) {
+      return authErrorResponse(ERRORS.AUTH_SESSION_EXPIRED);
+    }
+    return { userId: dbUser.id, role: dbUser.role };
+  }
 
   // Fallback: verify token directly (for cases where middleware didn't run)
   const user = await getSessionUser(request);
