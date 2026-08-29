@@ -31,9 +31,7 @@ jobs:
       - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
-          # Node 24 — matches local dev; required to run prisma/seed-e2e.ts
-          # directly with `node` (native TypeScript type stripping).
-          node-version: 24
+          node-version: 20
           cache: npm
 
       - name: Install dependencies
@@ -54,10 +52,14 @@ jobs:
       - name: Set up e2e database
         run: |
           npx prisma db push
-          node prisma/seed-e2e.ts
+          npm run seed:e2e
 
       - name: Build production bundle
         run: npm run build
+
+      - name: Verify standalone server entrypoint
+        shell: bash
+        run: test -f .next/standalone/server.js
 
       - name: Install Playwright Chromium
         run: npx playwright install --with-deps chromium

@@ -8,9 +8,8 @@
 
 - [Node.js 20 یا بالاتر](https://nodejs.org/)
 - Git
-- یکی از این دو گزینه برای اجرای اسکریپت‌های پروژه:
-  - [Bun](https://bun.sh/) (پیشنهادی؛ اسکریپت seed با Bun اجرا می‌شود)
-  - Node.js به‌همراه اجرای دستی اسکریپت‌های Prisma
+- تمام دستورات اصلی پروژه با npm روی Windows قابل اجرا هستند
+- Bun اختیاری است و برای اجرای محلی ضروری نیست
 
 ### نصب و راه‌اندازی با PowerShell
 
@@ -18,9 +17,11 @@
 git clone https://github.com/veylora03-stack/amlak-last-CRM.git
 cd amlak-last-CRM
 
-# نصب وابستگی‌ها
-bun install
-# در صورت نداشتن Bun: npm ci
+# نصب وابستگی‌ها (Node.js/npm؛ بدون نیاز به Bash یا Bun)
+npm ci
+
+# گزینه جایگزین
+# bun install
 
 # ساخت فایل تنظیمات محلی
 Copy-Item .env.example .env
@@ -47,18 +48,12 @@ ENCRYPTION_KEY=یک-کلید-hex-دقیقاً-64-کاراکتری
 سپس دیتابیس و Prisma را آماده و داده‌های نمونه را ایجاد کنید:
 
 ```powershell
-bunx prisma generate
-bun run db:push
-bun run db:seed
+npx prisma generate
+npm run db:push
+npm run db:seed
 ```
 
 اجرای برنامه در حالت توسعه:
-
-```powershell
-bun run dev
-```
-
-یا:
 
 ```powershell
 npm run dev
@@ -72,13 +67,13 @@ npm run dev
 ### اجرای تولیدی محلی
 
 ```powershell
-bun run build
-bun run start
+npm run build
+npm run start
 ```
 
 ## اطلاعات ورود داده‌های نمونه
 
-پس از اجرای `bun run db:seed`، حساب‌های زیر ساخته می‌شوند:
+پس از اجرای `npm run db:seed`، حساب‌های زیر ساخته می‌شوند:
 
 | نقش | ایمیل | رمز عبور |
 |---|---|---|
@@ -93,11 +88,11 @@ bun run start
 ## دستورات مهم
 
 ```powershell
-bun run lint          # بررسی ESLint
-bun run test          # اجرای تست‌های واحد
-bunx tsc --noEmit     # بررسی TypeScript
-bun run db:push       # همگام‌سازی schema و ساخت بکاپ خودکار دیتابیس
-bun run db:seed       # پاک‌سازی و ساخت دوباره داده‌های نمونه
+npm run lint          # بررسی ESLint
+npm run test          # اجرای تست‌های واحد
+npx tsc --noEmit      # بررسی TypeScript
+npm run db:push       # همگام‌سازی schema و ساخت بکاپ خودکار دیتابیس
+npm run db:seed       # پاک‌سازی و ساخت دوباره داده‌های نمونه
 ```
 
 > `db:seed` داده‌های فعلی دیتابیس را پاک و داده‌های نمونه را جایگزین می‌کند. قبل از اجرای آن از اطلاعات مهم بکاپ بگیرید.
@@ -117,9 +112,9 @@ bun run db:seed       # پاک‌سازی و ساخت دوباره داده‌ه
 ### خطای Prisma یا نبودن جدول‌ها
 
 ```powershell
-bunx prisma generate
-bun run db:push
-bun run db:seed
+npx prisma generate
+npm run db:push
+npm run db:seed
 ```
 
 ### پورت 3000 اشغال است

@@ -103,7 +103,7 @@ export default defineConfig({
   webServer: {
     // Run the standalone production server with Node directly (bun is not
     // required — server.js is plain Node). E2E_TEST=true skips rate limiting.
-    command: 'node .next/standalone/server.js',
+    command: process.platform === 'win32' ? 'node.exe .next/standalone/server.js' : 'node .next/standalone/server.js',
     env: {
       // Skip auth rate limiting for the test server only
       E2E_TEST: 'true',
