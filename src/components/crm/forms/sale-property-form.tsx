@@ -11,7 +11,9 @@ import { Badge } from '@/components/ui/badge';
 import { crmToast, crmMessages } from '@/lib/crm-toast';
 import { PROPERTY_TYPE_MAP, DIRECTION_MAP, SALE_STATUS_MAP, BATHROOM_TYPES, FLOOR_TYPES, formatPhone, formatMoneyInput, parseMoneyInput } from '@/lib/utils-crm';
 import { apiGet, apiPost, apiPut, handleApiResponse } from '@/lib/api-client';
-import { Loader2, Search, AlertCircle, Check, ChevronRight, ChevronLeft } from 'lucide-react';
+import { Loader2, Search, AlertCircle, Check, ChevronRight, ChevronLeft, Plus, Pencil, Trash2, StickyNote, X } from 'lucide-react';
+import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
+import { parseJsonField, type CustomNamedItem, type CustomSpec, type CustomFinancial, type AmenityNotes } from '@/lib/custom-fields';
 import { motion } from 'framer-motion';
 import { AnimatedInputWrapper } from '../animations-input';
 import { JalaliDatePicker } from '../jalali-date-picker';
@@ -67,6 +69,25 @@ export function SalePropertyForm({ onClose, userId, editData, onSaved }: SalePro
   const [users, setUsers] = useState<User[]>([]);
   const [landlordSearch, setLandlordSearch] = useState('');
   const [landlordResults, setLandlordResults] = useState<Customer[]>([]);
+
+  // ── Custom manual entries (هم‌سان با فرم اجاره) ──
+  const [customAmenities, setCustomAmenities] = useState<CustomNamedItem[]>([]);
+  const [amenityNotes, setAmenityNotes] = useState<AmenityNotes>({});
+  const [customSpecs, setCustomSpecs] = useState<CustomSpec[]>([]);
+  const [customFeatures, setCustomFeatures] = useState<CustomNamedItem[]>([]);
+  const [customFinancials, setCustomFinancials] = useState<CustomFinancial[]>([]);
+  const [customRestrictions, setCustomRestrictions] = useState<string[]>([]);
+  const [newAmenityName, setNewAmenityName] = useState('');
+  const [specDraft, setSpecDraft] = useState({ name: '', value: '' });
+  const [editingSpecIdx, setEditingSpecIdx] = useState<number | null>(null);
+  const [featureDraft, setFeatureDraft] = useState({ name: '', description: '' });
+  const [editingFeatureIdx, setEditingFeatureIdx] = useState<number | null>(null);
+  const [finDraft, setFinDraft] = useState({ name: '', amount: '' });
+  const [editingFinIdx, setEditingFinIdx] = useState<number | null>(null);
+  const [restrictionDraft, setRestrictionDraft] = useState('');
+  // Which amenity description editor is open: 'std:<key>' | 'custom:<idx>' | null
+  const [notePopoverKey, setNotePopoverKey] = useState<string | null>(null);
+  const [noteDraft, setNoteDraft] = useState('');
 
   const [form, setForm] = useState({
     landlordId: '', landlordName: '',
@@ -130,6 +151,17 @@ export function SalePropertyForm({ onClose, userId, editData, onSaved }: SalePro
         saleOccupancyStatus: editData.saleInfo?.occupancyStatus || '',
         internalNotes: editData.internalNotes || '', publicDescription: editData.publicDescription || '',
       });
+      // ── Custom manual entries (edit mode) ──
+      setCustomAmenities(parseJsonField<CustomNamedItem[]>(editData.customAmenities, []));
+      setAmenityNotes(parseJsonField<AmenityNotes>(editData.amenityNotes, {}));
+      setCustomSpecs(parseJsonField<CustomSpec[]>(editData.customSpecs, []));
+      setCustomFeatures(parseJsonField<CustomNamedItem[]>(editData.customFeatures, []));
+      setCustomFinancials(parseJsonField<CustomFinancial[]>(editData.customFinancials, []));
+      setCustomRestrictions(parseJsonField<string[]>(editData.customRestrictions, []));
+    } else {
+      setCustomAmenities([]); setAmenityNotes({}); setCustomSpecs([]); setCustomFeatures([]);
+      setCustomFinancials([]); setCustomRestrictions([]);
+      setNotePopoverKey(null); setNoteDraft('');
     }
   }, [editData]);
 
@@ -256,6 +288,12 @@ export function SalePropertyForm({ onClose, userId, editData, onSaved }: SalePro
         otherFeatures: toNull(form.otherFeatures),
         internalNotes: toNull(form.internalNotes),
         publicDescription: toNull(form.publicDescription),
+        customAmenities: customAmenities.filter(a => a.name.trim()),
+        amenityNotes,
+        customSpecs: customSpecs.filter(s => s.name.trim() && s.value.trim()),
+        customFeatures: customFeatures.filter(f => f.name.trim()),
+        customFinancials: customFinancials.filter(f => f.name.trim()),
+        customRestrictions: customRestrictions.map(r => r.trim()).filter(Boolean),
         createdById: userId,
         saleInfo: {
           totalPrice: parseMoneyInput(form.totalPrice) || '0',
@@ -283,8 +321,88 @@ export function SalePropertyForm({ onClose, userId, editData, onSaved }: SalePro
     ['hasParking', 'پارکینگ'], ['hasElevator', 'آسانسور'], ['hasStorage', 'انباری'],
     ['hasBalcony', 'بالکن'], ['hasCabinet', 'کابینت'], ['hasFaucets', 'شیرآلات'],
     ['hasCurtain', 'پرده'], ['hasWallCloset', 'کمد دیواری'], ['hasVideoIntercom', 'تصویری'],
-    ['hasPhone', 'تلفن'], ['isRenovated', 'بازسازی شده'],
+    ['hasPhone', 'تلفن'], ['isRenovated', 'بازسازی شده'], ['hasBasement', 'زیرزمین'], ['hasWallpaper', 'کاغذ دیواری'],
   ];
+
+  // ── Custom manual entries helpers (هم‌سان با فرم اجاره) ──
+  const stopKey = (e: React.KeyboardEvent) => { e.stopPropagation(); };
+
+  const addCustomAmenity = () => {
+    const name = newAmenityName.trim();
+    if (!name) { crmToast.warning('نام امکان را وارد کنید'); return; }
+    const dup = customAmenities.some(a => a.name === name) || amenityItems.some(([, l]) => l === name);
+    if (dup) { crmToast.warning('این امکان قبلاً اضافه شده است'); return; }
+    // New amenities start active + open their description editor right away
+    setCustomAmenities(prev => [...prev, { name, description: '' }]);
+    setNewAmenityName('');
+    setNoteDraft('');
+    setNotePopoverKey(`custom:${customAmenities.length}`);
+  };
+
+  const submitSpec = () => {
+    const name = specDraft.name.trim();
+    const value = specDraft.value.trim();
+    if (!name || !value) { crmToast.warning('نام و مقدار مشخصه را وارد کنید'); return; }
+    if (editingSpecIdx !== null) {
+      setCustomSpecs(prev => prev.map((s, i) => i === editingSpecIdx ? { name, value } : s));
+      setEditingSpecIdx(null);
+    } else {
+      if (customSpecs.some(s => s.name === name)) { crmToast.warning('مشخصه‌ای با این نام قبلاً اضافه شده است'); return; }
+      setCustomSpecs(prev => [...prev, { name, value }]);
+    }
+    setSpecDraft({ name: '', value: '' });
+  };
+
+  const startEditSpec = (i: number) => {
+    setEditingSpecIdx(i);
+    setSpecDraft({ name: customSpecs[i].name, value: customSpecs[i].value });
+  };
+
+  const submitFeature = () => {
+    const name = featureDraft.name.trim();
+    if (!name) { crmToast.warning('نام ویژگی را وارد کنید'); return; }
+    const description = featureDraft.description.trim();
+    if (editingFeatureIdx !== null) {
+      setCustomFeatures(prev => prev.map((f, i) => i === editingFeatureIdx ? { name, description } : f));
+      setEditingFeatureIdx(null);
+    } else {
+      if (customFeatures.some(f => f.name === name)) { crmToast.warning('ویژگی‌ای با این نام قبلاً اضافه شده است'); return; }
+      setCustomFeatures(prev => [...prev, { name, description }]);
+    }
+    setFeatureDraft({ name: '', description: '' });
+  };
+
+  const startEditFeature = (i: number) => {
+    setEditingFeatureIdx(i);
+    setFeatureDraft({ name: customFeatures[i].name, description: customFeatures[i].description || '' });
+  };
+
+  const submitFinancial = () => {
+    const name = finDraft.name.trim();
+    if (!name) { crmToast.warning('نام مورد مالی را وارد کنید'); return; }
+    const amount = finDraft.amount.trim();
+    if (editingFinIdx !== null) {
+      setCustomFinancials(prev => prev.map((f, i) => i === editingFinIdx ? { name, amount } : f));
+      setEditingFinIdx(null);
+    } else {
+      if (customFinancials.some(f => f.name === name)) { crmToast.warning('موردی با این نام قبلاً اضافه شده است'); return; }
+      setCustomFinancials(prev => [...prev, { name, amount }]);
+    }
+    setFinDraft({ name: '', amount: '' });
+  };
+
+  const startEditFinancial = (i: number) => {
+    setEditingFinIdx(i);
+    setFinDraft({ name: customFinancials[i].name, amount: customFinancials[i].amount || '' });
+  };
+
+  const addRestriction = () => {
+    const text = restrictionDraft.trim();
+    if (!text) { crmToast.warning('متن محدودیت را وارد کنید'); return; }
+    if (customRestrictions.includes(text)) { crmToast.warning('این محدودیت قبلاً اضافه شده است'); return; }
+    setCustomRestrictions(prev => [...prev, text]);
+    setRestrictionDraft('');
+  };
 
   /* ── Step Wizard with Accessibility ── */
   const renderWizard = () => (
@@ -491,6 +609,33 @@ export function SalePropertyForm({ onClose, userId, editData, onSaved }: SalePro
           <Label className="crm-field-label">ابعاد زمین</Label>
           <Input value={form.landDimensions} onChange={e => setField('landDimensions', e.target.value)} placeholder="10x20" dir="ltr" className="crm-input" />
         </div>
+
+        {/* ── Custom manual building specs ── */}
+        <div className="md:col-span-full crm-field-group">
+          <Label className="crm-field-label">افزودن مشخصه دستی</Label>
+          <div className="flex flex-col sm:flex-row gap-2">
+            <Input value={specDraft.name} onChange={e => setSpecDraft(d => ({ ...d, name: e.target.value }))} onKeyDown={e => { stopKey(e); if (e.key === 'Enter') { e.preventDefault(); submitSpec(); } }} placeholder="نام مشخصه (مثلاً: تعداد واحد)" className="crm-input" aria-label="نام مشخصه" />
+            <Input value={specDraft.value} onChange={e => setSpecDraft(d => ({ ...d, value: e.target.value }))} onKeyDown={e => { stopKey(e); if (e.key === 'Enter') { e.preventDefault(); submitSpec(); } }} placeholder="مقدار (مثلاً: ۴ واحد)" className="crm-input" aria-label="مقدار مشخصه" />
+            <Button type="button" className="crm-btn-primary shrink-0" onClick={submitSpec} aria-label={editingSpecIdx !== null ? 'به‌روزرسانی مشخصه' : 'افزودن مشخصه'}>
+              {editingSpecIdx !== null ? 'به‌روزرسانی' : <><Plus className="w-4 h-4 ms-1" />افزودن</>}
+            </Button>
+            {editingSpecIdx !== null && (
+              <Button type="button" variant="outline" className="border-crm-border shrink-0" onClick={() => { setEditingSpecIdx(null); setSpecDraft({ name: '', value: '' }); }} aria-label="انصراف از ویرایش مشخصه">انصراف</Button>
+            )}
+          </div>
+          {customSpecs.length > 0 && (
+            <div className="space-y-1.5 mt-2">
+              {customSpecs.map((s, i) => (
+                <div key={`${s.name}-${i}`} className={`flex items-center gap-2 rounded-lg border px-3 py-1.5 text-sm ${editingSpecIdx === i ? 'border-crm-primary/50 bg-crm-primary/5' : 'border-crm-border/40 bg-crm-surface/50'}`}>
+                  <span className="font-medium text-crm-primary shrink-0">{s.name}:</span>
+                  <span className="flex-1">{s.value}</span>
+                  <button type="button" onClick={() => startEditSpec(i)} className="text-muted-foreground hover:text-crm-primary p-1 rounded" aria-label={`ویرایش ${s.name}`}><Pencil className="w-3.5 h-3.5" /></button>
+                  <button type="button" onClick={() => { setCustomSpecs(prev => prev.filter((_, idx) => idx !== i)); if (editingSpecIdx === i) { setEditingSpecIdx(null); setSpecDraft({ name: '', value: '' }); } }} className="text-crm-danger hover:bg-crm-danger/10 p-1 rounded" aria-label={`حذف ${s.name}`}><Trash2 className="w-3.5 h-3.5" /></button>
+                </div>
+              ))}
+            </div>
+          )}
+        </div>
       </div>
 
       {/* Amenities */}
@@ -499,43 +644,91 @@ export function SalePropertyForm({ onClose, userId, editData, onSaved }: SalePro
         <span className="crm-section-header-title">امکانات</span>
       </div>
       <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-3">
-        {amenityItems.map(([k, l]) => (
-          <button
-            key={k}
-            type="button"
-            className={`crm-switch-toggle ${(form[k as keyof typeof form] as boolean) ? 'crm-switch-toggle-active' : ''}`}
-            onClick={() => setField(k, !(form[k as keyof typeof form] as boolean))}
-            aria-pressed={form[k as keyof typeof form] as boolean}
-            aria-label={l}
-          >
-            {(form[k as keyof typeof form] as boolean) ? <Check className="w-3.5 h-3.5" /> : null}
-            {l}
-          </button>
-        ))}
-        <button
-          type="button"
-          className={`crm-switch-toggle ${form.hasBasement ? 'crm-switch-toggle-active' : ''}`}
-          onClick={() => setField('hasBasement', !form.hasBasement)}
-          aria-pressed={form.hasBasement}
-          aria-label="زیرزمین"
-        >
-          {form.hasBasement ? <Check className="w-3.5 h-3.5" /> : null}
-          زیرزمین
-        </button>
-        <button
-          type="button"
-          className={`crm-switch-toggle ${form.hasWallpaper ? 'crm-switch-toggle-active' : ''}`}
-          onClick={() => setField('hasWallpaper', !form.hasWallpaper)}
-          aria-pressed={form.hasWallpaper}
-          aria-label="کاغذ دیواری"
-        >
-          {form.hasWallpaper ? <Check className="w-3.5 h-3.5" /> : null}
-          کاغذ دیواری
-        </button>
+        {amenityItems.map(([k, l]) => {
+          const active = form[k as keyof typeof form] as boolean;
+          const note = amenityNotes[k as string] || '';
+          // UX: first click activates the amenity; clicking the ACTIVE chip again
+          // opens the description editor (popover) — deactivation lives there too.
+          if (!active) {
+            return (
+              <button key={k} type="button" className="crm-switch-toggle" onClick={() => setField(k, true)} aria-pressed={false} aria-label={l as string}>
+                {l as string}
+              </button>
+            );
+          }
+          return (
+            <Popover key={k} open={notePopoverKey === `std:${k}`} onOpenChange={(o) => {
+              if (o) { setNoteDraft(amenityNotes[k as string] || ''); setNotePopoverKey(`std:${k}`); }
+              else { setAmenityNotes(prev => ({ ...prev, [k as string]: noteDraft.trim() })); setNotePopoverKey(null); }
+            }}>
+              <PopoverTrigger asChild>
+                <button type="button" className="crm-switch-toggle crm-switch-toggle-active" aria-pressed={true} aria-label={`توضیحات ${l as string}`}>
+                  {note ? <StickyNote className="w-3 h-3 shrink-0" /> : null}
+                  <Check className="w-3.5 h-3.5" />
+                  {l as string}
+                </button>
+              </PopoverTrigger>
+              <PopoverContent dir="rtl" align="start" className="w-80 bg-crm-surface border border-crm-border p-3 space-y-2">
+                <p className="text-sm font-medium text-crm-primary">توضیحات «{l as string}»</p>
+                <Textarea value={noteDraft} onChange={e => setNoteDraft(e.target.value)} onKeyDown={stopKey} placeholder="توضیحی درباره این امکان بنویسید (اختیاری)..." className="crm-input min-h-[70px]" aria-label={`توضیحات ${l as string}`} />
+                <div className="flex gap-2">
+                  <Button size="sm" className="crm-btn-primary" onClick={() => { setAmenityNotes(prev => ({ ...prev, [k as string]: noteDraft.trim() })); setNotePopoverKey(null); crmToast.success('توضیحات ذخیره شد'); }}>ذخیره</Button>
+                  <Button size="sm" variant="outline" className="border-crm-border" onClick={() => setNotePopoverKey(null)}>بستن</Button>
+                  <Button size="sm" variant="ghost" className="ms-auto text-crm-danger hover:bg-crm-danger/10" onClick={() => { setNotePopoverKey(null); setField(k, false); }}>غیرفعال کن</Button>
+                </div>
+              </PopoverContent>
+            </Popover>
+          );
+        })}
       </div>
+      <p className="crm-field-hint">روی هر امکانِ فعال دوباره کلیک کنید تا توضیحات آن را وارد یا ویرایش کنید</p>
       {form.hasStorage && <div className="crm-field-group"><Label className="crm-field-label">تعداد انباری</Label><Input type="number" value={form.storageCount} onChange={e => setField('storageCount', e.target.value)} dir="ltr" className="crm-input w-24" /></div>}
 
-      {/* Heating/Cooling details */}
+      {/* ── Custom manual amenities ── */}
+      <div className="crm-field-group">
+        <Label className="crm-field-label">افزودن امکان جدید (دستی)</Label>
+        <div className="flex flex-col sm:flex-row gap-2">
+          <Input value={newAmenityName} onChange={e => setNewAmenityName(e.target.value)} onKeyDown={e => { stopKey(e); if (e.key === 'Enter') { e.preventDefault(); addCustomAmenity(); } }} placeholder="نام امکان (مثلاً: استخر، جکوزی، سونا...)" className="crm-input" aria-label="نام امکان جدید" />
+          <Button type="button" className="crm-btn-primary shrink-0" onClick={addCustomAmenity} aria-label="افزودن امکان">
+            <Plus className="w-4 h-4 ms-1" />افزودن
+          </Button>
+        </div>
+        {customAmenities.length > 0 && (
+          <div className="flex flex-wrap gap-2 mt-2">
+            {customAmenities.map((a, i) => (
+              <Popover key={`${a.name}-${i}`} open={notePopoverKey === `custom:${i}`} onOpenChange={(o) => {
+                if (o) { setNoteDraft(a.description || ''); setNotePopoverKey(`custom:${i}`); }
+                else { setCustomAmenities(prev => prev.map((it, idx) => idx === i ? { ...it, description: noteDraft.trim() } : it)); setNotePopoverKey(null); }
+              }}>
+                <PopoverTrigger asChild>
+                  <button type="button" className="crm-switch-toggle crm-switch-toggle-active" aria-pressed={true} aria-label={`امکان ${a.name}`}>
+                    {a.description ? <StickyNote className="w-3 h-3 shrink-0" /> : null}
+                    {a.name}
+                  </button>
+                </PopoverTrigger>
+                <PopoverContent dir="rtl" align="start" className="w-80 bg-crm-surface border border-crm-border p-3 space-y-2">
+                  <p className="text-sm font-medium text-crm-primary">امکان «{a.name}»</p>
+                  <Textarea value={noteDraft} onChange={e => setNoteDraft(e.target.value)} onKeyDown={stopKey} placeholder="توضیحی درباره این امکان بنویسید (اختیاری)..." className="crm-input min-h-[70px]" aria-label={`توضیحات ${a.name}`} />
+                  <div className="flex gap-2">
+                    <Button size="sm" className="crm-btn-primary" onClick={() => { setCustomAmenities(prev => prev.map((it, idx) => idx === i ? { ...it, description: noteDraft.trim() } : it)); setNotePopoverKey(null); crmToast.success('توضیحات ذخیره شد'); }}>ذخیره</Button>
+                    <Button size="sm" variant="outline" className="border-crm-border" onClick={() => setNotePopoverKey(null)}>بستن</Button>
+                    <Button size="sm" variant="ghost" className="ms-auto text-crm-danger hover:bg-crm-danger/10" onClick={() => { setCustomAmenities(prev => prev.filter((_, idx) => idx !== i)); setNotePopoverKey(null); }}>
+                      <Trash2 className="w-3.5 h-3.5 ms-1" />حذف امکان
+                    </Button>
+                  </div>
+                </PopoverContent>
+              </Popover>
+            ))}
+          </div>
+        )}
+        <p className="crm-field-hint">روی امکانِ دستی کلیک کنید تا توضیحات آن را وارد کنید یا حذفش کنید</p>
+      </div>
+
+      {/* Heating/Cooling details — جزئیات تجهیزات */}
+      <div className="crm-section-header">
+        <div className="crm-section-header-dot" />
+        <span className="crm-section-header-title">جزئیات تجهیزات</span>
+      </div>
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
         <div className="crm-field-group">
           <Label className="crm-field-label">گرمایش</Label>
@@ -578,6 +771,33 @@ export function SalePropertyForm({ onClose, userId, editData, onSaved }: SalePro
             <Input value={form.floorTypeCustom} onChange={e => setField('floorTypeCustom', e.target.value)} placeholder="نوع کف‌پوش را دستی وارد کنید" className="crm-input" aria-label="نوع کف‌پوش دستی" />
           </div>
         )}
+
+        {/* ── Custom manual equipment features ── */}
+        <div className="md:col-span-full crm-field-group">
+          <Label className="crm-field-label">افزودن ویژگی دستی (تجهیزات)</Label>
+          <div className="flex flex-col sm:flex-row gap-2">
+            <Input value={featureDraft.name} onChange={e => setFeatureDraft(d => ({ ...d, name: e.target.value }))} onKeyDown={e => { stopKey(e); if (e.key === 'Enter') { e.preventDefault(); submitFeature(); } }} placeholder="نام ویژگی (مثلاً: جکوزی، آبگرمکن خورشیدی...)" className="crm-input" aria-label="نام ویژگی جدید" />
+            <Input value={featureDraft.description} onChange={e => setFeatureDraft(d => ({ ...d, description: e.target.value }))} onKeyDown={e => { stopKey(e); if (e.key === 'Enter') { e.preventDefault(); submitFeature(); } }} placeholder="توضیحات ویژگی (اختیاری)..." className="crm-input" aria-label="توضیحات ویژگی" />
+            <Button type="button" className="crm-btn-primary shrink-0" onClick={submitFeature} aria-label={editingFeatureIdx !== null ? 'به‌روزرسانی ویژگی' : 'افزودن ویژگی'}>
+              {editingFeatureIdx !== null ? 'به‌روزرسانی' : <><Plus className="w-4 h-4 ms-1" />افزودن</>}
+            </Button>
+            {editingFeatureIdx !== null && (
+              <Button type="button" variant="outline" className="border-crm-border shrink-0" onClick={() => { setEditingFeatureIdx(null); setFeatureDraft({ name: '', description: '' }); }} aria-label="انصراف از ویرایش ویژگی">انصراف</Button>
+            )}
+          </div>
+          {customFeatures.length > 0 && (
+            <div className="space-y-1.5 mt-2">
+              {customFeatures.map((f, i) => (
+                <div key={`${f.name}-${i}`} className={`flex items-center gap-2 rounded-lg border px-3 py-1.5 text-sm ${editingFeatureIdx === i ? 'border-crm-primary/50 bg-crm-primary/5' : 'border-crm-border/40 bg-crm-surface/50'}`}>
+                  <span className="font-medium text-crm-primary shrink-0">{f.name}</span>
+                  <span className="flex-1 text-muted-foreground text-xs">{f.description || ''}</span>
+                  <button type="button" onClick={() => startEditFeature(i)} className="text-muted-foreground hover:text-crm-primary p-1 rounded" aria-label={`ویرایش ${f.name}`}><Pencil className="w-3.5 h-3.5" /></button>
+                  <button type="button" onClick={() => { setCustomFeatures(prev => prev.filter((_, idx) => idx !== i)); if (editingFeatureIdx === i) { setEditingFeatureIdx(null); setFeatureDraft({ name: '', description: '' }); } }} className="text-crm-danger hover:bg-crm-danger/10 p-1 rounded" aria-label={`حذف ${f.name}`}><Trash2 className="w-3.5 h-3.5" /></button>
+                </div>
+              ))}
+            </div>
+          )}
+        </div>
       </div>
       <div className="crm-field-group">
         <Label className="crm-field-label">سایر امکانات</Label>
@@ -656,6 +876,61 @@ export function SalePropertyForm({ onClose, userId, editData, onSaved }: SalePro
           <Label className="crm-field-label">تاریخ تخلیه</Label>
           <JalaliDatePicker value={form.evacuationDate} onChange={v => setField('evacuationDate', v)} placeholder="انتخاب تاریخ تخلیه (اختیاری)" />
         </div>
+
+        {/* ── Custom manual financial items ── */}
+        <div className="md:col-span-full crm-field-group">
+          <Label className="crm-field-label">افزودن مورد مالی جدید (دستی)</Label>
+          <div className="flex flex-col sm:flex-row gap-2">
+            <Input value={finDraft.name} onChange={e => setFinDraft(d => ({ ...d, name: e.target.value }))} onKeyDown={e => { stopKey(e); if (e.key === 'Enter') { e.preventDefault(); submitFinancial(); } }} placeholder="نام مورد (مثلاً: شارژ ماهانه، هزینه نگهبانی...)" className="crm-input" aria-label="نام مورد مالی" />
+            <Input value={formatMoneyInput(finDraft.amount)} onChange={e => setFinDraft(d => ({ ...d, amount: parseMoneyInput(e.target.value) }))} onKeyDown={e => { stopKey(e); if (e.key === 'Enter') { e.preventDefault(); submitFinancial(); } }} placeholder="مبلغ به تومان (اختیاری)" dir="ltr" className="crm-input" aria-label="مبلغ مورد مالی" />
+            <Button type="button" className="crm-btn-primary shrink-0" onClick={submitFinancial} aria-label={editingFinIdx !== null ? 'به‌روزرسانی مورد مالی' : 'افزودن مورد مالی'}>
+              {editingFinIdx !== null ? 'به‌روزرسانی' : <><Plus className="w-4 h-4 ms-1" />افزودن</>}
+            </Button>
+            {editingFinIdx !== null && (
+              <Button type="button" variant="outline" className="border-crm-border shrink-0" onClick={() => { setEditingFinIdx(null); setFinDraft({ name: '', amount: '' }); }} aria-label="انصراف از ویرایش مورد مالی">انصراف</Button>
+            )}
+          </div>
+          {finDraft.amount && /^\d+$/.test(finDraft.amount) && <p className="crm-field-hint">{formatMoneyInput(finDraft.amount)} تومان</p>}
+          {customFinancials.length > 0 && (
+            <div className="space-y-1.5 mt-2">
+              {customFinancials.map((f, i) => (
+                <div key={`${f.name}-${i}`} className={`flex items-center gap-2 rounded-lg border px-3 py-1.5 text-sm ${editingFinIdx === i ? 'border-crm-primary/50 bg-crm-primary/5' : 'border-crm-border/40 bg-crm-surface/50'}`}>
+                  <span className="font-medium text-crm-primary shrink-0">{f.name}:</span>
+                  <span className="flex-1">{f.amount ? formatMoneyInput(f.amount) + ' تومان' : '—'}</span>
+                  <button type="button" onClick={() => startEditFinancial(i)} className="text-muted-foreground hover:text-crm-primary p-1 rounded" aria-label={`ویرایش ${f.name}`}><Pencil className="w-3.5 h-3.5" /></button>
+                  <button type="button" onClick={() => { setCustomFinancials(prev => prev.filter((_, idx) => idx !== i)); if (editingFinIdx === i) { setEditingFinIdx(null); setFinDraft({ name: '', amount: '' }); } }} className="text-crm-danger hover:bg-crm-danger/10 p-1 rounded" aria-label={`حذف ${f.name}`}><Trash2 className="w-3.5 h-3.5" /></button>
+                </div>
+              ))}
+            </div>
+          )}
+        </div>
+      </div>
+
+      {/* Restrictions (محدودیت‌های فروش — دستی) */}
+      <div className="crm-section-header">
+        <div className="crm-section-header-dot" />
+        <span className="crm-section-header-title">محدودیت‌ها</span>
+      </div>
+      <div className="crm-field-group">
+        <Label className="crm-field-label">افزودن محدودیت دستی</Label>
+        <div className="flex flex-col sm:flex-row gap-2">
+          <Input value={restrictionDraft} onChange={e => setRestrictionDraft(e.target.value)} onKeyDown={e => { stopKey(e); if (e.key === 'Enter') { e.preventDefault(); addRestriction(); } }} placeholder="مثلاً: فروش فقط به خانواده، بدون در برگیری وام..." className="crm-input" aria-label="متن محدودیت" />
+          <Button type="button" className="crm-btn-primary shrink-0" onClick={addRestriction} aria-label="افزودن محدودیت">
+            <Plus className="w-4 h-4 ms-1" />افزودن
+          </Button>
+        </div>
+        {customRestrictions.length > 0 && (
+          <div className="flex flex-wrap gap-2 mt-2">
+            {customRestrictions.map((r, i) => (
+              <span key={`${r}-${i}`} className="inline-flex items-center gap-1.5 crm-switch-toggle crm-switch-toggle-active text-sm">
+                {r}
+                <button type="button" onClick={() => setCustomRestrictions(prev => prev.filter((_, idx) => idx !== i))} className="hover:text-crm-danger rounded" aria-label={`حذف محدودیت ${r}`}>
+                  <X className="w-3.5 h-3.5" />
+                </button>
+              </span>
+            ))}
+          </div>
+        )}
       </div>
 
       {/* Status & notes */}
